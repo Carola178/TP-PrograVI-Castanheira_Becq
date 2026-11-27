@@ -3,16 +3,42 @@
     <img src="/assets/logo-cine.svg" alt="Logo" class="logo-img">
     <h1>Cine Americano</h1>
   </div>
-  <nav class="items-navbar">
-    <a routerLink="/cartelera">Cartelera</a>
-    <a routerLink="/candy">Candy</a>
-    <a routerLink="/proximosEstrenos">Próximos estrenos</a>
-    <a routerLink="/propuestas" class="nav-link">Sugerir película</a>
 
-    @if (usuario$ | async) {
-      <button class="btn-logout" (click)="onCerrarSesion()">Cerrar sesión</button>
+  <nav class="items-navbar">
+
+    @if (estaEnAdmin) {
+      <a routerLink="/cartelera">
+        Ir a cartelera
+      </a>
+
+      <button class="btn-logout" (click)="onCerrarSesion()">
+        Cerrar sesión
+      </button>
+
+    } @else {
+      <a routerLink="/cartelera">Cartelera</a>
+      <a routerLink="/candy">Candy</a>
+      <a routerLink="/proximosEstrenos">Próximos estrenos</a>
+      @if (usuario$ | async) {
+        <a routerLink="/propuestas" class="nav-link">
+          Sugerir película
+        </a>
+        @if (esAdministrador$ | async) {
+          <a routerLink="/admin" class="btn-admin">
+            Panel de administración
+          </a>
+        }
+        <button class="btn-logout" (click)="onCerrarSesion()">
+          Cerrar sesión
+        </button>
+      } @else {
+        <a routerLink="/login" class="btn-login">
+          Iniciar sesión
+        </a>
+      }
     }
   </nav>
+
 </header>
 
 <main class="body">

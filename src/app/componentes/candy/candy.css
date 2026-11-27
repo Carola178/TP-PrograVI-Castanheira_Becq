@@ -196,38 +196,6 @@
   background-color: #b30000;
 }
 
-.barra-acciones-candy {
-  display: flex;
-  justify-content: center; 
-  width: 100%;
-  margin-top: 2rem;
-  margin-bottom: 2rem; 
-  box-sizing: border-box;
-  padding: 0 1rem;
-}
-
-.btn-continuar-pago {
-  background-color: #8b0000;
-  color: #ffffff;
-  border: none;
-  padding: 0.85rem 2rem;
-  border-radius: 6px;
-  font-weight: bold;
-  font-size: 1rem;
-  cursor: pointer;
-  max-width: 320px;
-  width: 100%;
-  box-sizing: border-box;
-  transition: background-color 0.2s ease, transform 0.1s ease;
-}
-
-.btn-continuar-pago:hover {
-  background-color: #b30000;
-}
-
-.btn-continuar-pago:active {
-  transform: scale(0.98);
-}
 
 .controles-cantidad {
   display: flex;
@@ -258,4 +226,331 @@
   color: white;
   font-weight: bold;
   font-size: 1.1rem;
+}
+
+/* =========================================
+   ENCABEZADO CANDY
+========================================= */
+
+.encabezado-candy {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.titulo-candy {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.icono-candy {
+    font-size: 2rem;
+    color: #ffb5b5;
+}
+
+.encabezado-candy h1 {
+    margin: 0;
+    font-size: 2.4rem;
+    color: #ffffff;
+}
+
+.encabezado-candy p {
+    font-size: 1rem;
+    color: #f0d3d3;
+    margin: 12px 0 0;
+}
+
+.texto-opcional {
+    display: block;
+    color: #f0caca;
+    font-size: 0.85rem;
+    margin-top: 8px;
+}
+
+/* =========================================
+   RESUMEN DE COMPRA
+========================================= */
+
+.resumen-compra-candy {
+    width: 100%;
+    max-width: 650px;
+
+    margin: 3.5rem auto 2rem;
+    padding: 2rem;
+
+    background-color: #1e1e1e;
+
+    border: 1px solid #3d3d3d;
+    border-radius: 16px;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+
+.titulo-resumen {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding-bottom: 1.2rem;
+    margin-bottom: 1rem;
+
+    border-bottom: 1px solid #444444;
+}
+
+.titulo-resumen i {
+    font-size: 1.8rem;
+    color: #ff9494;
+}
+
+.titulo-resumen h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: #ffffff;
+}
+
+.fila-resumen {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+
+    padding: 14px 0;
+    color: #cccccc;
+}
+
+.fila-resumen span {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.fila-resumen i {
+    color: #ff9494;
+    font-size: 1.2rem;
+}
+
+.fila-resumen strong {
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+.carrito-vacio {
+    background-color: #292929;
+    color: #bbbbbb;
+
+    font-size: 0.85rem;
+    line-height: 1.6;
+
+    padding: 12px 15px;
+
+    border-left: 3px solid #ff9494;
+    border-radius: 5px;
+}
+
+.total-resumen {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    margin-top: 1rem;
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+
+    border-top: 1px solid #444444;
+}
+
+.total-resumen span {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.total-resumen strong {
+    color: #00e676;
+    font-size: 1.8rem;
+}
+
+
+/* =========================================
+   CONTINUAR AL PAGO
+========================================= */
+
+.btn-continuar-pago {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+
+    width: 100%;
+    padding: 16px 24px;
+
+    background: linear-gradient(
+        135deg,
+        #a12a2f,
+        #8b0000
+    );
+
+    color: #ffffff;
+
+    border: none;
+    border-radius: 8px;
+
+    font-size: 1.1rem;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    box-shadow: 0 4px 12px rgba(139, 0, 0, 0.35);
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.btn-continuar-pago:hover {
+    background: #b30000;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(139, 0, 0, 0.5);
+}
+
+.btn-continuar-pago:active {
+    transform: scale(0.98);
+}
+
+
+/* =========================================
+   INVITACIÓN A LA CARTELERA
+========================================= */
+
+.invitacion-cartelera {
+    max-width: 750px;
+
+    margin: 4rem auto 2rem;
+    padding: 2.5rem 1.5rem;
+
+    background-color: var(--color-superficie);
+
+    border: 1px solid #a35959;
+    border-radius: 16px;
+
+    text-align: center;
+
+    box-shadow: var(--sombra-card);
+}
+
+.invitacion-cartelera > i {
+    color: #ffb5b5;
+    font-size: 2.8rem;
+}
+
+.invitacion-cartelera h2 {
+    margin: 1rem 0;
+    color: #ffffff;
+    font-size: 1.6rem;
+}
+
+.invitacion-cartelera p {
+    color: #e0c3c3;
+    line-height: 1.6;
+}
+
+.btn-ver-cartelera {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    margin-top: 1rem;
+    padding: 14px 30px;
+
+    background-color: #8b0000;
+    color: #ffffff;
+
+    border-radius: 8px;
+
+    font-weight: bold;
+    text-decoration: none;
+
+    transition: background-color 0.2s ease;
+}
+
+.btn-ver-cartelera:hover {
+    background-color: #b30000;
+}
+
+
+/* =========================================
+   RESPONSIVE CANDY
+========================================= */
+
+@media (max-width: 768px) {
+
+    .candy-container {
+        padding: 1.5rem 1rem;
+    }
+
+    .encabezado-candy h1 {
+        font-size: 2.2rem;
+    }
+
+    .encabezado-candy p {
+        font-size: 1rem;
+    }
+
+    .grid-productos {
+        grid-template-columns:
+            repeat(auto-fit, minmax(220px, 1fr));
+
+        gap: 1.2rem;
+    }
+
+    .header-productos {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .resumen-compra-candy {
+        padding: 1.5rem;
+        margin-top: 2.5rem;
+    }
+
+    .titulo-resumen h2 {
+        font-size: 1.3rem;
+    }
+
+    .total-resumen strong {
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .grid-productos {
+        grid-template-columns: 1fr;
+    }
+
+    .resumen-compra-candy {
+        padding: 1.2rem;
+    }
+
+    .fila-resumen {
+        font-size: 0.85rem;
+    }
+
+    .btn-continuar-pago {
+        font-size: 1rem;
+        padding: 14px;
+    }
+
+    .invitacion-cartelera h2 {
+        font-size: 1.3rem;
+    }
+
+    .btn-ver-cartelera {
+        width: 100%;
+    }
 }

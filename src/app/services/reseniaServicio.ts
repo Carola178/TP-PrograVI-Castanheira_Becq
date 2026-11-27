@@ -15,9 +15,9 @@ export class ReseniaServicio {
 
   async getReviewsByMovie(peliculaId: number): Promise<Resenia[]> {
     const { data, error } = await this.supabase
-      .from('reseñas')
+      .from('resenias')
       .select('*, Usuarios(nombre, apellido)')
-      .eq('peliculaid', peliculaId)
+      .eq('peliculaId', peliculaId)
       .order('created_at', { ascending: false });
 
     if (error) throw error;
@@ -26,9 +26,9 @@ export class ReseniaServicio {
 
   async getMovieRatingSummary(peliculaId: number) {
     const { data, error } = await this.supabase
-      .from('reseñas')
+      .from('resenias')
       .select('rating')
-      .eq('peliculaid', peliculaId);
+      .eq('peliculaId', peliculaId);
 
     if (error) throw error;
     if (!data || data.length === 0) return { average: 0, count: 0 };
@@ -41,7 +41,7 @@ export class ReseniaServicio {
 
   async addReview(review: Omit<Resenia, 'id' | 'created_at'>) {
     const { data, error } = await this.supabase
-      .from('reseñas')
+      .from('resenias')
       .insert([review]);
 
     if (error) throw error;

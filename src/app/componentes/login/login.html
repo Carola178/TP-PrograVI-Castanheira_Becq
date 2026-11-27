@@ -112,5 +112,25 @@
 
 <!-- MODAL DE BIENVENIDA -->
 @if (mostrarModalBienvenida()) {
-    <app-modal-bienvenida></app-modal-bienvenida>
+    <div class="modal-fondo">
+        <div class="modal-bienvenida"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="titulo-bienvenida">
+
+            <h2 id="titulo-bienvenida">
+                ¡Bienvenido a Cine Americano!
+            </h2>
+
+            <p>Iniciaste sesión correctamente.</p>
+
+            <button
+                type="button"
+                (click)="continuarAlSistema()"
+            >
+                Continuar
+            </button>
+
+        </div>
+    </div>
 }

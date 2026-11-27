@@ -1,34 +1,112 @@
-
 @import "bootstrap-icons/font/bootstrap-icons.css";
 
-:root {
-    --color-fondo: #b44141;         
-    --color-superficie: #622a2a;     
-    --color-primario: #a12a2f;      
-    --color-primario-hover: #b80710;
-    --color-texto: #aaa3a3;          
-    --color-texto-secundario: #94a3b8;
+/* =========================================
+   VARIABLES GLOBALES
+========================================= */
 
-  /* Fuentes y bordes */
+:root {
+    /* Colores */
+    --color-fondo: #b44141;
+    --color-superficie: #622a2a;
+    --color-primario: #a12a2f;
+    --color-primario-hover: #b80710;
+    --color-texto: #aaa3a3;
+    --color-texto-secundario: #94a3b8;
+    --color-enlace: #ff9494;
+
+    /* Fuentes y bordes */
     --fuente-principal: 'Roboto', Tahoma, Geneva, Verdana, sans-serif;
     --radio-borde: 8px;
     --sombra-card: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
 }
 
-body {
-    background-color:var(--color-fondo);
-    color: var(--color-texto);
-    font-family: var(--fuente-principal);
-    margin: 0;
-    padding: 0;
+/* =========================================
+   CONFIGURACIÓN GENERAL
+========================================= */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
 }
 
-/* ---------------------Navbar-----------------------*/
+html,
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
+    font-family: var(--fuente-principal);
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+/* =========================================
+   COMPONENTES CARGADOS POR EL ROUTER
+========================================= */
+
+.contenido-principal > router-outlet + * {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+/* =========================================
+   NAVEGACIÓN PARA VOLVER
+========================================= */
+
+.navegacion-volver {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    padding: 30px 25px;
+    background-color: var(--color-fondo);
+}
+
+.btn-volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+
+    color: var(--color-enlace);
+    font-size: 16px;
+    font-weight: 600;
+    font-family: inherit;
+
+    cursor: pointer;
+    text-decoration: none;
+    text-align: left;
+
+    transition: color 0.2s ease;
+}
+
+.btn-volver:hover {
+    color: #ffffff;
+}
+
+/* =========================================
+   NAVBAR
+========================================= */
+
 .navbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
     padding: 1.2rem 2.5rem;
+
     background-color: var(--color-superficie);
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
@@ -40,10 +118,11 @@ body {
 }
 
 .items-navbar a {
-    color: var(--color-texto, #ffffff); 
-    text-decoration: none;             
+    color: var(--color-texto);
+    text-decoration: none;
     font-size: 1rem;
     font-weight: 500;
+
     transition: color 0.2s ease-in-out;
 }
 
@@ -51,10 +130,13 @@ body {
     color: var(--color-primario);
 }
 
-/* Logo */
-.logo{
+/* =========================================
+   LOGO DEL NAVBAR
+========================================= */
+
+.logo {
     display: flex;
-    align-items: center; 
+    align-items: center;
 }
 
 .logo h1 {
@@ -64,20 +146,140 @@ body {
     font-weight: bold;
 }
 
-.logo img{
+.logo img {
     margin-right: 12px;
-    width: 43px;         
-    height: 43px;        
+    width: 43px;
+    height: 43px;
 }
-/* ---------------------Footer-----------------------*/
+
+/* =========================================
+   INDICADOR DE PASOS DE COMPRA
+========================================= */
+
+.pasos-compra {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+
+    width: 100%;
+    max-width: 550px;
+
+    margin: 0 auto 3rem;
+    padding: 1.5rem 1rem;
+}
+
+.paso {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+
+    min-width: 75px;
+
+    color: #e3baba;
+}
+
+.numero-paso {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 50%;
+    border: 2px solid #b97878;
+
+    background-color: #864242;
+    color: #e3baba;
+
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.nombre-paso {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Paso actual */
+
+.paso.activo .numero-paso {
+    background-color: var(--color-superficie);
+    color: #ffffff;
+    border-color: #ffaaaa;
+
+    box-shadow: 0 0 12px rgba(255, 170, 170, 0.35);
+}
+
+.paso.activo .nombre-paso {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+/* Paso completado */
+
+.paso.completado .numero-paso {
+    background-color: #205b38;
+    border-color: #2ecc71;
+    color: #ffffff;
+}
+
+.paso.completado .nombre-paso {
+    color: #ffffff;
+}
+
+/* Líneas entre pasos */
+
+.linea-paso {
+    flex: 1;
+    height: 2px;
+    margin-top: 21px;
+    background-color: #cc8585;
+}
+
+.linea-paso.completada {
+    background-color: #2ecc71;
+}
+
+@media (max-width: 480px) {
+
+    .pasos-compra {
+        padding: 1rem 0;
+        margin-bottom: 2rem;
+    }
+
+    .paso {
+        min-width: 65px;
+    }
+
+    .numero-paso {
+        width: 36px;
+        height: 36px;
+    }
+
+    .nombre-paso {
+        font-size: 12px;
+    }
+
+    .linea-paso {
+        margin-top: 18px;
+    }
+}
+/* =========================================
+   FOOTER
+========================================= */
 
 .main-footer {
     background-color: var(--color-superficie);
     color: var(--color-texto);
     font-family: var(--fuente-principal);
+
     border-top: 3px solid var(--color-primario);
+
     padding-top: 3rem;
     margin-top: 4rem;
+
     box-shadow: var(--sombra-card);
 }
 
@@ -85,11 +287,17 @@ body {
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 1.5rem;
+
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+
     gap: 2.5rem;
     margin-bottom: 2.5rem;
 }
+
+/* =========================================
+   LOGO DEL FOOTER
+========================================= */
 
 .footer-logo-title {
     display: flex;
@@ -99,8 +307,8 @@ body {
 }
 
 .footer-logo {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
     object-fit: contain;
 }
 
@@ -111,11 +319,17 @@ body {
     font-weight: bold;
 }
 
+/* =========================================
+   COLUMNAS DEL FOOTER
+========================================= */
+
 .footer-col h4 {
     color: #ffffff;
     font-size: 1.1rem;
     margin-bottom: 1rem;
+
     border-bottom: 2px solid var(--color-primario);
+
     display: inline-block;
     padding-bottom: 0.2rem;
     border-radius: 2px;
@@ -137,12 +351,18 @@ body {
     margin-bottom: 0.6rem;
 }
 
+/* =========================================
+   ENLACES DEL FOOTER
+========================================= */
+
 .footer-col ul li a,
 .social-links a {
     color: var(--color-texto);
     text-decoration: none;
     font-size: 0.9rem;
+
     transition: color 0.3s ease, transform 0.2s ease;
+
     display: inline-block;
 }
 
@@ -152,16 +372,26 @@ body {
     transform: translateX(3px);
 }
 
+/* =========================================
+   REDES SOCIALES
+========================================= */
+
 .social-links {
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
 }
 
+/* =========================================
+   PARTE INFERIOR DEL FOOTER
+========================================= */
+
 .footer-bottom {
     background-color: rgba(0, 0, 0, 0.25);
     text-align: center;
+
     padding: 1.2rem 1rem;
+
     border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -171,21 +401,43 @@ body {
     color: var(--color-texto-secundario);
 }
 
-.footer-logo-title {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem; 
-    margin-bottom: 1rem;
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+
+    .navegacion-volver {
+        padding: 20px 15px;
+    }
+
+    .btn-volver {
+        font-size: 14px;
+    }
+
+    .footer-container {
+        gap: 1.5rem;
+    }
+
+    .main-footer {
+        margin-top: 2rem;
+        padding-top: 2rem;
+    }
 }
 
-.footer-logo {
-    width: 28px;      
-    height: 28px;
-    object-fit: contain;
-}
 
-.footer-logo-title h3 {
-    margin: 0;
-    color: #ffffff;
-    font-size: 1.4rem;
+@media (max-width: 480px) {
+
+    .navegacion-volver {
+        padding: 15px;
+    }
+
+    .footer-container {
+        grid-template-columns: 1fr;
+        padding: 0 1rem;
+    }
+
+    .footer-bottom p {
+        font-size: 0.75rem;
+    }
 }

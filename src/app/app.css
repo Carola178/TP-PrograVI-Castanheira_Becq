@@ -19,3 +19,31 @@
 .btn-logout:hover {
     background-color: #a00000;
 }
+
+.btn-admin {
+  background-color: #ff9494;
+  color: #4a2020 !important;
+  padding: 10px 15px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.btn-admin:hover {
+  background-color: #ffc0c0;
+}
+
+.btn-login {
+  background-color: #a12a2f;
+  color: white !important;
+  padding: 10px 15px;
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.btn-login:hover {
+  background-color: #b80710;
+}

@@ -1,99 +1,356 @@
+@if (compraEnCurso) {
+    <div class="navegacion-volver">
+        <button
+            type="button"
+            class="btn-volver"
+            (click)="volverAButacas()"
+        >
+            ← Volver a las butacas
+        </button>
+    </div>
+}
+
 <section class="candy-container">
-  
-  <section class="seccion-combos">
-    <div class="titulo-seccion">
-      <h2>Ofertas Semanales y Combos</h2>
-      <p>Aprovechá nuestros combos promocionales a precio exclusivo</p>
-    </div>
-
-    <div class="grid-combos">
-      @for (combo of ofertasSemanales; track combo.id) {
-        <article class="card-candy combo-especial">
-          <span class="badge-oferta" *ngIf="combo.descuento_semanal">{{ combo.descuento_semanal }}</span>
-          
-          <img [src]="combo.imagen_url" [alt]="combo.nombre">
-          
-          <div class="card-body">
-            <h3>{{ combo.nombre }}</h3>
-            <p class="descripcion">{{ combo.descripcion }}</p>
-            
-            <div class="precios-box">
-              <span class="precio">${{ combo.precio }}</span>
-              <span class="puntos" *ngIf="combo.puntos_canje">Puntuación: {{ combo.puntos_canje }} pts</span>
+    @if (compraEnCurso) {
+        <div class="pasos-compra">
+            <div class="paso completado">
+                <span class="numero-paso">
+                    <i class="bi bi-check-lg"></i>
+                </span>
+                <span class="nombre-paso">Butacas</span>
             </div>
 
-            <!-- Controles de selección / desmarque -->
-            <button 
-              *ngIf="obtenerCantidadCarrito(combo.id) === 0" 
-              class="btn-agregar" 
-              (click)="agregarCandy(combo)">
-              Agregar al carrito
-            </button>
+            <div class="linea-paso completada"></div>
 
-            <div *ngIf="obtenerCantidadCarrito(combo.id) > 0" class="controles-cantidad">
-              <button class="btn-restar" (click)="removerCandy(combo)">-</button>
-              <span class="cantidad-contador">{{ obtenerCantidadCarrito(combo.id) }}</span>
-              <button class="btn-sumar" (click)="agregarCandy(combo)">+</button>
+            <div class="paso activo">
+                <span class="numero-paso">2</span>
+                <span class="nombre-paso">Candy</span>
             </div>
-          </div>
-        </article>
-      }
-    </div>
-  </section>
 
-  <section class="seccion-productos">
-    <div class="header-productos">
-      <h2>Dulces y Bebidas</h2>
+            <div class="linea-paso"></div>
 
-      <div class="filtros-categoria">
-        @for (cat of categorias; track cat) {
-          <button 
-            [class.activo]="categoriaSeleccionada === cat" 
-            (click)="categoriaSeleccionada = cat"
-            class="btn-filtro">
-            {{ cat }}
-          </button>
-        }
+            <div class="paso">
+                <span class="numero-paso">3</span>
+                <span class="nombre-paso">Pago</span>
+            </div>
+        </div>
+    }
+
+  <div class="encabezado-candy">
+
+      <div class="titulo-candy">
+          <i class="bi bi-cup-straw icono-candy"></i>
+          <h1>Candy</h1>
       </div>
-    </div>
 
-    <div class="grid-productos">
-      @for (prod of productosFiltrados; track prod.id) {
-        <article class="card-candy">
-          <span class="categoria-tag">{{ prod.categoria }}</span>
-          
-          <img [src]="prod.imagen_url" [alt]="prod.nombre">
-          
-          <div class="card-body">
-            <h3>{{ prod.nombre }}</h3>
-            <p class="descripcion">{{ prod.descripcion }}</p>
+      @if (compraEnCurso) {
+          <p>Completá tu experiencia con algo rico.</p>
+          <span class="texto-opcional">
+              Agregar productos Candy es opcional.
+          </span>
+      } @else {
+          <p>Descubrí nuestros combos, snacks y bebidas.</p>
+      }
+  </div>
 
-            <div class="precios-box">
-              <span class="precio">${{ prod.precio }}</span>
-              <span class="puntos" *ngIf="prod.puntos_canje">⭐ {{ prod.puntos_canje }} pts</span>
+    <section class="seccion-combos">
+        <div class="titulo-seccion">
+            <h2>Ofertas Semanales y Combos</h2>
+            <p>
+                Aprovechá nuestros combos promocionales
+                a precio exclusivo
+            </p>
+        </div>
+
+        <div class="grid-combos">
+            @for (combo of ofertasSemanales; track combo.id) {
+                <article class="card-candy combo-especial">
+                    @if (combo.descuento_semanal) {
+                        <span class="badge-oferta">
+                            {{ combo.descuento_semanal }}
+                        </span>
+                    }
+
+                    <img
+                        [src]="combo.imagen_url"
+                        [alt]="combo.nombre"
+                    >
+
+                    <div class="card-body">
+
+                        <h3>{{ combo.nombre }}</h3>
+
+                        <p class="descripcion">
+                            {{ combo.descripcion }}
+                        </p>
+
+                        <div class="precios-box">
+
+                            <span class="precio">
+                                ${{ combo.precio | number:'1.0-2' }}
+                            </span>
+
+                            @if (combo.puntos_canje) {
+
+                                <span class="puntos">
+                                    ⭐ {{ combo.puntos_canje }} pts
+                                </span>
+                            }
+                        </div>
+                        @if (compraEnCurso) {
+
+                            @if (obtenerCantidadCarrito(combo.id) === 0) {
+
+                                <button
+                                    type="button"
+                                    class="btn-agregar"
+                                    (click)="agregarCandy(combo)"
+                                >
+                                    Agregar al carrito
+                                </button>
+
+                            } @else {
+
+                                <div class="controles-cantidad">
+
+                                    <button
+                                        type="button"
+                                        class="btn-restar"
+                                        (click)="removerCandy(combo)"
+                                    >
+                                        -
+                                    </button>
+
+                                    <span class="cantidad-contador">
+                                        {{ obtenerCantidadCarrito(combo.id) }}
+                                    </span>
+
+                                    <button
+                                        type="button"
+                                        class="btn-sumar"
+                                        (click)="agregarCandy(combo)"
+                                    >
+                                        +
+                                    </button>
+
+                                </div>
+
+                            }
+
+                        }
+
+                    </div>
+
+                </article>
+
+            }
+
+        </div>
+
+    </section>
+
+    <!-- LISTADO DE PRODUCTOS -->
+
+    <section class="seccion-productos">
+
+        <div class="header-productos">
+
+            <h2>Dulces y Bebidas</h2>
+
+            <div class="filtros-categoria">
+
+                @for (cat of categorias; track cat) {
+
+                    <button
+                        type="button"
+                        class="btn-filtro"
+                        [class.activo]="categoriaSeleccionada === cat"
+                        (click)="categoriaSeleccionada = cat"
+                    >
+                        {{ cat }}
+                    </button>
+
+                }
+
             </div>
 
-            <!-- Controles de selección / desmarque -->
-            <button 
-              *ngIf="obtenerCantidadCarrito(prod.id) === 0" 
-              class="btn-agregar" 
-              (click)="agregarCandy(prod)">
-              Agregar al carrito
+        </div>
+
+        <div class="grid-productos">
+
+            @for (prod of productosFiltrados; track prod.id) {
+
+                <article class="card-candy">
+
+                    <span class="categoria-tag">
+                        {{ prod.categoria }}
+                    </span>
+
+                    <img
+                        [src]="prod.imagen_url"
+                        [alt]="prod.nombre"
+                    >
+
+                    <div class="card-body">
+
+                        <h3>{{ prod.nombre }}</h3>
+
+                        <p class="descripcion">
+                            {{ prod.descripcion }}
+                        </p>
+
+                        <div class="precios-box">
+
+                            <span class="precio">
+                                ${{ prod.precio | number:'1.0-2' }}
+                            </span>
+
+                            @if (prod.puntos_canje) {
+
+                                <span class="puntos">
+                                    ⭐ {{ prod.puntos_canje }} pts
+                                </span>
+
+                            }
+
+                        </div>
+
+                        @if (compraEnCurso) {
+
+                            @if (obtenerCantidadCarrito(prod.id) === 0) {
+
+                                <button
+                                    type="button"
+                                    class="btn-agregar"
+                                    (click)="agregarCandy(prod)"
+                                >
+                                    Agregar al carrito
+                                </button>
+
+                            } @else {
+
+                                <div class="controles-cantidad">
+
+                                    <button
+                                        type="button"
+                                        class="btn-restar"
+                                        (click)="removerCandy(prod)"
+                                    >
+                                        -
+                                    </button>
+
+                                    <span class="cantidad-contador">
+                                        {{ obtenerCantidadCarrito(prod.id) }}
+                                    </span>
+
+                                    <button
+                                        type="button"
+                                        class="btn-sumar"
+                                        (click)="agregarCandy(prod)"
+                                    >
+                                        +
+                                    </button>
+
+                                </div>
+
+                            }
+
+                        }
+
+                    </div>
+
+                </article>
+
+            }
+
+        </div>
+
+    </section>
+
+    <!-- RESUMEN DE COMPRA -->
+
+    @if (compraEnCurso) {
+
+        <section class="resumen-compra-candy">
+
+            <div class="titulo-resumen">
+                <i class="bi bi-cart3"></i>
+                <h2>Resumen de tu compra</h2>
+            </div>
+
+            <div class="fila-resumen">
+
+                <span>
+                    <i class="bi bi-ticket-perforated"></i>
+                    Entradas ({{ cantidadEntradas }})
+                </span>
+
+                <strong>
+                    ${{ totalEntradas | number:'1.0-2' }}
+                </strong>
+
+            </div>
+
+            <div class="fila-resumen">
+
+                <span>
+                    <i class="bi bi-cup-straw"></i>
+                    Productos Candy ({{ cantidadProductosCandy }})
+                </span>
+
+                <strong>
+                    ${{ totalCandy | number:'1.0-2' }}
+                </strong>
+
+            </div>
+
+            @if (cantidadProductosCandy === 0) {
+
+                <p class="carrito-vacio">
+                    Todavía no agregaste productos Candy.
+                    Podés continuar únicamente con tus entradas.
+                </p>
+
+            }
+
+            <div class="total-resumen">
+
+                <span>Total estimado</span>
+
+                <strong>
+                    ${{ totalCompra | number:'1.0-2' }}
+                </strong>
+
+            </div>
+
+            <button
+                type="button"
+                class="btn-continuar-pago"
+                (click)="IrAlPago()"
+            >
+                Continuar al pago
+                <i class="bi bi-arrow-right"></i>
             </button>
 
-            <div *ngIf="obtenerCantidadCarrito(prod.id) > 0" class="controles-cantidad">
-              <button class="btn-restar" (click)="removerCandy(prod)">-</button>
-              <span class="cantidad-contador">{{ obtenerCantidadCarrito(prod.id) }}</span>
-              <button class="btn-sumar" (click)="agregarCandy(prod)">+</button>
-            </div>
-          </div>
-        </article>
-      }
-    </div>
-  </section>
+        </section>
 
-  <div class="barra-acciones-candy">
-    <button class="btn-continuar-pago" (click)="IrAlPago()">Continuar con la compra</button>
-  </div>
+    } @else {
+        <section class="invitacion-cartelera">
+            <i class="bi bi-ticket-perforated"></i>
+            <h2>¿Todavía no tenés tus entradas?</h2>
+            <p>
+                Elegí una película y agregá tus productos
+                favoritos durante la compra.
+            </p>
+
+            <a
+                routerLink="/cartelera"
+                class="btn-ver-cartelera"
+            >
+                Ver cartelera
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </section>
+    }
 
 </section>

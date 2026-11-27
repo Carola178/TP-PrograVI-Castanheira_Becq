@@ -148,11 +148,25 @@ inicializarMapa() {
       } else {
         this.compraServicio.asientosSeleccionados = this.asientosSeleccionados;
       }
+      
+    this.compraServicio.funcionId = this.funcionId;
 
-      this.router.navigate(['/candy']);
+    this.router.navigate(['/candy'], {
+      queryParams: { modo: 'compra' }
+    });
     } catch (err) {
       console.error(err);
       alert('Ocurrió un error o algún asiento ya fue reservado.');
+    }
+  }
+
+  volverAPelicula(): void {
+    const pelicula = this.compraServicio.peliculaSeleccionada;
+
+    if (pelicula?.id != null) {
+        this.router.navigate(['/cartelera/pelicula', pelicula.id]);
+    } else {
+        this.router.navigate(['/cartelera']);
     }
   }
 

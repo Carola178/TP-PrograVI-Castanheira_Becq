@@ -1,19 +1,15 @@
-:host {
-  display: block;
-  background-color: #121212;
-  min-height: 100vh;
-}
-
 .sala-container {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 24px;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  background-color: #121212;
   color: #ffffff;
-  padding: 30px 20px;
-  max-width: 1100px;
+  padding: 30px 20px 40px;
   margin: 0 auto;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .pantalla-container {
@@ -68,23 +64,30 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
+  flex-shrink: 0;
   padding: 20px;
   background-color: #1a1a1a;
   border-radius: 12px;
   border: 1px solid #2a2a2a;
-  box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
   overflow-x: auto;
-  max-width: 100%;
 }
 
 .fila {
   display: flex;
   align-items: center;
   gap: 12px;
+  width: max-content;
+  flex-shrink: 0;
 }
 
 .letra-fila {
   width: 24px;
+  flex-shrink: 0;
   font-weight: bold;
   color: #888;
   text-align: center;
@@ -94,10 +97,12 @@
 .bloque-asientos {
   display: flex;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .pasillo {
   width: 20px;
+  flex-shrink: 0;
 }
 
 .seat {
@@ -208,4 +213,18 @@
   color: #666666;
   cursor: not-allowed;
   box-shadow: none;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+    .navegacion-volver {
+        padding: 20px 15px;
+    }
+
+    .btn-volver {
+        font-size: 14px;
+    }
 }

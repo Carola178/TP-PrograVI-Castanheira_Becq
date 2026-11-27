@@ -55,7 +55,7 @@ export const routes: Routes = [
             {
                 path: 'funciones',
                 loadComponent: () =>
-                    import('./componentes/admin/admin-funciones/admin-funciones')
+                    import('./componentes/admin/admin-peliculas/admin-peliculas')
                         .then(m => m.AdminFunciones)
             },
             {

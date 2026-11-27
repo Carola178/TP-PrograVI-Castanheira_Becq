@@ -1,107 +1,216 @@
+<div class="navegacion-volver">
+    <button
+        type="button"
+        class="btn-volver"
+        (click)="volverAPelicula()"
+    >
+        ← Volver a la película
+    </button>
+</div>
+
+
 <div class="sala-container">
-    
+
+    <!-- PANTALLA DEL CINE -->
+
+    <div class="pantalla-container">
+        <div class="pantalla"></div>
+        <span class="pantalla-texto">Pantalla</span>
+    </div>
+
+    <!-- LEYENDA DE BUTACAS -->
+
     <div class="leyenda-butacas">
-        <div class="item-leyenda"><span class="seat comun"></span> Común (${{ PRECIO_BASE }})</div>
-        <div class="item-leyenda"><span class="seat vip"></span> VIP (${{ PRECIO_BASE + RECARGO_VIP }})</div>
-        <div class="item-leyenda"><span class="seat discapacidad">♿</span> Discapacidad (${{ PRECIO_DISCAPACIDAD }})</div>
-        <div class="item-leyenda"><span class="seat ocupada"></span> Ocupada</div>
-        <div class="item-leyenda"><span class="seat seleccionada"></span> Seleccionada</div>
+
+        <div class="item-leyenda">
+            <span class="seat comun"></span>
+            Común (${{ PRECIO_BASE }})
+        </div>
+
+        <div class="item-leyenda">
+            <span class="seat vip"></span>
+            VIP (${{ PRECIO_BASE + RECARGO_VIP }})
+        </div>
+
+        <div class="item-leyenda">
+            <span class="seat discapacidad">♿</span>
+            Discapacidad (${{ PRECIO_DISCAPACIDAD }})
+        </div>
+
+        <div class="item-leyenda">
+            <span class="seat ocupada"></span>
+            Ocupada
+        </div>
+
+        <div class="item-leyenda">
+            <span class="seat seleccionada"></span>
+            Seleccionada
+        </div>
+
     </div>
 
-    <div class="mapa-asientos">
+    <!-- MAPA DE BUTACAS -->
+
+    <div class="mapa-sala">
+
         @for (fila of filasLetras; track fila) {
-        <div class="pasillo-horizontal" *ngIf="fila === 'K'"></div>
 
-        <div class="fila">
-            <span class="letra-fila">{{ fila }}</span>
-
-            <!-- Bloque Izquierdo -->
-            <div class="bloque">
-            @for (col of bloqueIzq; track col) {
-                @let b = matrizButacas[fila + '-' + col];
-                <button 
-                class="seat" 
-                [ngClass]="{
-                    'vip': b?.esVip,
-                    'discapacidad': b?.esDiscapacidad,
-                    'ocupada': b?.ocupada,
-                    'seleccionada': b?.seleccionada
-                }"
-                [disabled]="b?.ocupada"
-                (click)="toggleSeleccion(b)"
-                [title]="b?.esDiscapacidad ? 'Butaca Discapacidad' : (b?.esVip ? 'Butaca VIP' : 'Butaca Común')">
-                {{ b?.esDiscapacidad ? '♿' : col }}
-                </button>
+            @if (fila === 'K') {
+                <div class="pasillo-horizontal"></div>
             }
+
+            <div class="fila">
+
+                <span class="letra-fila">{{ fila }}</span>
+
+                <!-- BLOQUE IZQUIERDO -->
+
+                <div class="bloque-asientos">
+
+                    @for (col of bloqueIzq; track col) {
+
+                        @let b = matrizButacas[fila + '-' + col];
+
+                        <button
+                            type="button"
+                            class="seat"
+                            [ngClass]="{
+                                'vip': b?.esVip,
+                                'discapacidad': b?.esDiscapacidad,
+                                'ocupada': b?.ocupada,
+                                'seleccionada': b?.seleccionada
+                            }"
+                            [disabled]="b?.ocupada"
+                            (click)="toggleSeleccion(b)"
+                            [title]="b?.esDiscapacidad
+                                ? 'Butaca Discapacidad'
+                                : (b?.esVip
+                                    ? 'Butaca VIP'
+                                    : 'Butaca Común')"
+                        >
+                            {{ b?.esDiscapacidad ? '♿' : col }}
+                        </button>
+
+                    }
+
+                </div>
+
+                <div class="pasillo"></div>
+
+                <!-- BLOQUE CENTRAL -->
+
+                <div class="bloque-asientos">
+
+                    @for (col of bloqueCentro; track col) {
+
+                        @let b = matrizButacas[fila + '-' + col];
+
+                        <button
+                            type="button"
+                            class="seat"
+                            [ngClass]="{
+                                'vip': b?.esVip,
+                                'discapacidad': b?.esDiscapacidad,
+                                'ocupada': b?.ocupada,
+                                'seleccionada': b?.seleccionada
+                            }"
+                            [disabled]="b?.ocupada"
+                            (click)="toggleSeleccion(b)"
+                            [title]="b?.esDiscapacidad
+                                ? 'Butaca Discapacidad'
+                                : (b?.esVip
+                                    ? 'Butaca VIP'
+                                    : 'Butaca Común')"
+                        >
+                            {{ b?.esDiscapacidad ? '♿' : col }}
+                        </button>
+
+                    }
+
+                </div>
+
+                <div class="pasillo"></div>
+
+                <!-- BLOQUE DERECHO -->
+
+                <div class="bloque-asientos">
+
+                    @for (col of bloqueDer; track col) {
+
+                        @let b = matrizButacas[fila + '-' + col];
+
+                        <button
+                            type="button"
+                            class="seat"
+                            [ngClass]="{
+                                'vip': b?.esVip,
+                                'discapacidad': b?.esDiscapacidad,
+                                'ocupada': b?.ocupada,
+                                'seleccionada': b?.seleccionada
+                            }"
+                            [disabled]="b?.ocupada"
+                            (click)="toggleSeleccion(b)"
+                            [title]="b?.esDiscapacidad
+                                ? 'Butaca Discapacidad'
+                                : (b?.esVip
+                                    ? 'Butaca VIP'
+                                    : 'Butaca Común')"
+                        >
+                            {{ b?.esDiscapacidad ? '♿' : col }}
+                        </button>
+
+                    }
+
+                </div>
+
+                <span class="letra-fila">{{ fila }}</span>
+
             </div>
 
-            <div class="pasillo-vertical"></div>
-
-            <!-- Bloque Centro -->
-            <div class="bloque centro">
-            @for (col of bloqueCentro; track col) {
-                @let b = matrizButacas[fila + '-' + col];
-                <button 
-                class="seat" 
-                [ngClass]="{
-                    'vip': b?.esVip,
-                    'discapacidad': b?.esDiscapacidad,
-                    'ocupada': b?.ocupada,
-                    'seleccionada': b?.seleccionada
-                }"
-                [disabled]="b?.ocupada"
-                (click)="toggleSeleccion(b)"
-                [title]="b?.esDiscapacidad ? 'Butaca Discapacidad' : (b?.esVip ? 'Butaca VIP' : 'Butaca Común')">
-                {{ b?.esDiscapacidad ? '♿' : col }}
-                </button>
-            }
-            </div>
-
-            <div class="pasillo-vertical"></div>
-
-            <!-- Bloque Derecho -->
-            <div class="bloque">
-            @for (col of bloqueDer; track col) {
-                @let b = matrizButacas[fila + '-' + col];
-                <button 
-                class="seat" 
-                [ngClass]="{
-                    'vip': b?.esVip,
-                    'discapacidad': b?.esDiscapacidad,
-                    'ocupada': b?.ocupada,
-                    'seleccionada': b?.seleccionada
-                }"
-                [disabled]="b?.ocupada"
-                (click)="toggleSeleccion(b)"
-                [title]="b?.esDiscapacidad ? 'Butaca Discapacidad' : (b?.esVip ? 'Butaca VIP' : 'Butaca Común')">
-                {{ b?.esDiscapacidad ? '♿' : col }}
-                </button>
-            }
-            </div>
-
-            <span class="letra-fila">{{ fila }}</span>
-        </div>
         }
+
     </div>
 
-    <div class="resumen-seleccion" *ngIf="asientosSeleccionados.length > 0">
-        <div class="info-resumen">
-        <p><strong>Asientos seleccionados:</strong> 
-            <span>
-            @for (item of asientosSeleccionados; track $index) {
-                {{ item.fila }}-{{ item.columna }} ({{ item.tipo }}){{ $last ? '' : ', ' }}
-            }
-            </span>
-        </p>
-        <p class="monto-total"><strong>Total Entradas:</strong> ${{ totalPrecio | number:'1.0-2' }}</p>
+    <!-- RESUMEN DE SELECCIÓN -->
+
+    @if (asientosSeleccionados.length > 0) {
+
+        <div class="resumen-seleccion">
+
+            <div class="resumen-info">
+
+                <p>
+                    <strong>Asientos seleccionados:</strong>
+
+                    <span>
+                        @for (item of asientosSeleccionados; track $index) {
+
+                            {{ item.fila }}-{{ item.columna }}
+                            ({{ item.tipo }}){{ $last ? '' : ', ' }}
+
+                        }
+                    </span>
+                </p>
+
+                <p class="monto-total">
+                    <strong>Total Entradas:</strong>
+                    ${{ totalPrecio | number:'1.0-2' }}
+                </p>
+
+            </div>
+
+            <button
+                type="button"
+                class="btn-confirmar"
+                (click)="confirmarReserva()"
+                [disabled]="asientosSeleccionados.length === 0"
+            >
+                Confirmar selección
+                (${{ totalPrecio | number:'1.0-2' }})
+            </button>
+
         </div>
-        
-        <button 
-        class="btn-confirmar"
-        (click)="confirmarReserva()" 
-        [disabled]="asientosSeleccionados.length === 0">
-        Confirmar selección (${{ totalPrecio | number:'1.0-2' }})
-        </button>
-    </div>
+
+    }
 
 </div>

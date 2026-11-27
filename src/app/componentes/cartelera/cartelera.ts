@@ -60,18 +60,24 @@ export class Cartelera implements OnInit, OnDestroy {
       });
   }
 
-  // Método para obtener el promedio y cantidad de reseñas de cada película
   async cargarPromediosReseñas(): Promise<void> {
-    for (const p of this.peliculas) {
-      if (p.id) {
-        try {
-          const resumen = await this.reseniaServicio.getMovieRatingSummary(p.id);
-          this.calificacionesMap[p.id] = resumen;
-        } catch (e) {
-          this.calificacionesMap[p.id] = { average: 0, count: 0 };
+    await Promise.all(
+      this.peliculas.map(async (p) => {
+        if (p.id) {
+          try {
+            const resumen = await this.reseniaServicio
+              .getMovieRatingSummary(p.id);
+
+            this.calificacionesMap[p.id] = resumen;
+          } catch (e) {
+            this.calificacionesMap[p.id] = {
+              average: 0,
+              count: 0
+            };
+          }
         }
-      }
-    }
+      })
+    );
   }
 
   ngOnDestroy(): void {
@@ -123,13 +129,7 @@ export class Cartelera implements OnInit, OnDestroy {
       }
     }
 
-    this.compraServicio.seleccionarFuncion(pelicula);
-
-    if (irASala) {
-      this.router.navigate(['/sala', pelicula.id]); 
-    } else {
-      this.router.navigate(['/cartelera/pelicula', pelicula.id]);
-    }
+  this.router.navigate(['/cartelera/pelicula', pelicula.id]);
   }
 
   private calcularEdad(fechaNacimiento: string | Date): number {

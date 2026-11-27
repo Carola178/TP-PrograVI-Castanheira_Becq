@@ -111,27 +111,32 @@ import { BehaviorSubject, Observable } from 'rxjs';
     }
 
     async esAdmin(): Promise<boolean> {
-        const { data: { user } } = await this.supabase.auth.getUser();
-        
-        if (!user) {
-        console.log('No hay usuario autenticado en Supabase Auth');
-        return false;
+        const { data: { user: usuario }, error: errorAuth } =
+            await this.supabase.auth.getUser();
+
+        if (errorAuth || !usuario) {
+            console.error('Error de autenticación:', errorAuth);
+            return false;
         }
 
-        console.log('Usuario autenticado ID:', user.id);
+        const { data: usuarioBD, error: errorBD } = await this.supabase
+            .from('Usuarios')
+            .select('id, auth_id, nombre, apellido, rol')
+            .eq('auth_id', usuario.id)
+            .maybeSingle();
 
-        const { data: usuarioDB, error } = await this.supabase
-        .from('Usuarios')
-        .select('*')
-        .eq('auth_id', user.id)
-        .single();
-
-        if (error) {
-        console.error('Error al consultar la tabla Usuarios:', error);
-        return false;
+        if (errorBD) {
+            console.error('Error al consultar Usuarios:', errorBD);
+            return false;
         }
 
-        console.log('Datos traídos de la BD:', usuarioDB);
-        return usuarioDB?.rol === 'admin';
+        if (!usuarioBD) {
+            console.error('No se encontró el usuario en la BD');
+            return false;
+        }
+
+        const tienePermisosAdmin = usuarioBD.rol === 'admin';
+
+        return tienePermisosAdmin;
     }
 }

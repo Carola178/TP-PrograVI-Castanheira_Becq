@@ -22,14 +22,24 @@ export class Pago implements OnInit {
   mensajeDescuento = '';
   creditoAplicado = 0;
   totalPagar = 0;
-
   cargando = false;
-  precioEntradaBase = 5000;
-  precioEntradaVip = 7500;
+  calculandoTotales = true;
+
+  readonly precioEntradaBase = 25000;
+  readonly precioEntradaVip = 65000;
+  readonly precioEntradaDiscapacidad = 20000;
 
   mostrarModalQR = false;
   codigoQRTexto = '';
   qrImageUrl = '';
+
+  get compraValida(): boolean {
+    const funcionId = Number(this.compraServicio.funcionId);
+    return Number.isInteger(funcionId) &&
+            funcionId > 0 &&
+            this.compraServicio.asientosSeleccionados.length > 0 &&
+            !!this.compraServicio.peliculaSeleccionada;
+  }
 
   constructor(
     public compraServicio: CompraServicio,
@@ -38,18 +48,34 @@ export class Pago implements OnInit {
   ) {}
 
   async ngOnInit() {
-    this.resumen = this.compraServicio.getResumenCompra?.() || {
-      asientos: this.compraServicio.asientosSeleccionados,
-      candy: this.compraServicio.productosCandy,
-      usuario: this.compraServicio.usuarioInfo,
-      pelicula: this.compraServicio.peliculaSeleccionada
-    };
+      if (!this.compraValida) {
+          this.router.navigate(['/cartelera']);
+          return;
+      }
 
-    if (!this.resumen.pelicula && this.compraServicio.peliculaSeleccionada) {
-      this.resumen.pelicula = this.compraServicio.peliculaSeleccionada;
-    }
+      this.resumen = this.compraServicio.getResumenCompra?.() || {
+          asientos: this.compraServicio.asientosSeleccionados,
+          candy: this.compraServicio.productosCandy,
+          usuario: this.compraServicio.usuarioInfo,
+          pelicula: this.compraServicio.peliculaSeleccionada
+      };
 
-    await this.calcularTotales();
+      if (!this.resumen.pelicula && this.compraServicio.peliculaSeleccionada) {
+          this.resumen.pelicula = this.compraServicio.peliculaSeleccionada;
+      }
+      try {
+          await this.calcularTotales();
+          this.calculandoTotales = false;
+      } catch (error) {
+          console.error('Error al calcular los totales:', error);
+
+          alert('No se pudo calcular el total de la compra.');
+
+          this.router.navigate(['/candy'], {
+              queryParams: { modo: 'compra' }
+          });
+      }
+      this.cdr.detectChanges();
   }
 
   esVip(asiento: any): boolean {
@@ -66,10 +92,18 @@ export class Pago implements OnInit {
   }
 
   async calcularTotales() {
-    this.subtotalEntradas = (this.resumen?.asientos || []).reduce((acc: number, b: any) => {
-      const precio = Number(b.precio) || (this.esVip(b) ? this.precioEntradaVip : this.precioEntradaBase);
-      return acc + precio;
-    }, 0);
+  this.subtotalEntradas = (this.resumen?.asientos || []).reduce(
+      (acc: number, b: any) => {
+          let precioAlternativo = this.precioEntradaBase;
+          if (b.esDiscapacidad || b.tipo === 'DISCAPACIDAD') {
+              precioAlternativo = this.precioEntradaDiscapacidad;
+          } else if (this.esVip(b) || b.tipo === 'VIP') {
+              precioAlternativo = this.precioEntradaVip;
+          }
+          const precio = b.precio != null
+              ? Number(b.precio)
+              : precioAlternativo;
+          return acc + precio;}, 0);
 
     this.subtotalCandy = (this.resumen?.candy || []).reduce((acc: number, p: any) => {
       const precioUnitario = this.getPrecioCandy(p);
@@ -129,38 +163,67 @@ export class Pago implements OnInit {
     this.cdr.detectChanges();
   }
 
-  volverAlCandy() {
-    this.router.navigate(['/candy']);
+  volverAlCandy(): void {
+      if (this.cargando || this.mostrarModalQR) return;
+      this.router.navigate(['/candy'], {
+          queryParams: { modo: 'compra' }
+      });
   }
 
   async procesarPago() {
-    if (this.cargando) return;
-    this.cargando = true;
-    const resultado = await this.compraServicio.confirmarYGuardarCompra(
-      this.subtotalCompra,
-      this.creditoAplicado,
-      this.montoDescuento
-    );
-
-    this.cargando = false;
-    if (resultado.exito) {
-      const codigoQR = resultado.codigoQR || '';
-      this.codigoQRTexto = codigoQR;
+      if (
+          this.cargando ||
+          this.calculandoTotales ||
+          this.mostrarModalQR ||
+          !this.compraValida
+      ) {
+          return;
+      }
+      this.cargando = true;
+      this.cdr.detectChanges();
 
       try {
-        this.qrImageUrl = await QRCode.toDataURL(codigoQR, {
-          width: 250,
-          margin: 2
-        });
+          const resultado =
+              await this.compraServicio.confirmarYGuardarCompra(
+                  this.subtotalCompra,
+                  this.creditoAplicado,
+                  this.montoDescuento
+              );
+          if (resultado.exito) {
+              this.codigoQRTexto = resultado.codigoQR || '';
+              try {
+                  if (this.codigoQRTexto) {
+                      this.qrImageUrl = await QRCode.toDataURL(
+                          this.codigoQRTexto,
+                          {
+                              width: 250,
+                              margin: 2
+                          }
+                      );
+                  }
+              } catch (error) {
+                  console.error(
+                      'Error al generar el QR de la compra:',
+                      error
+                  );
+              }
+              this.mostrarModalQR = true;
+          } else {
+              alert(
+                  'No se pudo confirmar la compra. ' +
+                  'Verificá su estado antes de volver a intentarlo.'
+              );
+          }
       } catch (error) {
-        console.log("Error al generar el QR de la compra");
+          console.error('Error al procesar el pago:', error);
+          alert(
+              'Ocurrió un error al procesar la compra. ' +
+              'Verificá su estado antes de volver a intentarlo.'
+          );
+      } finally {
+          this.cargando = false;
+          this.cdr.detectChanges();
       }
-
-      this.mostrarModalQR = true;
-      this.cdr.detectChanges();
-    } else {
-      alert('Error al guardar la venta en la base de datos. Por favor, reintenta.');
-    }
   }
 // --------------------Entradas PDF---------------
   descargarPDF() {

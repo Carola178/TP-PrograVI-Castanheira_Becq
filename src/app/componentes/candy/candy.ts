@@ -1,14 +1,14 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProductosServicio } from '../../services/productosServicio';
 import { CompraServicio } from '../../services/compraServicio';
 
 @Component({
   selector: 'app-candy',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './candy.html',
   styleUrl: './candy.css'
 })
@@ -16,26 +16,42 @@ export class Candy implements OnInit {
   productosCandy: any[] = [];
   categoriaSeleccionada: string = 'Todos';
   categorias: string[] = ['Todos', 'Pochoclos', 'Bebidas', 'Otros'];
+  modoCompra: boolean = false;
 
   constructor(
     private productosServicio: ProductosServicio,
-    public compraServicio: CompraServicio, 
-    private router: Router,                
-    private cdr: ChangeDetectorRef 
+    public compraServicio: CompraServicio,
+    private router: Router,
+    private route: ActivatedRoute,
+    private cdr: ChangeDetectorRef
   ) {}
 
   async ngOnInit() {
+    this.route.queryParamMap.subscribe(params => {
+      this.modoCompra = params.get('modo') === 'compra';
+    });
+
     try {
       const data = await this.productosServicio.getProductos();
       this.productosCandy = data || [];
-      this.cdr.detectChanges(); 
+      this.cdr.detectChanges();
     } catch (error) {
       console.error('Error al cargar productos:', error);
     }
   }
 
+  get compraEnCurso(): boolean {
+    const funcionId = Number(this.compraServicio.funcionId);
+    return this.modoCompra &&
+      Number.isInteger(funcionId) &&
+      funcionId > 0 &&
+      this.compraServicio.asientosSeleccionados.length > 0;
+  }
+
   get ofertasSemanales(): any[] {
-    return this.productosCandy.filter(p => p.combo_especial === true);
+    return this.productosCandy.filter(
+      p => p.combo_especial === true
+    );
   }
 
   get productosFiltrados(): any[] {
@@ -47,16 +63,53 @@ export class Candy implements OnInit {
       return this.productosCandy;
     }
 
-    return this.productosCandy.filter(p => 
-      p.categoria?.toLowerCase().trim() === this.categoriaSeleccionada.toLowerCase().trim()
+    return this.productosCandy.filter(p =>
+      p.categoria?.toLowerCase().trim() ===
+      this.categoriaSeleccionada.toLowerCase().trim()
     );
   }
 
-  agregarCandy(producto: any) {
+  get cantidadEntradas(): number {
+    return this.compraServicio.asientosSeleccionados.length;
+  }
+
+  get totalEntradas(): number {
+    return this.compraServicio.asientosSeleccionados.reduce(
+      (total, asiento) => total + Number(asiento.precio || 0),
+      0
+    );
+  }
+
+  get cantidadProductosCandy(): number {
+    return this.productosCandy.reduce(
+      (total, producto) =>
+        total + this.obtenerCantidadCarrito(producto.id),
+      0
+    );
+  }
+
+  get totalCandy(): number {
+    return this.productosCandy.reduce(
+      (total, producto) =>
+        total + (
+          Number(producto.precio) *
+          this.obtenerCantidadCarrito(producto.id)
+        ),
+      0
+    );
+  }
+
+  get totalCompra(): number {
+    return this.totalEntradas + this.totalCandy;
+  }
+
+  agregarCandy(producto: any): void {
+    if (!this.compraEnCurso) return;
     this.compraServicio.agregarProductoCandy(producto);
   }
 
-  removerCandy(producto: any) {
+  removerCandy(producto: any): void {
+    if (!this.compraEnCurso) return;
     this.compraServicio.reducirProductoCandy(producto.id);
   }
 
@@ -64,7 +117,19 @@ export class Candy implements OnInit {
     return this.compraServicio.getCantidadProducto(productoId);
   }
 
-  IrAlPago() {
+  volverAButacas(): void {
+    if (this.compraEnCurso) {
+      this.router.navigate([
+        '/sala',
+        this.compraServicio.funcionId
+      ]);
+    } else {
+      this.router.navigate(['/cartelera']);
+    }
+  }
+
+  IrAlPago(): void {
+    if (!this.compraEnCurso) return;
     this.router.navigate(['/pago']);
   }
 }

@@ -1,94 +1,360 @@
+<div class="navegacion-volver">
+    <button
+        type="button"
+        class="btn-volver"
+        [disabled]="cargando || mostrarModalQR"
+        (click)="volverAlCandy()"
+    >
+        ← Volver a Candy
+    </button>
+</div>
+
 <div class="pago-container">
-    <h2>Resumen de Compra y Pago</h2>
+
+    <div class="pasos-compra">
+
+        <div class="paso completado">
+            <span class="numero-paso">
+                <i class="bi bi-check-lg"></i>
+            </span>
+            <span class="nombre-paso">Butacas</span>
+        </div>
+
+        <div class="linea-paso completada"></div>
+
+        <div class="paso completado">
+            <span class="numero-paso">
+                <i class="bi bi-check-lg"></i>
+            </span>
+            <span class="nombre-paso">Candy</span>
+        </div>
+
+        <div class="linea-paso completada"></div>
+
+        <div class="paso activo">
+            <span class="numero-paso">3</span>
+            <span class="nombre-paso">Pago</span>
+        </div>
+
+    </div>
+
+    <!-- ENCABEZADO -->
+
+    <div class="encabezado-pago">
+        <div class="titulo-pago">
+            <i class="bi bi-credit-card"></i>
+            <h1>Finalizá tu compra</h1>
+        </div>
+        <p>Revisá los detalles antes de confirmar el pago.</p>
+    </div>
 
     <div class="resumen-grid">
-        <!-- Columna Película -->
-        <div class="card-info">
-            <h3>Película seleccionada:</h3>
-            <h4>{{ resumen?.pelicula?.titulo || resumen?.pelicula?.nombre || 'Sin selección' }}</h4>
-            <p *ngIf="resumen?.pelicula">
-                <strong>Duración:</strong> {{ resumen?.pelicula?.duracionMinutos || resumen?.pelicula?.duracion }} min
-            </p>
-            
-            <p><strong>Asientos Seleccionados ({{ resumen?.asientos?.length || 0 }})</strong></p>
-            <ul>
-                @for (asiento of resumen?.asientos; track $index) {
-                    <li>
-                        Fila {{ asiento.fila }}, Butaca {{ asiento.columna || asiento.numero }}
-                    </li>
-                } @empty {
-                    <li>No hay asientos seleccionados.</li>
-                }
-            </ul>
-            <p class="subtotal">Subtotal Entradas: ${{ subtotalEntradas }}</p>
+        <div class="detalle-compra">
+            <!-- ENTRADAS -->
+
+            <section class="card-info">
+
+                <div class="titulo-card">
+                    <i class="bi bi-ticket-perforated"></i>
+                    <h3>Tus entradas</h3>
+                </div>
+
+                <div class="informacion-pelicula">
+                    @if (resumen?.pelicula) {
+                        @if (resumen.pelicula.imagenUrl || resumen.pelicula.imagen_url) {
+                            <img
+                                class="poster-pelicula"
+                                [src]="resumen.pelicula.imagenUrl || resumen.pelicula.imagen_url"
+                                [alt]="resumen.pelicula.titulo || resumen.pelicula.nombre"
+                            >
+                        }
+
+                        <div class="datos-pelicula">
+                            <h4>
+                                {{ resumen.pelicula.titulo || resumen.pelicula.nombre }}
+                            </h4>
+                            <p>
+                                <i class="bi bi-clock"></i>
+                                {{ resumen.pelicula.duracionMinutos || resumen.pelicula.duracion }} min
+                            </p>
+
+                            <div class="etiquetas-funcion">
+                                @if (compraServicio.dimensionSeleccionada) {
+                                    <span>{{ compraServicio.dimensionSeleccionada }}</span>
+                                }
+
+                                @if (compraServicio.idiomaSeleccionado) {
+                                    <span>{{ compraServicio.idiomaSeleccionado }}</span>
+                                }
+                            </div>
+                        </div>
+                    } @else {
+                        <p>Sin película seleccionada.</p>
+                    }
+                </div>
+
+                <!-- DATOS DE LA FUNCIÓN -->
+
+                <div class="datos-funcion">
+                    @if (compraServicio.fechaSeleccionada) {
+                        <div class="dato-funcion">
+                            <span>
+                                <i class="bi bi-calendar-event"></i>
+                                Fecha
+                            </span>
+
+                            <strong>
+                                {{ compraServicio.fechaSeleccionada }}
+                            </strong>
+                        </div>
+                    }
+
+                    @if (compraServicio.horarioSeleccionado) {
+                        <div class="dato-funcion">
+                            <span>
+                                <i class="bi bi-clock"></i>
+                                Horario
+                            </span>
+
+                            <strong>
+                                {{ compraServicio.horarioSeleccionado }}
+                            </strong>
+                        </div>
+                    }
+                </div>
+
+                <!-- BUTACAS -->
+                <div class="detalle-butacas">
+                    <h4>
+                        Asientos seleccionados
+                        ({{ resumen?.asientos?.length || 0 }})
+                    </h4>
+
+                    <div class="lista-butacas">
+                        @for (asiento of resumen?.asientos; track $index) {
+                            <span class="etiqueta-butaca">
+                                <i class="bi bi-person-workspace"></i>
+                                Fila {{ asiento.fila }} ·
+                                Butaca {{ asiento.columna || asiento.numero }}
+                            </span>
+                        } @empty {
+                            <p>No hay asientos seleccionados.</p>
+                        }
+                    </div>
+                </div>
+
+                <div class="subtotal">
+                    <span>Subtotal entradas</span>
+
+                    <strong>
+                        ${{ subtotalEntradas | number:'1.0-2' }}
+                    </strong>
+                </div>
+            </section>
+
+            <!-- PRODUCTOS CANDY -->
+            <section class="card-info">
+                <div class="titulo-card">
+                    <i class="bi bi-cup-straw"></i>
+                    <h3>Tu Candy</h3>
+                </div>
+
+                <div class="lista-candy">
+
+                    @for (item of resumen?.candy; track $index) {
+                        <div class="producto-candy">
+                            @if (item.producto?.imagen_url || item.imagen_url) {
+                                <img
+                                    [src]="item.producto?.imagen_url || item.imagen_url"
+                                    [alt]="getNombreCandy(item)"
+                                >
+                            }
+                            <div class="datos-producto">
+                                <strong>
+                                    {{ getNombreCandy(item) }}
+                                </strong>
+
+                                <span>
+                                    Cantidad: {{ item.cantidad || 1 }}
+                                </span>
+                            </div>
+
+                            <strong class="precio-producto">
+                                ${{ getPrecioCandy(item) * (item.cantidad || 1) | number:'1.0-2' }}
+                            </strong>
+                        </div>
+                    } @empty {
+                        <div class="candy-vacio">
+                            <i class="bi bi-basket"></i>
+                            <p>No agregaste productos Candy.</p>
+                        </div>
+                    }
+                </div>
+
+                <div class="subtotal">
+                    <span>Subtotal Candy</span>
+
+                    <strong>
+                        ${{ subtotalCandy | number:'1.0-2' }}
+                    </strong>
+                </div>
+            </section>
         </div>
 
-        <!-- Columna Candy Bar -->
-        <div class="card-info">
-            <h3>Candy Bar</h3>
-            <ul>
-                @for (item of resumen?.candy; track $index) {
-                    <li>
-                        {{ getNombreCandy(item) }} (x{{ item.cantidad || 1 }}) - ${{ getPrecioCandy(item) * (item.cantidad || 1) }}
-                    </li>
-                } @empty {
-                    <li>Sin productos de Candy.</li>
-                }
-            </ul>
-            <p class="subtotal">Subtotal Candy: ${{ subtotalCandy }}</p>
-        </div>
+        <aside class="card-info card-pago">
 
-        <!-- Columna Detalle del Pago -->
-        <div class="card-info">
-            <h3>Detalle del Pago</h3>
-            <p>Subtotal de la compra: ${{ subtotalCompra }}</p>
+            <div class="titulo-card">
+                <i class="bi bi-receipt"></i>
+                <h3>Resumen del pago</h3>
+            </div>
+            <div class="fila-pago">
 
+                <span>
+                    Entradas ({{ resumen?.asientos?.length || 0 }})
+                </span>
+
+                <strong>
+                    ${{ subtotalEntradas | number:'1.0-2' }}
+                </strong>
+            </div>
+
+            <div class="fila-pago">
+                <span>Productos Candy</span>
+
+                <strong>
+                    ${{ subtotalCandy | number:'1.0-2' }}
+                </strong>
+            </div>
+
+            <div class="fila-pago subtotal-compra">
+                <span>Subtotal de la compra</span>
+                <strong>
+                    ${{ subtotalCompra | number:'1.0-2' }}
+                </strong>
+            </div>
+
+            <!-- DESCUENTOS -->
             @if (montoDescuento > 0) {
                 <div class="cartel-descuento">
-                    🎉 ¡Tenés un descuento aplicado!
-                    <br>
-                    <small>{{ mensajeDescuento }}</small>
+                    <i class="bi bi-gift"></i>
+
+                    <div>
+                        <strong>¡Tenés un descuento aplicado!</strong>
+                        <small>{{ mensajeDescuento }}</small>
+                    </div>
                 </div>
-                <p class="descuento">Descuento ({{ porcentajeDescuento }}%): -${{ montoDescuento }}</p>
+
+                <div class="fila-pago descuento">
+                    <span>
+                        Descuento ({{ porcentajeDescuento }}%)
+                    </span>
+
+                    <strong>
+                        -${{ montoDescuento | number:'1.0-2' }}
+                    </strong>
+                </div>
             }
 
+            <!-- CRÉDITO -->
             @if (creditoAplicado > 0) {
-                <p class="credito">Crédito Aplicado: -${{ creditoAplicado }}</p>
+                <div class="fila-pago credito">
+
+                    <span>
+                        <i class="bi bi-wallet2"></i>
+                        Crédito aplicado
+                    </span>
+
+                    <strong>
+                        -${{ creditoAplicado | number:'1.0-2' }}
+                    </strong>
+                </div>
             }
 
-            <h3>Total Final:</h3>
-            <h2 class="monto-total">${{ totalPagar }}</h2>
+            <!-- TOTAL FINAL -->
+            <div class="total-pago">
+                <span>Total a pagar</span>
 
-            <button 
-                class="btn-confirmar" 
-                [disabled]="cargando" 
-                (click)="procesarPago()">
-                {{ cargando ? 'Procesando...' : 'Confirmar y Pagar' }}
+                <strong class="monto-total">
+                    ${{ totalPagar | number:'1.0-2' }}
+                </strong>
+            </div>
+
+            <button
+                type="button"
+                class="btn-confirmar"
+                [disabled]="cargando || calculandoTotales || mostrarModalQR || !compraValida"
+                (click)="procesarPago()"
+            >
+
+                @if (cargando) {
+                    <span class="spinner-pago"></span>
+                    Procesando pago...
+                } @else if (calculandoTotales) {
+
+                    <span class="spinner-pago"></span>
+                    Calculando total...
+                } @else {
+                    <i class="bi bi-credit-card"></i>
+                    Confirmar y pagar
+                }
             </button>
 
-            <button class="btn-volver" (click)="volverAlCandy()">Volver al Candy</button>
-        </div>
+            <p class="aviso-pago">
+                <i class="bi bi-info-circle"></i>
+                Verificá tus entradas y productos antes de confirmar.
+            </p>
+        </aside>
     </div>
+</div>
+
+<!-- MODAL DE COMPRA EXITOSA -->
 
 @if (mostrarModalQR) {
     <div class="modal-overlay">
         <div class="modal-content">
-            <h2>¡Pago Procesado con Éxito!</h2>
-            <p>Presenta este código QR en la entrada del cine y en la barra del Candy Bar:</p>
-            
-            <div class="qr-container">
-                <img [src]="qrImageUrl" alt="Código QR de la Entrada">
+
+            <div class="icono-exito">
+                <i class="bi bi-check-circle"></i>
             </div>
 
-            <p class="codigo-texto"><strong>Código:</strong> {{ codigoQRTexto }}</p>
+            <h2>¡Compra realizada con éxito!</h2>
 
-            <button class="btn-descargar" (click)="descargarPDF()">
-                📥 Descargar Entrada en PDF
+            <p>
+                Presentá este código QR en la entrada del cine
+                y en la barra del Candy Bar si compraste productos.
+            </p>
+
+            @if (qrImageUrl) {
+                <div class="qr-container">
+                    <img
+                        [src]="qrImageUrl"
+                        alt="Código QR de la entrada"
+                    >
+                </div>
+            }
+
+            <p class="codigo-texto">
+                <strong>Código:</strong> {{ codigoQRTexto }}
+            </p>
+
+            <button
+                type="button"
+                class="btn-descargar"
+                (click)="descargarPDF()"
+            >
+                <i class="bi bi-download"></i>
+                Descargar entrada en PDF
             </button>
 
-            <button class="btn-finalizar" (click)="cerrarModalYFinalizar()">
-                Aceptar y Volver a la Cartelera
+            <button
+                type="button"
+                class="btn-finalizar"
+                (click)="cerrarModalYFinalizar()"
+            >
+                Volver a la cartelera
+                <i class="bi bi-arrow-right"></i>
             </button>
         </div>
+
     </div>
 }

@@ -1,183 +1,632 @@
+/* =========================================
+   CONTENEDOR PRINCIPAL
+========================================= */
+
 .pago-container {
-  max-width: 900px;
-  margin: 2rem auto;
-  padding: 1.5rem;
-  color: #ffffff;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.5rem 1.5rem 3rem;
+    color: #ffffff;
+    box-sizing: border-box;
 }
 
-.pago-container h2 {
-  font-size: 1.8rem;
-  margin-bottom: 1.5rem;
-  text-align: center;
+/* =========================================
+   ENCABEZADO
+========================================= */
+
+.encabezado-pago {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
 }
+
+.titulo-pago {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+
+.titulo-pago i {
+    color: #ffb5b5;
+    font-size: 2rem;
+}
+
+.titulo-pago h1 {
+    margin: 0;
+    font-size: 2.4rem;
+    color: #ffffff;
+}
+
+.encabezado-pago p {
+    color: #f0d3d3;
+    font-size: 1rem;
+    margin: 12px 0 0;
+}
+
+/* =========================================
+   DISTRIBUCIÓN DE COLUMNAS
+========================================= */
 
 .resumen-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 1.5rem;
-  margin-bottom: 2rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem;
 }
+
+.detalle-compra {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-width: 0;
+}
+
+/* =========================================
+   TARJETAS
+========================================= */
 
 .card-info {
-  background-color: rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
-  padding: 1.2rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  display: flex;
-  flex-direction: column;
+    background-color: #1e1e1e;
+    border: 1px solid #383838;
+    border-radius: 14px;
+    padding: 1.5rem;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    min-width: 0;
+    box-sizing: border-box;
 }
 
-.card-info h3 {
-  font-size: 1.2rem;
-  margin-bottom: 0.8rem;
-  color: #ff4d4d;
+.titulo-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 1rem;
+    margin-bottom: 1.2rem;
+    border-bottom: 1px solid #3d3d3d;
 }
 
-.card-info h4 {
-  font-size: 1.1rem;
-  margin-bottom: 0.5rem;
+.titulo-card i {
+    color: #ff9494;
+    font-size: 1.5rem;
 }
 
-.card-info ul {
-  list-style: none;
-  padding: 0;
-  margin: 0.5rem 0;
+.titulo-card h3 {
+    margin: 0;
+    font-size: 1.3rem;
+    color: #ffffff;
 }
 
-.card-info li {
-  padding: 0.3rem 0;
-  font-size: 0.95rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+/* =========================================
+   INFORMACIÓN DE LA PELÍCULA
+========================================= */
+
+.informacion-pelicula {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    margin-bottom: 1.5rem;
 }
+
+.poster-pelicula {
+    width: 100px;
+    aspect-ratio: 2 / 3;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.datos-pelicula {
+    flex: 1;
+    min-width: 0;
+}
+
+.datos-pelicula h4 {
+    font-size: 1.3rem;
+    color: #ffffff;
+    margin: 0 0 12px;
+}
+
+.datos-pelicula p {
+    font-size: 0.9rem;
+    color: #bbbbbb;
+    margin: 0 0 12px;
+}
+
+.datos-pelicula p i {
+    margin-right: 5px;
+}
+
+.etiquetas-funcion {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.etiquetas-funcion span {
+    background-color: #363636;
+    color: #dddddd;
+    border: 1px solid #484848;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 0.8rem;
+}
+
+/* =========================================
+   FECHA Y HORARIO
+========================================= */
+
+.dato-funcion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    color: #cccccc;
+    font-size: 0.9rem;
+}
+
+.dato-funcion i {
+    color: #ff9494;
+    margin-right: 7px;
+}
+
+.dato-funcion strong {
+    color: #ffffff;
+}
+
+/* =========================================
+   BUTACAS
+========================================= */
+
+.detalle-butacas {
+    margin: 1.2rem 0 1.5rem;
+}
+
+.detalle-butacas h4 {
+    font-size: 0.95rem;
+    margin: 0 0 12px;
+}
+
+.lista-butacas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.etiqueta-butaca {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background-color: var(--color-superficie);
+    color: #f5cccc;
+    border: 1px solid #945353;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+}
+
+/* =========================================
+   PRODUCTOS CANDY
+========================================= */
+
+.lista-candy {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.producto-candy {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #333333;
+}
+
+.producto-candy img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 7px;
+    flex-shrink: 0;
+}
+
+.datos-producto {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 6px;
+}
+
+.datos-producto strong {
+    color: #ffffff;
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+}
+
+.datos-producto span {
+    color: #aaaaaa;
+    font-size: 0.8rem;
+}
+
+.precio-producto {
+    color: #ffffff;
+    font-size: 0.95rem;
+    white-space: nowrap;
+}
+
+.candy-vacio {
+    color: #aaaaaa;
+    text-align: center;
+    padding: 1rem;
+}
+
+.candy-vacio i {
+    font-size: 2rem;
+    color: #ff9494;
+}
+
+.candy-vacio p {
+    margin-bottom: 0;
+    font-size: 0.9rem;
+}
+
+/* =========================================
+   SUBTOTALES
+========================================= */
 
 .subtotal {
-  font-weight: bold;
-  margin-top: auto;
-  padding-top: 0.8rem;
-  border-top: 1px dashed rgba(255, 255, 255, 0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-top: 1px solid #3d3d3d;
+    padding-top: 1rem;
+    margin-top: 1.2rem;
+    color: #cccccc;
+    font-size: 0.95rem;
+}
+
+.subtotal strong {
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+/* =========================================
+   RESUMEN DEL PAGO
+========================================= */
+
+.card-pago {
+    position: sticky;
+    top: 25px;
+}
+
+.fila-pago {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    font-size: 0.95rem;
+    color: #cccccc;
+}
+
+.fila-pago strong {
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+.subtotal-compra {
+    border-top: 1px solid #3d3d3d;
+    margin-top: 8px;
+    padding-top: 18px;
+}
+
+/* =========================================
+   DESCUENTOS Y CRÉDITOS
+========================================= */
+
+.cartel-descuento {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background-color: #193b28;
+    color: #a5e6b8;
+    border: 1px solid #286340;
+    padding: 14px;
+    border-radius: 8px;
+    margin: 15px 0;
+}
+
+.cartel-descuento i {
+    font-size: 1.5rem;
+}
+
+.cartel-descuento strong {
+    font-size: 0.9rem;
+}
+
+.cartel-descuento small {
+    display: block;
+    margin-top: 5px;
+    line-height: 1.5;
+}
+
+.descuento,
+.descuento strong,
+.credito,
+.credito strong {
+    color: #63df91;
+}
+
+/* =========================================
+   TOTAL FINAL
+========================================= */
+
+.total-pago {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 1rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid #444444;
+}
+
+.total-pago span {
+    font-size: 1.1rem;
+    font-weight: 600;
 }
 
 .monto-total {
-  font-size: 2rem;
-  color: #28a745;
-  margin: 0.5rem 0 1.5rem 0;
+    font-size: 2rem;
+    color: #00e676;
+    font-weight: 700;
 }
 
-.btn-confirmar,
-.btn-volver {
-  width: 100%;
-  padding: 0.8rem 1.2rem;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: bold;
-  font-size: 1rem;
-  margin-bottom: 0.8rem;
-  transition: background-color 0.2s ease;
-}
+/* =========================================
+   BOTÓN DE PAGO
+========================================= */
 
 .btn-confirmar {
-  background-color: #28a745;
-  color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, #249b50, #1c783b);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 1.05rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.25);
+    transition: transform 0.2s ease, background 0.2s ease;
 }
 
 .btn-confirmar:hover:not(:disabled) {
-  background-color: #218838;
+    background: #218838;
+    transform: translateY(-2px);
 }
 
 .btn-confirmar:disabled {
-  background-color: #6c757d;
-  cursor: not-allowed;
+    background: #454545;
+    color: #aaaaaa;
+    cursor: not-allowed;
+    box-shadow: none;
 }
 
-.btn-volver {
-  background-color: #495057;
-  color: white;
+.aviso-pago {
+    color: #aaaaaa;
+    font-size: 0.8rem;
+    text-align: center;
+    line-height: 1.6;
+    margin: 15px 0 0;
 }
 
-.btn-volver:hover {
-  background-color: #343a40;
+.aviso-pago i {
+    margin-right: 4px;
 }
+
+/* =========================================
+   SPINNER
+========================================= */
+
+.spinner-pago {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: girar-pago 0.8s linear infinite;
+}
+
+@keyframes girar-pago {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================================
+   MODAL DE COMPRA EXITOSA
+========================================= */
 
 .modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 0.85);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+    z-index: 1000;
 }
 
 .modal-content {
-  background: #1f1f1f;
-  color: #ffffff;
-  padding: 30px;
-  border-radius: 12px;
-  text-align: center;
-  max-width: 420px;
-  width: 90%;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-  border: 1px solid #e50914;
+    background-color: #1e1e1e;
+    color: #ffffff;
+    padding: 30px;
+    border-radius: 16px;
+    text-align: center;
+    width: 100%;
+    max-width: 460px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    border: 1px solid #3b704d;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+}
+
+.icono-exito {
+    color: #2ecc71;
+    font-size: 3.5rem;
+    margin-bottom: 12px;
+}
+
+.modal-content h2 {
+    font-size: 1.6rem;
+    margin: 0 0 15px;
+}
+
+.modal-content p {
+    color: #cccccc;
+    font-size: 0.9rem;
+    line-height: 1.6;
 }
 
 .qr-container {
-  margin: 20px 0;
-  background: #ffffff;
-  padding: 15px;
-  border-radius: 8px;
-  display: inline-block;
+    margin: 15px 0;
+    padding: 15px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    display: inline-block;
 }
 
 .qr-container img {
-  width: 200px;
-  height: 200px;
-  display: block;
+    display: block;
+    width: 200px;
+    max-width: 100%;
+    height: auto;
 }
 
 .codigo-texto {
-  font-size: 0.9rem;
-  color: #cccccc;
-  word-break: break-all;
-  margin-bottom: 20px;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+    margin-bottom: 20px;
 }
 
+.btn-descargar,
 .btn-finalizar {
-  background-color: #e50914;
-  color: white;
-  border: none;
-  padding: 12px 24px;
-  font-weight: bold;
-  border-radius: 6px;
-  cursor: pointer;
-  width: 100%;
-}
-
-.btn-finalizar:hover {
-  background-color: #b20710;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 12px;
+    color: #ffffff;
+    transition: background-color 0.2s ease;
 }
 
 .btn-descargar {
-  background-color: #2b6cb0;
-  color: white;
-  border: none;
-  padding: 10px 20px;
-  font-size: 1rem;
-  font-weight: 600;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-  margin-top: 10px;
-  width: 100%;
+    background-color: #267947;
 }
 
 .btn-descargar:hover {
-  background-color: #2c5282;
+    background-color: #1e6339;
 }
 
 .btn-finalizar {
-  margin-top: 12px;
+    background-color: #8b0000;
+}
+
+.btn-finalizar:hover {
+    background-color: #b30000;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 850px) {
+
+    .resumen-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card-pago {
+        position: static;
+    }
+
+    .pago-container {
+        max-width: 650px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .pago-container {
+        padding: 1rem 1rem 2rem;
+    }
+
+    .titulo-pago h1 {
+        font-size: 1.7rem;
+    }
+
+    .titulo-pago i {
+        font-size: 1.5rem;
+    }
+
+    .encabezado-pago p {
+        font-size: 0.9rem;
+    }
+
+    .card-info {
+        padding: 1rem;
+    }
+
+    .titulo-card h3 {
+        font-size: 1.15rem;
+    }
+
+    .poster-pelicula {
+        width: 75px;
+    }
+
+    .datos-pelicula h4 {
+        font-size: 1.1rem;
+    }
+
+    .producto-candy img {
+        width: 45px;
+        height: 45px;
+    }
+
+    .precio-producto {
+        font-size: 0.8rem;
+    }
+
+    .fila-pago {
+        font-size: 0.85rem;
+    }
+
+    .monto-total {
+        font-size: 1.7rem;
+    }
+
+    .modal-content {
+        padding: 20px;
+    }
 }

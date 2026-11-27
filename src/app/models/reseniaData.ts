@@ -1,12 +1,13 @@
 export interface Resenia {
   id?: number;
-  peliculaid: number;
-  usuarioid?: string;
+  created_at?: string;
+  peliculaId: number;
+  usuarioId: string;
   rating: number;
   comentario: string;
-  created_at?: string;
+
   Usuarios?: {
-    nombre?: string;
-    apellido?: string;
-  };
+    nombre: string;
+    apellido: string;
+  } | null;
 }
