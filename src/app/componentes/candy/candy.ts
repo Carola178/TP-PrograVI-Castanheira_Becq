@@ -13,6 +13,7 @@ import { CompraServicio } from '../../services/compraServicio';
   styleUrl: './candy.css'
 })
 export class Candy implements OnInit {
+
   productosCandy: any[] = [];
   categoriaSeleccionada: string = 'Todos';
   categorias: string[] = ['Todos', 'Pochoclos', 'Bebidas', 'Otros'];
@@ -35,6 +36,7 @@ export class Candy implements OnInit {
       const data = await this.productosServicio.getProductos();
       this.productosCandy = data || [];
       this.cdr.detectChanges();
+
     } catch (error) {
       console.error('Error al cargar productos:', error);
     }
@@ -42,6 +44,7 @@ export class Candy implements OnInit {
 
   get compraEnCurso(): boolean {
     const funcionId = Number(this.compraServicio.funcionId);
+
     return this.modoCompra &&
       Number.isInteger(funcionId) &&
       funcionId > 0 &&
@@ -69,6 +72,33 @@ export class Candy implements OnInit {
     );
   }
 
+  // ---------------- DESCUENTOS CANDY ----------------
+
+  obtenerPrecioOriginal(producto: any): number {
+    return Number(producto.precio) || 0;
+  }
+
+  obtenerPorcentajeDescuento(producto: any): number {
+    return this.compraServicio
+      .obtenerPorcentajeDescuentoProducto(producto);
+  }
+
+  obtenerPrecioFinal(producto: any): number {
+    return this.compraServicio
+      .obtenerPrecioFinalProducto(producto);
+  }
+
+  tieneDescuento(producto: any): boolean {
+    return this.obtenerPorcentajeDescuento(producto) > 0;
+  }
+
+  obtenerAhorroProducto(producto: any): number {
+    return this.obtenerPrecioOriginal(producto) -
+      this.obtenerPrecioFinal(producto);
+  }
+
+  // ---------------- TOTALES DE LA COMPRA ----------------
+
   get cantidadEntradas(): number {
     return this.compraServicio.asientosSeleccionados.length;
   }
@@ -88,14 +118,35 @@ export class Candy implements OnInit {
     );
   }
 
+  // Total Candy sin descuentos
+  get totalCandyOriginal(): number {
+    return this.productosCandy.reduce(
+      (total, producto) =>
+        total + (
+          this.obtenerPrecioOriginal(producto) *
+          this.obtenerCantidadCarrito(producto.id)
+        ),
+      0
+    );
+  }
+
+  // Total Candy con descuentos aplicados
   get totalCandy(): number {
     return this.productosCandy.reduce(
       (total, producto) =>
         total + (
-          Number(producto.precio) *
+          this.obtenerPrecioFinal(producto) *
           this.obtenerCantidadCarrito(producto.id)
         ),
       0
+    );
+  }
+
+  // Ahorro total en productos Candy
+  get descuentoTotalCandy(): number {
+    return Math.max(
+      0,
+      this.totalCandyOriginal - this.totalCandy
     );
   }
 
@@ -103,19 +154,25 @@ export class Candy implements OnInit {
     return this.totalEntradas + this.totalCandy;
   }
 
+  // ---------------- CARRITO ----------------
+
   agregarCandy(producto: any): void {
     if (!this.compraEnCurso) return;
+
     this.compraServicio.agregarProductoCandy(producto);
   }
 
   removerCandy(producto: any): void {
     if (!this.compraEnCurso) return;
+
     this.compraServicio.reducirProductoCandy(producto.id);
   }
 
   obtenerCantidadCarrito(productoId: any): number {
     return this.compraServicio.getCantidadProducto(productoId);
   }
+
+  // ---------------- NAVEGACIÓN ----------------
 
   volverAButacas(): void {
     if (this.compraEnCurso) {
@@ -130,6 +187,7 @@ export class Candy implements OnInit {
 
   IrAlPago(): void {
     if (!this.compraEnCurso) return;
+
     this.router.navigate(['/pago']);
   }
 }

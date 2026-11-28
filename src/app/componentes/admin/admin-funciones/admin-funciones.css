@@ -1,0 +1,20 @@
+@import '../admin-peliculas/admin-peliculas.css';
+
+.form-group input[readonly] {
+    background-color: #d4edda;
+    color: #155724;
+    font-weight: 600;
+    cursor: default;
+}
+
+.info-sala {
+    color: #ffb5b5;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.form-group input[readonly] {
+    background-color: #e5e5e5;
+    color: #555;
+    cursor: default;
+}

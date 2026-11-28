@@ -15,17 +15,19 @@ export class SalaServicio {
     );
 }
 
-async getButacasOcupadas(funcionId: number) {
-    const { data, error } = await this.supabase
-        .from('reserva_butacas')
-        .select('fila, columna')
-        .eq('funcion_id', funcionId);
+    async getButacasOcupadas(funcionId: number) {
+        const { data, error } = await this.supabase
+            .from('reserva_butacas')
+            .select('fila, columna')
+            .eq('funcion_id', funcionId)
+            .eq('estado', 'ocupada');
 
-    if (error) {
-        console.error('Error al obtener reservas:', error);
-        return [];
-    }
-    return data;
+        if (error) {
+            console.error('Error al obtener reservas:', error);
+            return [];
+        }
+
+        return data;
     }
 
 suscribirAButacas(funcionId: number, callback: (payload: any) => void): RealtimeChannel {
@@ -42,19 +44,27 @@ suscribirAButacas(funcionId: number, callback: (payload: any) => void): Realtime
         (payload) => callback(payload)).subscribe();
     }
 
-async reservarButacas(funcionId: number, asientos: { fila: string; columna: number }[]) {
-    const registros = asientos.map(a => ({
-        funcion_id: funcionId,
-        fila: a.fila,
-        columna: a.columna,
-        estado: 'ocupada'
-    }));
+    async reservarButacas(
+        funcionId: number,
+        asientos: { fila: string; columna: number }[],
+        compraId: number,
+        usuarioId: string | null = null
+    ) {
+        const registros = asientos.map(a => ({
+            funcion_id: funcionId,
+            fila: a.fila,
+            columna: a.columna,
+            estado: 'ocupada',
+            compra_id: compraId,
+            usuario_id: usuarioId
+        }));
 
-const { data, error } = await this.supabase
-        .from('reserva_butacas')
-        .insert(registros);
+        const { data, error } = await this.supabase
+            .from('reserva_butacas')
+            .insert(registros);
 
-    if (error) throw error;
-    return data;
+        if (error) throw error;
+
+        return data;
     }
 }

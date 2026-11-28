@@ -1,0 +1,227 @@
+<div class="perfil-container">
+
+    <div class="navegacion-volver">
+        <a routerLink="/cartelera" class="btn-volver">
+            ← Volver a cartelera
+        </a>
+    </div>
+
+    <div *ngIf="cargando" class="contenedor-carga">
+        <div class="spinner"></div>
+        <p>Cargando tu perfil...</p>
+    </div>
+
+    <p *ngIf="error" class="mensaje-error">
+        {{ error }}
+    </p>
+
+    <ng-container *ngIf="!cargando && usuario">
+
+        <div class="encabezado-perfil">
+
+            <div class="avatar">
+                {{ usuario.nombre?.charAt(0) | uppercase }}
+                {{ usuario.apellido?.charAt(0) | uppercase }}
+            </div>
+
+            <div>
+                <h1>Mi perfil</h1>
+                <p>
+                    ¡Hola, {{ usuario.nombre }}!
+                </p>
+            </div>
+
+        </div>
+
+        <!-- DATOS PERSONALES -->
+
+        <section class="tarjeta-perfil">
+
+            <h2>Mis datos personales</h2>
+
+            <div class="datos-personales">
+
+                <div>
+                    <span>Nombre</span>
+                    <p>{{ usuario.nombre }}</p>
+                </div>
+
+                <div>
+                    <span>Apellido</span>
+                    <p>{{ usuario.apellido }}</p>
+                </div>
+
+                <div>
+                    <span>Correo electrónico</span>
+                    <p>{{ usuario.email }}</p>
+                </div>
+
+                <div>
+                    <span>Fecha de nacimiento</span>
+                    <p>
+                        {{ usuario.fechaNacimiento | date:'dd/MM/yyyy':'UTC' }}
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- BENEFICIOS -->
+
+        <div class="beneficios-grid">
+
+            <section class="tarjeta-perfil">
+                <h2>⭐ Mis puntos</h2>
+
+                <div class="valor-puntos">
+                    {{ puntosDisponibles }} pts
+                </div>
+
+                <p class="texto-secundario">
+                    Puntos acumulados en tus compras.
+                </p>
+            </section>
+
+            <section class="tarjeta-perfil">
+                <h2>Mi crédito disponible</h2>
+
+                <div class="valor-credito">
+                    {{ creditoDisponible | currency:'ARS':'$':'1.0-2' }}
+                </div>
+
+                <p class="texto-secundario">
+                    Próximamente disponible.
+                </p>
+            </section>
+
+        </div>
+
+        <!-- HISTORIAL DE COMPRAS -->
+
+        <section class="tarjeta-perfil">
+
+            <h2>Mis compras</h2>
+
+            <p *ngIf="compras.length === 0"
+               class="texto-secundario">
+
+                Todavía no realizaste ninguna compra.
+
+            </p>
+
+            <div *ngFor="let compra of compras"
+                 class="compra-item">
+
+                <div class="compra-encabezado">
+
+                    <div>
+
+                        <h3>Compra #{{ compra.id }}</h3>
+
+                        <p class="texto-secundario">
+                            {{ compra.created_at | date:'dd/MM/yyyy HH:mm' }}
+                        </p>
+
+                        <span class="estado-compra"
+                              [class.confirmada]="compra.estado === 'CONFIRMADA'"
+                              [class.cancelada]="compra.estado === 'CANCELADA'">
+
+                            {{ compra.estado }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="compra-importe">
+
+                        <strong>
+                            {{ compra.total | currency:'ARS':'$':'1.0-2' }}
+                        </strong>
+
+                        <p *ngIf="compra.descuentoAplicado > 0"
+                           class="descuento">
+
+                            Descuento:
+                            {{ compra.descuentoAplicado | currency:'ARS':'$':'1.0-2' }}
+
+                        </p>
+
+                        <p class="puntos-compra">
+                            +{{ compra.puntosGanados || 0 }} pts
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <button class="btn-detalle"
+                        (click)="verDetalleCompra(compra.id)">
+
+                    {{ compraSeleccionada === compra.id
+                        ? 'Ocultar detalle'
+                        : 'Ver detalle' }}
+
+                </button>
+
+                <!-- DETALLE DE LA COMPRA -->
+
+                <div *ngIf="compraSeleccionada === compra.id"
+                     class="detalle-compra">
+
+                    <p *ngIf="cargandoDetalle">
+                        Cargando detalle...
+                    </p>
+
+                    <p *ngIf="!cargandoDetalle && detallesCompra.length === 0">
+                        No hay detalles disponibles.
+                    </p>
+
+                    <div *ngFor="let detalle of detallesCompra"
+                         class="detalle-item">
+
+                        <div>
+
+                            <strong>
+                                {{ detalle.tipo === 'ENTRADA'
+                                    ? 'Entrada - ' + (detalle.pelicula?.titulo || 'Película')
+                                    : 'Candy - ' + (detalle.producto?.nombre || 'Producto') }}
+                            </strong>
+
+                            <ng-container *ngIf="detalle.tipo === 'ENTRADA'">
+
+                                <p>Asiento: {{ detalle.asiento }}</p>
+
+                                <p>Sala: {{ detalle.sala }}</p>
+
+                                <p>
+                                    Función:
+                                    {{ detalle.fechaHoraFuncion | date:'dd/MM/yyyy HH:mm' }}
+                                </p>
+
+                            </ng-container>
+
+                            <ng-container *ngIf="detalle.tipo === 'CANDY'">
+
+                                <p>Cantidad: {{ detalle.cantidad }}</p>
+
+                            </ng-container>
+
+                        </div>
+
+                        <strong>
+                            {{ detalle.precioUnitario * detalle.cantidad
+                                | currency:'ARS':'$':'1.0-2' }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </ng-container>
+
+</div>

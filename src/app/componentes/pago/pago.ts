@@ -24,6 +24,9 @@ export class Pago implements OnInit {
   totalPagar = 0;
   cargando = false;
   calculandoTotales = true;
+  subtotalCandyOriginal = 0;
+  descuentoCandy = 0;
+  subtotalCompraOriginal = 0;
 
   readonly precioEntradaBase = 25000;
   readonly precioEntradaVip = 65000;
@@ -47,35 +50,37 @@ export class Pago implements OnInit {
     private cdr: ChangeDetectorRef
   ) {}
 
-  async ngOnInit() {
+  async ngOnInit(): Promise<void> {
       if (!this.compraValida) {
           this.router.navigate(['/cartelera']);
           return;
       }
 
-      this.resumen = this.compraServicio.getResumenCompra?.() || {
-          asientos: this.compraServicio.asientosSeleccionados,
-          candy: this.compraServicio.productosCandy,
-          usuario: this.compraServicio.usuarioInfo,
-          pelicula: this.compraServicio.peliculaSeleccionada
-      };
-
-      if (!this.resumen.pelicula && this.compraServicio.peliculaSeleccionada) {
-          this.resumen.pelicula = this.compraServicio.peliculaSeleccionada;
-      }
       try {
-          await this.calcularTotales();
-          this.calculandoTotales = false;
-      } catch (error) {
-          console.error('Error al calcular los totales:', error);
+          await this.compraServicio.cargarUsuarioCompra();
+          this.resumen = this.compraServicio.getResumenCompra();
 
-          alert('No se pudo calcular el total de la compra.');
+          if (!this.resumen.pelicula &&
+              this.compraServicio.peliculaSeleccionada) {
+
+              this.resumen.pelicula =
+                  this.compraServicio.peliculaSeleccionada;
+          }
+          await this.calcularTotales();
+
+      } catch (error) {
+          console.error('Error al preparar la compra:', error);
+
+          alert('No se pudo preparar la compra.');
 
           this.router.navigate(['/candy'], {
               queryParams: { modo: 'compra' }
           });
+
+      } finally {
+          this.calculandoTotales = false;
+          this.cdr.detectChanges();
       }
-      this.cdr.detectChanges();
   }
 
   esVip(asiento: any): boolean {
@@ -88,143 +93,247 @@ export class Pago implements OnInit {
   }
 
   getPrecioCandy(item: any): number {
-    return Number(item?.producto?.precio) || Number(item?.precio) || 0;
+      const producto = item?.producto || item;
+      return this.compraServicio
+          .obtenerPrecioFinalProducto(producto);
   }
 
-  async calcularTotales() {
-  this.subtotalEntradas = (this.resumen?.asientos || []).reduce(
-      (acc: number, b: any) => {
-          let precioAlternativo = this.precioEntradaBase;
-          if (b.esDiscapacidad || b.tipo === 'DISCAPACIDAD') {
-              precioAlternativo = this.precioEntradaDiscapacidad;
-          } else if (this.esVip(b) || b.tipo === 'VIP') {
-              precioAlternativo = this.precioEntradaVip;
-          }
-          const precio = b.precio != null
-              ? Number(b.precio)
-              : precioAlternativo;
-          return acc + precio;}, 0);
+async calcularTotales() {
 
-    this.subtotalCandy = (this.resumen?.candy || []).reduce((acc: number, p: any) => {
-      const precioUnitario = this.getPrecioCandy(p);
-      const cantidad = Number(p.cantidad) || 1;
-      return acc + (precioUnitario * cantidad);
-    }, 0);
+    // Calcular subtotal de entradas
+    this.subtotalEntradas = (this.resumen?.asientos || []).reduce(
+        (acc: number, b: any) => {
 
-    this.subtotalCompra = this.subtotalEntradas + this.subtotalCandy;
+            let precioAlternativo = this.precioEntradaBase;
 
+            if (b.esDiscapacidad || b.tipo === 'DISCAPACIDAD') {
+                precioAlternativo = this.precioEntradaDiscapacidad;
+            } else if (this.esVip(b) || b.tipo === 'VIP') {
+                precioAlternativo = this.precioEntradaVip;
+            }
+
+            const precio = b.precio != null
+                ? Number(b.precio)
+                : precioAlternativo;
+
+            return acc + precio;
+
+        }, 0
+    );
+
+    // Subtotal Candy sin descuentos
+    this.subtotalCandyOriginal = (this.resumen?.candy || []).reduce(
+        (acc: number, item: any) => {
+
+            const producto = item?.producto || item;
+            const precio = Number(producto.precio) || 0;
+            const cantidad = Number(item.cantidad) || 1;
+
+            return acc + (precio * cantidad);
+
+        }, 0
+    );
+
+    // Subtotal Candy con descuentos semanales
+    this.subtotalCandy = (this.resumen?.candy || []).reduce(
+        (acc: number, item: any) => {
+
+            const precio = this.getPrecioCandy(item);
+            const cantidad = Number(item.cantidad) || 1;
+
+            return acc + (precio * cantidad);
+
+        }, 0
+    );
+
+    // Calcular descuento de Candy
+    this.descuentoCandy =
+        this.subtotalCandyOriginal - this.subtotalCandy;
+
+    // Subtotal original de la compra
+    this.subtotalCompraOriginal =
+        this.subtotalEntradas + this.subtotalCandyOriginal;
+
+    // Subtotal con descuentos de Candy
+    this.subtotalCompra =
+        this.subtotalEntradas + this.subtotalCandy;
+
+    // Obtener descuento general del usuario
     try {
-      const rawDescuento = await this.compraServicio.calcularPorcentajeDescuento();
-      this.porcentajeDescuento = Number(rawDescuento) || 0;
+
+        const rawDescuento =
+            await this.compraServicio.calcularPorcentajeDescuento();
+
+        this.porcentajeDescuento = Number(rawDescuento) || 0;
+
     } catch {
-      this.porcentajeDescuento = 0;
+
+        this.porcentajeDescuento = 0;
+
     }
 
-    if (this.porcentajeDescuento > 100) {
-      this.porcentajeDescuento = 0;
+    // Validar porcentaje de descuento
+    if (
+        !Number.isFinite(this.porcentajeDescuento) ||
+        this.porcentajeDescuento < 0 ||
+        this.porcentajeDescuento > 100
+    ) {
+        this.porcentajeDescuento = 0;
     }
 
+    // Mostrar mensaje del descuento aplicado
     if (this.porcentajeDescuento > 0) {
-      const usuario = this.compraServicio.usuarioInfo;
-      let esMayor = false;
 
-      if (usuario.fechaNacimiento) {
-        const hoy = new Date();
-        const nacimiento = new Date(usuario.fechaNacimiento);
-        let edad = hoy.getFullYear() - nacimiento.getFullYear();
-        const mes = hoy.getMonth() - nacimiento.getMonth();
-        if (mes < 0 || (mes === 0 && hoy.getDate() < nacimiento.getDate())) {
-          edad--;
-        }
-        esMayor = edad >= 18;
-      }
+        this.mensajeDescuento =
+            `Descuento aplicado (${this.porcentajeDescuento}%)`;
 
-      if (esMayor) {
-        this.mensajeDescuento = `Descuento para mayores de edad (${this.porcentajeDescuento}%)`;
-      } else {
-        this.mensajeDescuento = `Descuento de bienvenida por primera compra (${this.porcentajeDescuento}%)`;
-      }
     } else {
-      this.mensajeDescuento = '';
+
+        this.mensajeDescuento = '';
+
     }
 
-    this.montoDescuento = (this.subtotalCompra * this.porcentajeDescuento) / 100;
-    const totalConDescuento = Math.max(0, this.subtotalCompra - this.montoDescuento);
+    // Calcular descuento general con dos decimales
+    this.montoDescuento = Math.round(
+        (this.subtotalCompra * this.porcentajeDescuento / 100) * 100
+    ) / 100;
 
-    const creditoDisponible = Number(this.resumen?.usuario?.creditoDisponible) || 0;
+    // Calcular total después del descuento
+    const totalConDescuento = Math.max(
+        0,
+        Math.round(
+            (this.subtotalCompra - this.montoDescuento) * 100
+        ) / 100
+    );
+
+    // Obtener crédito disponible del usuario
+    const creditoDisponible =
+        Number(this.compraServicio.usuarioInfo.creditoDisponible) || 0;
+
+    // Aplicar crédito disponible
     if (creditoDisponible > 0) {
-      this.creditoAplicado = Math.min(creditoDisponible, totalConDescuento);
+
+        this.creditoAplicado = Math.round(
+            Math.min(creditoDisponible, totalConDescuento) * 100
+        ) / 100;
+
     } else {
-      this.creditoAplicado = 0;
+
+        this.creditoAplicado = 0;
+
     }
 
-    this.totalPagar = Math.max(0, totalConDescuento - this.creditoAplicado);
+    // Calcular importe final a pagar
+    this.totalPagar = Math.max(
+        0,
+        Math.round(
+            (totalConDescuento - this.creditoAplicado) * 100
+        ) / 100
+    );
 
     this.cdr.detectChanges();
-  }
+}
 
-  volverAlCandy(): void {
-      if (this.cargando || this.mostrarModalQR) return;
-      this.router.navigate(['/candy'], {
-          queryParams: { modo: 'compra' }
-      });
-  }
+volverAlCandy(): void {
 
-  async procesarPago() {
-      if (
-          this.cargando ||
-          this.calculandoTotales ||
-          this.mostrarModalQR ||
-          !this.compraValida
-      ) {
-          return;
-      }
-      this.cargando = true;
-      this.cdr.detectChanges();
+    if (this.cargando || this.mostrarModalQR) return;
 
-      try {
-          const resultado =
-              await this.compraServicio.confirmarYGuardarCompra(
-                  this.subtotalCompra,
-                  this.creditoAplicado,
-                  this.montoDescuento
-              );
-          if (resultado.exito) {
-              this.codigoQRTexto = resultado.codigoQR || '';
-              try {
-                  if (this.codigoQRTexto) {
-                      this.qrImageUrl = await QRCode.toDataURL(
-                          this.codigoQRTexto,
-                          {
-                              width: 250,
-                              margin: 2
-                          }
-                      );
-                  }
-              } catch (error) {
-                  console.error(
-                      'Error al generar el QR de la compra:',
-                      error
-                  );
-              }
-              this.mostrarModalQR = true;
-          } else {
-              alert(
-                  'No se pudo confirmar la compra. ' +
-                  'Verificá su estado antes de volver a intentarlo.'
-              );
-          }
-      } catch (error) {
-          console.error('Error al procesar el pago:', error);
-          alert(
-              'Ocurrió un error al procesar la compra. ' +
-              'Verificá su estado antes de volver a intentarlo.'
-          );
-      } finally {
-          this.cargando = false;
-          this.cdr.detectChanges();
-      }
-  }
+    this.router.navigate(['/candy'], {
+        queryParams: { modo: 'compra' }
+    });
+}
+
+async procesarPago() {
+
+    // Evitar pagos duplicados desde la pantalla
+    if (
+        this.cargando ||
+        this.calculandoTotales ||
+        this.mostrarModalQR ||
+        !this.compraValida
+    ) {
+        return;
+    }
+
+    this.cargando = true;
+    this.cdr.detectChanges();
+
+    try {
+
+        // Confirmar compra mediante la RPC de Supabase
+        const resultado =
+            await this.compraServicio.confirmarYGuardarCompra(
+                this.subtotalCompra,
+                this.creditoAplicado,
+                this.montoDescuento
+            );
+
+        if (resultado.exito) {
+
+            this.codigoQRTexto = resultado.codigoQR || '';
+
+            // Generar imagen del código QR
+            try {
+
+                if (this.codigoQRTexto) {
+
+                    this.qrImageUrl = await QRCode.toDataURL(
+                        this.codigoQRTexto,
+                        {
+                            width: 250,
+                            margin: 2
+                        }
+                    );
+
+                }
+
+            } catch (error) {
+
+                console.error(
+                    'Error al generar el QR de la compra:',
+                    error
+                );
+
+            }
+
+            // Mostrar modal de compra exitosa
+            this.mostrarModalQR = true;
+
+        } else {
+
+            console.error(
+                'Error de compra:',
+                resultado.error
+            );
+
+            alert(
+                (resultado.error?.message ||
+                    'No se pudo confirmar la compra.') +
+                '\nVerificá el estado de la compra antes de reintentar.'
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            'Error al procesar el pago:',
+            error
+        );
+
+        alert(
+            'Ocurrió un error al procesar la compra. ' +
+            'Verificá su estado antes de volver a intentarlo.'
+        );
+
+    } finally {
+
+        this.cargando = false;
+        this.cdr.detectChanges();
+
+    }
+}
+
 // --------------------Entradas PDF---------------
   descargarPDF() {
     const doc = new jsPDF();

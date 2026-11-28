@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { adminGuard } from './componentes/guards/admin-guard';
-import { AdminCandy } from './componentes/admin/admin-candy/admin-candy';
+import { authGuard } from './componentes/guards/auth-guard';
 
 export const routes: Routes = [
     { 
@@ -41,6 +41,11 @@ export const routes: Routes = [
         loadComponent: () => import('./componentes/pago/pago').then(m => m.Pago)
     },
     {
+        path: 'perfil',
+        canActivate: [authGuard],
+        loadComponent: () => import('./componentes/perfil/perfil').then(m => m.Perfil)
+    },
+    {
         path: 'admin',
         loadComponent: () =>
             import('./componentes/admin/admin')
@@ -53,10 +58,14 @@ export const routes: Routes = [
                 pathMatch: 'full'
             },
             {
-                path: 'funciones',
-                loadComponent: () =>
-                    import('./componentes/admin/admin-peliculas/admin-peliculas')
-                        .then(m => m.AdminFunciones)
+            path: 'peliculas',
+            loadComponent: () =>
+                import('./componentes/admin/admin-peliculas/admin-peliculas').then(m => m.AdminPeliculas)
+            },
+            {
+            path: 'funciones',
+            loadComponent: () =>
+                import('./componentes/admin/admin-funciones/admin-funciones').then(m => m.AdminFunciones)
             },
             {
                 path: 'candy',

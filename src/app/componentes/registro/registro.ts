@@ -138,36 +138,56 @@ export class Registro implements OnInit{
     this.formatearNombre('apellido');
   }
 
-  async onSubmit(event: Event){
-    event.preventDefault();
+  async onSubmit(event: Event): Promise<void> {
+      event.preventDefault();
 
-    const credenciales = this.registroModel.value;
+      if (this.registroModel.invalid) {
+          this.registroModel.markAllAsTouched();
+          return;
+      }
 
-    const resultado = await this.auth.signUp(credenciales.nombre!, credenciales.apellido!, credenciales.email!, credenciales.fechaNacimiento!, credenciales.tipoSangre!, credenciales.colorOjos!, Number(credenciales.diasVacaciones!), credenciales.password!);
+      const credenciales = this.registroModel.getRawValue();
 
-    if (resultado.data?.user) {
-      const { error: dbError } = await this.auth.supabase
-        .from('Usuarios')
-        .insert({
-          auth_id: resultado.data.user.id,
-          nombre: credenciales.nombre,
-          apellido: credenciales.apellido,
-          email: credenciales.email,
-          fechaNacimiento: credenciales.fechaNacimiento,
-          tipoSangre: credenciales.tipoSangre,
-          colorOjos: credenciales.colorOjos,
-          diasVacaciones: credenciales.diasVacaciones
-        });
+      try {
+          const resultado = await this.auth.signUp(
+              credenciales.nombre!,
+              credenciales.apellido!,
+              credenciales.email!,
+              credenciales.fechaNacimiento!,
+              credenciales.tipoSangre!,
+              credenciales.colorOjos!,
+              Number(credenciales.diasVacaciones),
+              credenciales.password!
+          );
 
-    if(resultado.error){
-      console.log('Login falló, resultado.error');
-      return;
-    }
-    this.mostrarModalBienvenida = true;
-    setTimeout(() => {
-        this.router.navigate(['/cartelera']);
-    }, 2000);
-        }
+          if (resultado.error || !resultado.data?.user) {
+              console.error(
+                  'Error al registrar el usuario:',
+                  resultado.error
+              );
+
+              alert('No se pudo registrar el usuario.');
+              return;
+          }
+
+          if (!resultado.data.session) {
+              alert('Revisá tu correo para confirmar la cuenta.');
+              return;
+          }
+
+          console.log('Usuario registrado correctamente.');
+
+          this.mostrarModalBienvenida = true;
+
+          setTimeout(() => {
+              this.router.navigate(['/cartelera']);
+          }, 2000);
+
+      } catch (error) {
+          console.error('Error durante el registro:', error);
+
+          alert('Ocurrió un error inesperado durante el registro.');
+      }
   }
 
   formatearNombre(campo: 'nombre' | 'apellido'): void {

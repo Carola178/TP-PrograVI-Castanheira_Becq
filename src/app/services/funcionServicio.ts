@@ -4,8 +4,8 @@ import { Auth } from './auth';
 
 @Injectable({
     providedIn: 'root'
-})
-export class FuncionServicio {
+    })
+    export class FuncionServicio {
 
     constructor(private auth: Auth) {}
 
@@ -29,6 +29,7 @@ export class FuncionServicio {
         return data || [];
     }
 
+    // Obtiene una función específica
     async obtenerFuncionPorId(
         funcionId: number
     ): Promise<FuncionData | null> {
@@ -41,6 +42,42 @@ export class FuncionServicio {
 
         if (error) {
         console.error('Error al obtener función:', error);
+        throw error;
+        }
+
+        return data;
+    }
+
+    // Obtiene todas las funciones para el administrador
+    async obtenerTodasLasFunciones(): Promise<FuncionData[]> {
+
+        const { data, error } = await this.auth.supabase
+        .from('funciones')
+        .select('*')
+        .order('fecha', { ascending: true })
+        .order('horario', { ascending: true });
+
+        if (error) {
+        console.error('Error al obtener funciones:', error);
+        throw error;
+        }
+
+        return data || [];
+    }
+
+    // Crea una función
+    async crearFuncion(
+        funcion: Omit<FuncionData, 'id' | 'created_at'>
+    ): Promise<FuncionData> {
+
+        const { data, error } = await this.auth.supabase
+        .from('funciones')
+        .insert(funcion)
+        .select()
+        .single();
+
+        if (error) {
+        console.error('Error al crear función:', error);
         throw error;
         }
 

@@ -630,3 +630,36 @@
         padding: 20px;
     }
 }
+
+/* PRECIOS CANDY CON DESCUENTO */
+
+.precios-producto-pago {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.precio-original-candy {
+    color: #999999;
+    text-decoration: line-through;
+    font-size: 0.85rem;
+}
+
+.precio-oferta-candy {
+    color: #00e676;
+    font-weight: bold;
+}
+
+.fila-pago.descuento {
+    color: #00e676;
+}
+
+.fila-pago.descuento strong {
+    color: #00e676;
+}
+
+.fila-pago.descuento i {
+    margin-right: 5px;
+}

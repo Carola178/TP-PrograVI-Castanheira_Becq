@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { RouterOutlet, RouterLink, Router } from '@angular/router';
+import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { AsyncPipe } from '@angular/common';
 import { Auth } from './services/auth';
 import { from, of, switchMap, startWith, catchError } from 'rxjs';
 
 @Component({
-  imports: [RouterOutlet, RouterLink, AsyncPipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, AsyncPipe],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -17,11 +17,20 @@ export class App {
 
   usuario$ = this.auth.currentUser$;
 
-  get estaEnAdmin(): boolean {
-    return this.router.url === '/admin' ||
-          this.router.url.startsWith('/admin/');
+  // Ocultar el navbar en Login y Registro
+  get mostrarNavbar(): boolean {
+    const rutaActual = this.router.url.split(/[?#]/)[0];
+
+    return !['/', '/login', '/registro'].includes(rutaActual);
   }
 
+  // Verificar si estamos dentro del panel de administración
+  get estaEnAdmin(): boolean {
+    return this.router.url === '/admin' ||
+           this.router.url.startsWith('/admin/');
+  }
+
+  // Verificar si el usuario autenticado es administrador
   esAdministrador$ = this.usuario$.pipe(
     switchMap(usuario => {
       if (!usuario) {

@@ -1,45 +1,67 @@
-<header class="navbar">
-  <div class="logo">
-    <img src="/assets/logo-cine.svg" alt="Logo" class="logo-img">
-    <h1>Cine Americano</h1>
-  </div>
+@if (mostrarNavbar) {
 
-  <nav class="items-navbar">
+  <header class="navbar">
 
-    @if (estaEnAdmin) {
-      <a routerLink="/cartelera">
-        Ir a cartelera
-      </a>
+    <div class="logo">
+      <img src="/assets/logo-cine.svg" alt="Logo" class="logo-img">
+      <h1>Cine Americano</h1>
+    </div>
 
-      <button class="btn-logout" (click)="onCerrarSesion()">
-        Cerrar sesión
-      </button>
+    <nav class="items-navbar">
 
-    } @else {
-      <a routerLink="/cartelera">Cartelera</a>
-      <a routerLink="/candy">Candy</a>
-      <a routerLink="/proximosEstrenos">Próximos estrenos</a>
-      @if (usuario$ | async) {
-        <a routerLink="/propuestas" class="nav-link">
-          Sugerir película
+      @if (estaEnAdmin) {
+
+        <a routerLink="/cartelera">
+          Ir a cartelera
         </a>
-        @if (esAdministrador$ | async) {
-          <a routerLink="/admin" class="btn-admin">
-            Panel de administración
-          </a>
-        }
+
         <button class="btn-logout" (click)="onCerrarSesion()">
           Cerrar sesión
         </button>
-      } @else {
-        <a routerLink="/login" class="btn-login">
-          Iniciar sesión
-        </a>
-      }
-    }
-  </nav>
 
-</header>
+      } @else {
+
+        <a routerLink="/cartelera">Cartelera</a>
+        <a routerLink="/candy">Candy</a>
+        <a routerLink="/proximosEstrenos">Próximos estrenos</a>
+
+        @if (usuario$ | async) {
+
+          <a routerLink="/propuestas" class="nav-link">
+            Sugerir película
+          </a>
+
+          @if (esAdministrador$ | async) {
+
+            <a routerLink="/admin" class="btn-admin">
+              Panel de administración
+            </a>
+
+          }
+
+          <a routerLink="/perfil" routerLinkActive="active">
+            Mi perfil
+          </a>
+
+          <button class="btn-logout" (click)="onCerrarSesion()">
+            Cerrar sesión
+          </button>
+
+        } @else {
+
+          <a routerLink="/login" class="btn-login">
+            Iniciar sesión
+          </a>
+
+        }
+
+      }
+
+    </nav>
+
+  </header>
+
+}
 
 <main class="body">
   <router-outlet></router-outlet>

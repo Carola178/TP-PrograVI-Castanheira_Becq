@@ -1,0 +1,88 @@
+import { Injectable } from '@angular/core';
+import { Auth } from './auth';
+
+@Injectable({
+    providedIn: 'root'
+})
+export class PerfilServicio {
+
+    constructor(private auth: Auth) {}
+
+    private get supabase() {
+        return this.auth.supabase;
+    }
+
+    async obtenerPerfil(authId: string) {
+
+        const { data: usuario, error } =
+            await this.supabase
+                .from('Usuarios')
+                .select('id, nombre, apellido, email, fechaNacimiento')
+                .eq('auth_id', authId)
+                .single();
+
+        if (error || !usuario) {
+            throw new Error('No se pudo obtener el perfil.');
+        }
+
+        return usuario;
+    }
+
+    async obtenerCompras(usuarioId: number) {
+
+        const { data, error } = await this.supabase
+            .from('compras')
+            .select('*')
+            .eq('usuarioId', usuarioId)
+            .order('created_at', { ascending: false });
+
+        if (error) {
+            throw error;
+        }
+
+        return data ?? [];
+    }
+
+    async obtenerDetalleCompra(
+        compraId: number,
+        compras: any[]
+    ) {
+
+        const perteneceAlUsuario = compras.some(
+            compra => compra.id === compraId
+        );
+
+        if (!perteneceAlUsuario) {
+            throw new Error('La compra no pertenece al usuario.');
+        }
+
+        const { data, error } = await this.supabase
+            .from('detalleCompras')
+            .select(`
+                *,
+                pelicula:Peliculas(titulo),
+                producto:Productos(nombre)
+            `)
+            .eq('compraId', compraId);
+
+        if (error) {
+            throw error;
+        }
+
+        return data ?? [];
+    }
+
+    calcularPuntosDisponibles(compras: any[]): number {
+
+        return compras
+            .filter(compra => compra.estado === 'CONFIRMADA')
+            .reduce((total, compra) => {
+
+                const ganados = Number(compra.puntosGanados) || 0;
+                const usados = Number(compra.puntosUsados) || 0;
+
+                return total + ganados - usados;
+
+            }, 0);
+    }
+}

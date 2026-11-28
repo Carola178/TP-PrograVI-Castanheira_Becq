@@ -138,26 +138,28 @@ inicializarMapa() {
   }
 
   async confirmarReserva() {
-    if (this.asientosSeleccionados.length === 0) return;
+      if (this.asientosSeleccionados.length === 0) return;
 
-    try {
-      await this.salaServicio.reservarButacas(this.funcionId, this.asientosSeleccionados);
+      try {
+          if (typeof this.compraServicio.seleccionarAsientos === 'function') {
+              this.compraServicio.seleccionarAsientos(
+                  [...this.asientosSeleccionados]
+              );
+          } else {
+              this.compraServicio.asientosSeleccionados =
+                  [...this.asientosSeleccionados];
+          }
 
-      if (typeof this.compraServicio.seleccionarAsientos === 'function') {
-        this.compraServicio.seleccionarAsientos(this.asientosSeleccionados);
-      } else {
-        this.compraServicio.asientosSeleccionados = this.asientosSeleccionados;
+          this.compraServicio.funcionId = this.funcionId;
+
+          await this.router.navigate(['/candy'], {
+              queryParams: { modo: 'compra' }
+          });
+
+      } catch (err) {
+          console.error(err);
+          alert('Ocurrió un error al continuar con la compra.');
       }
-      
-    this.compraServicio.funcionId = this.funcionId;
-
-    this.router.navigate(['/candy'], {
-      queryParams: { modo: 'compra' }
-    });
-    } catch (err) {
-      console.error(err);
-      alert('Ocurrió un error o algún asiento ya fue reservado.');
-    }
   }
 
   volverAPelicula(): void {

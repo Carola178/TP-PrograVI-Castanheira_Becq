@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { environment } from '../enviroments/enviroments';
+import { Auth } from './auth';
 import { PeliculaData } from '../models/peliculaData';
 import { Butaca } from '../models/butacaData';
 import { Producto } from '../models/productoData';
 
 export interface UsuarioCompra {
-    id?: string;
+    id?: number;
+    authId?: string;
     esRegistrado: boolean;
     creditoDisponible: number;
     fechaNacimiento?: string;
@@ -28,8 +28,6 @@ export interface ItemCandySeleccionado {
 })
 export class CompraServicio {
 
-    private supabase: SupabaseClient;
-
     public funcionId: number | string | null = null;
     public fechaSeleccionada: string = '';
     public horarioSeleccionado: string = '';
@@ -44,14 +42,12 @@ export class CompraServicio {
         creditoDisponible: 0
     };
 
-    // Película seleccionada: únicamente en memoria
     public peliculaSeleccionada: PeliculaData | null = null;
 
-    constructor() {
-        this.supabase = createClient(
-            environment.supabaseUrl,
-            environment.supabasePublishableKey
-        );
+    constructor(private auth: Auth) {}
+
+    private get supabase() {
+        return this.auth.supabase;
     }
 
     seleccionarFuncion(
@@ -78,6 +74,55 @@ export class CompraServicio {
         if (funcionId !== undefined) {
             this.funcionId = funcionId;
         }
+    }
+
+    async cargarUsuarioCompra(): Promise<void> {
+        const { data: sesion, error: errorSesion } =
+            await this.supabase.auth.getSession();
+
+        if (errorSesion) {
+            throw errorSesion;
+        }
+
+        if (!sesion.session) {
+            this.usuarioInfo = {
+                esRegistrado: false,
+                creditoDisponible: 0
+            };
+            return;
+        }
+
+        const { data: autenticacion, error: errorAuth } =
+            await this.supabase.auth.getUser();
+
+        if (errorAuth || !autenticacion.user) {
+            throw new Error(
+                'No se pudo identificar al usuario autenticado.'
+            );
+        }
+
+        const { data: usuario, error } =
+            await this.supabase
+                .from('Usuarios')
+                .select('id, auth_id, fechaNacimiento, creditoDisponible')
+                .eq('auth_id', autenticacion.user.id)
+                .single();
+
+        if (error || !usuario) {
+            throw new Error(
+                'No se encontró el usuario en la base de datos.'
+            );
+        }
+
+        this.usuarioInfo = {
+            id: usuario.id,
+            authId: usuario.auth_id,
+            esRegistrado: true,
+            creditoDisponible: Number(usuario.creditoDisponible) || 0,
+            fechaNacimiento: usuario.fechaNacimiento
+        };
+
+        console.log('Usuario de la compra:', this.usuarioInfo);
     }
 
     agregarProductoCandy(producto: Producto): void {
@@ -120,8 +165,33 @@ export class CompraServicio {
         return item ? item.cantidad : 0;
     }
 
-    getResumenCompra() {
+    obtenerPorcentajeDescuentoProducto(producto: Producto): number {
+    const descuento = String(producto?.descuento_semanal ?? '');
 
+    const coincidencia = descuento.match(/(\d+(?:[.,]\d+)?)\s*%/);
+
+    if (!coincidencia) {
+        return 0;
+    }
+
+    const porcentaje = Number(coincidencia[1].replace(',', '.'));
+
+    if (porcentaje < 0 || porcentaje > 100) {
+        return 0;
+    }
+
+    return porcentaje;
+}
+
+    obtenerPrecioFinalProducto(producto: Producto): number {
+        const precio = Number(producto?.precio) || 0;
+        const porcentaje =
+            this.obtenerPorcentajeDescuentoProducto(producto);
+        const descuento = (precio * porcentaje) / 100;
+        return Math.round((precio - descuento) * 100) / 100;
+    }
+
+    getResumenCompra() {
         const totalEntradas = this.asientosSeleccionados.reduce(
             (acc, b: any) => {
 
@@ -130,7 +200,17 @@ export class CompraServicio {
                 const esVip =
                     b?.esVip || ['R', 'S', 'T'].includes(fila);
 
-                const precioBase = esVip ? 7500 : 5000;
+                const esDiscapacidad =
+                    b?.esDiscapacidad ||
+                    b?.tipo === 'DISCAPACIDAD';
+
+                let precioBase = 25000;
+
+                if (esDiscapacidad) {
+                    precioBase = 20000;
+                } else if (esVip) {
+                    precioBase = 65000;
+                }
 
                 return acc + (Number(b.precio) || precioBase);
 
@@ -138,17 +218,13 @@ export class CompraServicio {
         );
 
         const totalCandy = this.productosCandy.reduce(
-            (acc, item: any) => {
-
+            (acc, item) => {
                 const precio =
-                    Number(item?.producto?.precio) ||
-                    Number(item?.precio) ||
-                    0;
+                    this.obtenerPrecioFinalProducto(item.producto);
 
-                const cant = Number(item?.cantidad) || 1;
+                const cantidad = Number(item.cantidad) || 1;
 
-                return acc + (precio * cant);
-
+                return acc + (precio * cantidad);
             }, 0
         );
 
@@ -164,205 +240,97 @@ export class CompraServicio {
         };
     }
 
-    async confirmarYGuardarCompra(
-        montoOMetodo: string | number = 'Efectivo',
-        creditoAplicado: number = 0,
-        montoDescuento: number = 0
-    ): Promise<{
-        exito: boolean;
-        codigoQR?: string;
-        error?: any
-    }> {
-
-        try {
-
-            // Validar que exista una función y asientos seleccionados
-            if (!this.funcionId || this.asientosSeleccionados.length === 0) {
-                throw new Error('No hay una función o asientos seleccionados.');
-            }
-
-            // Obtener los datos de la función
-            const { data: funcion, error: errorFuncion } =
-                await this.supabase
-                    .from('funciones')
-                    .select('*')
-                    .eq('id', this.funcionId)
-                    .eq('estado', 'ACTIVA')
-                    .single();
-
-            if (errorFuncion || !funcion) {
-                throw new Error('No se encontró una función activa.');
-            }
-
-            // Preparar los detalles de las entradas
-            const detallesEntradas = this.asientosSeleccionados.map(
-                (asiento: any) => {
-
-                    const fila = asiento.fila.toUpperCase();
-
-                    let precioBase = 25000;
-
-                    if (
-                        asiento.esDiscapacidad ||
-                        asiento.tipo === 'DISCAPACIDAD'
-                    ) {
-                        precioBase = 20000;
-
-                    } else if (
-                        asiento.esVip ||
-                        asiento.tipo === 'VIP' ||
-                        ['R', 'S', 'T'].includes(fila)
-                    ) {
-                        precioBase = 65000;
-                    }
-
-                    return {
-                        tipo: 'ENTRADA',
-                        peliculaId: funcion.pelicula_id,
-                        productoId: null,
-                        asiento: `${asiento.fila}-${asiento.columna}`,
-                        cantidad: 1,
-                        precioUnitario: Number(
-                            asiento.precio ?? precioBase
-                        ),
-                        fechaHoraFuncion:
-                            `${funcion.fecha}T${funcion.horario}`,
-                        sala: funcion.sala,
-                        funcion_id: funcion.id
-                    };
-                }
-            );
-
-            // Preparar los detalles de los productos Candy
-            const detallesCandy = this.productosCandy.map(
-                (item: any) => ({
-                    tipo: 'CANDY',
-                    peliculaId: null,
-                    productoId: item.producto.id,
-                    asiento: null,
-                    cantidad: Number(item.cantidad) || 1,
-                    precioUnitario: Number(item.producto.precio),
-                    fechaHoraFuncion: null,
-                    sala: null,
-                    funcion_id: null
-                })
-            );
-
-            // Unificar entradas y productos Candy
-            const detalles = [
-                ...detallesEntradas,
-                ...detallesCandy
-            ];
-
-            // Calcular importe total de los detalles
-            const subtotalDetalles = detalles.reduce(
-                (acc, detalle) =>
-                    acc + detalle.precioUnitario * detalle.cantidad,
-                0
-            );
-
-            let montoTotalCalculado = subtotalDetalles;
-
-            if (typeof montoOMetodo === 'number') {
-                montoTotalCalculado = montoOMetodo;
-            }
-
-            // Validar consistencia de los importes
-            if (
-                !Number.isFinite(subtotalDetalles) ||
-                Math.abs(montoTotalCalculado - subtotalDetalles) > 0.01
-            ) {
-                throw new Error(
-                    'El total de la compra no coincide con sus detalles.'
-                );
-            }
-
-            // Aplicar descuento
-            const subtotalConDescuento = Math.max(
-                0,
-                montoTotalCalculado - montoDescuento
-            );
-
-            // Aplicar crédito
-            const montoFinal = Math.max(
-                0,
-                subtotalConDescuento - creditoAplicado
-            );
-
-            // Generar código QR
-            const codigoQRGenerado =
-                `CINE-${Math.random().toString(36).substring(2, 9).toUpperCase()}-${Date.now()}`;
-
-            // Preparar los datos generales de la compra
-            const compraData = {
-                usuarioId: this.usuarioInfo.id || null,
-                total: montoFinal,
-                descuentoAplicado: montoDescuento,
-                creditoUsado: creditoAplicado,
-                puntosGanados: 0,
-                puntosUsados: 0,
-                codigoQr: codigoQRGenerado,
-                estado: 'CONFIRMADA',
-                qrEntradaValidado: false,
-                qrCandyValidado: false
-            };
-
-            // Guardar la compra
-            const { data: compra, error: errorCompra } =
-                await this.supabase
-                    .from('compras')
-                    .insert([compraData])
-                    .select()
-                    .single();
-
-            if (errorCompra || !compra) {
-                throw errorCompra ||
-                    new Error('No se pudo registrar la compra.');
-            }
-
-            // Asociar los detalles al ID de la compra generada
-            const detallesCompra = detalles.map(detalle => ({
-                ...detalle,
-                compraId: compra.id
-            }));
-
-            // Guardar los detalles de la compra
-            const { error: errorDetalles } =
-                await this.supabase
-                    .from('detalleCompras')
-                    .insert(detallesCompra);
-
-            if (errorDetalles) {
-                console.error(
-                    'Compra registrada sin detalles. ID:',
-                    compra.id
-                );
-
-                throw errorDetalles;
-            }
-
-            console.log('Compra registrada correctamente:', compra);
-            console.log('Detalles registrados:', detallesCompra);
-
-            // Confirmar únicamente si se guardaron los detalles
-            return {
-                exito: true,
-                codigoQR: codigoQRGenerado
-            };
-
-        } catch (err) {
-
-            console.error(
-                'Error general en confirmarYGuardarCompra:',
-                err
-            );
-
-            return {
-                exito: false,
-                error: err
-            };
+    calcularPuntosGanados(): number {
+        if (!this.usuarioInfo.esRegistrado) {
+            return 0;
         }
+
+        return this.productosCandy.reduce((total, item) => {
+            const puntos = Number(item.producto.puntos_canje) || 0;
+            const cantidad = Number(item.cantidad) || 1;
+
+            return total + (puntos * cantidad);
+        }, 0);
     }
+
+async confirmarYGuardarCompra(
+    montoOMetodo: string | number = 'Efectivo',
+    creditoAplicado: number = 0,
+    montoDescuento: number = 0
+): Promise<{
+    exito: boolean;
+    codigoQR?: string;
+    error?: any
+}> {
+
+    try {
+
+        await this.cargarUsuarioCompra();
+
+        // Validar función y asientos seleccionados
+        if (!this.funcionId || this.asientosSeleccionados.length === 0) {
+            throw new Error(
+                'No hay una función o asientos seleccionados.'
+            );
+        }
+
+        // Preparar los asientos
+        const asientos = this.asientosSeleccionados.map(asiento => ({
+            fila: asiento.fila.toUpperCase(),
+            columna: Number(asiento.columna)
+        }));
+
+        // Preparar los productos Candy
+        const productos = this.productosCandy.map(item => ({
+            productoId: Number(item.producto.id),
+            cantidad: Number(item.cantidad)
+        }));
+
+        // Ejecutar la compra atómica en Supabase
+        const { data, error } = await this.supabase.rpc(
+            'confirmar_compra',
+            {
+                p_funcion_id: Number(this.funcionId),
+                p_asientos: asientos,
+                p_productos: productos,
+                p_credito: creditoAplicado
+            }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data?.exito) {
+            throw new Error(
+                'No se pudo confirmar la compra.'
+            );
+        }
+
+        console.log('Compra registrada correctamente:', data);
+        console.log('ID de compra:', data.compraId);
+        console.log('Código QR:', data.codigoQR);
+        console.log('Total abonado:', data.total);
+        console.log('Puntos ganados:', data.puntosGanados);
+
+        return {
+            exito: true,
+            codigoQR: data.codigoQR
+        };
+
+    } catch (err) {
+
+        console.error(
+            'Error general en confirmarYGuardarCompra:',
+            err
+        );
+
+        return {
+            exito: false,
+            error: err
+        };
+    }
+}
 
     limpiar(): void {
 
@@ -463,7 +431,7 @@ export class CompraServicio {
                 this.usuarioInfo.fechaNacimiento
             );
 
-            if (edad >= 18 && porcMayorEdad > 0) {
+            if (edad >= 60 && porcMayorEdad > 0) {
 
                 porcentajeAplicable = Math.max(
                     porcentajeAplicable,

@@ -1,0 +1,220 @@
+<div class="admin-container">
+
+    <h2>Gestión de Funciones</h2>
+
+    <!-- Alertas -->
+    <div
+        *ngIf="mensajeRespuesta"
+        [ngClass]="mensajeRespuesta.exito
+        ? 'alert alert-success'
+        : 'alert alert-danger'">
+
+        {{ mensajeRespuesta.texto }}
+
+    </div>
+
+    <!-- Formulario -->
+    <div class="card-item">
+
+        <div class="card-body">
+
+        <h4>Agregar Nueva Función</h4>
+
+        <form
+            (ngSubmit)="guardarFuncion()"
+            class="grid-form">
+
+            <!-- Película -->
+            <div class="form-group full-width">
+
+            <label>Película (*)</label>
+
+            <select
+                [(ngModel)]="nuevaFuncion.pelicula_id"
+                name="pelicula_id"
+                required>
+
+                <option [ngValue]="0" disabled>
+                Seleccionar película
+                </option>
+
+                <option
+                *ngFor="let pelicula of peliculas"
+                [ngValue]="pelicula.id">
+
+                {{ pelicula.titulo }}
+
+                </option>
+
+            </select>
+
+            </div>
+
+            <!-- Asignación automática de sala -->
+            <div class="form-group">
+
+            <label>Sala</label>
+
+            <input
+                type="text"
+                value="Asignación automática"
+                readonly>
+
+            <small class="info-sala">
+                El sistema asignará una sala disponible,
+                respetando los 30 minutos entre funciones.
+            </small>
+            </div>
+
+
+            <!-- Fecha -->
+            <div class="form-group">
+
+            <label>Fecha de Función (*)</label>
+
+            <input
+                type="date"
+                [(ngModel)]="nuevaFuncion.fecha"
+                name="fecha"
+                required>
+
+            </div>
+
+            <!-- Horario -->
+            <div class="form-group">
+
+            <label>Horario (*)</label>
+
+            <input
+                type="time"
+                [(ngModel)]="nuevaFuncion.horario"
+                name="horario"
+                required>
+
+            </div>
+
+            <!-- Estado inicial -->
+            <div class="form-group">
+
+            <label>Estado Inicial</label>
+
+            <input
+                type="text"
+                value="ACTIVA"
+                readonly>
+
+            </div>
+
+            <!-- Botones -->
+            <div class="acciones-formulario full-width">
+
+            <button
+                type="submit"
+                class="btn-primary"
+                [disabled]="cargando">
+
+                {{ cargando
+                ? 'Procesando...'
+                : 'Crear Función' }}
+
+            </button>
+
+            <button
+                type="button"
+                class="btn-secondary"
+                [disabled]="cargando"
+                (click)="limpiarFormulario()">
+
+                Limpiar
+
+            </button>
+
+            </div>
+
+        </form>
+
+        </div>
+
+    </div>
+
+    <!-- Listado de funciones -->
+    <div class="card-item">
+
+        <div class="card-body">
+
+        <h4>Funciones Programadas</h4>
+
+        <div class="tabla-responsive">
+
+            <table
+            class="data-table"
+            *ngIf="funciones.length > 0; else sinFunciones">
+
+            <thead>
+
+                <tr>
+                <th>ID</th>
+                <th>Película</th>
+                <th>Sala</th>
+                <th>Fecha</th>
+                <th>Horario</th>
+                <th>Estado</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr *ngFor="let funcion of funciones">
+
+                <td>{{ funcion.id }}</td>
+
+                <td>
+                    {{ obtenerTituloPelicula(funcion.pelicula_id) }}
+                </td>
+
+                <td>{{ funcion.sala }}</td>
+
+                <td>
+                    {{ funcion.fecha.split('-').reverse().join('/') }}
+                </td>
+
+                <td>
+                    {{ funcion.horario.slice(0, 5) }} hs
+                </td>
+
+                <td>
+
+                    <span
+                    class="estado"
+                    [ngClass]="{
+                        'estado-activa': funcion.estado === 'ACTIVA',
+                        'estado-suspendida': funcion.estado === 'SUSPENDIDA',
+                        'estado-cancelada': funcion.estado === 'CANCELADA'
+                    }">
+
+                    {{ funcion.estado }}
+
+                    </span>
+
+                </td>
+
+                </tr>
+
+            </tbody>
+
+            </table>
+
+        </div>
+
+        <ng-template #sinFunciones>
+
+            <p>No hay funciones registradas.</p>
+
+        </ng-template>
+
+        </div>
+
+    </div>
+
+</div>

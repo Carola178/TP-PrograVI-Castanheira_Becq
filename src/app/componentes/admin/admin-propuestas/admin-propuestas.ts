@@ -96,7 +96,7 @@ export class AdminPropuestas implements OnInit {
 
       if (estado === 'aceptada') {
         await this.router.navigate(
-          ['/admin/funciones'],
+          ['/admin/peliculas'],
           {
             queryParams: {
               titulo: propuesta.titulo,

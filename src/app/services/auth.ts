@@ -139,4 +139,24 @@ import { BehaviorSubject, Observable } from 'rxjs';
 
         return tienePermisosAdmin;
     }
+
+
+    async obtenerPerfilUsuario() {
+    const { data: { user }, error: errorAuth } =
+        await this.supabase.auth.getUser();
+
+    if (errorAuth || !user) {
+        return null;
+    }
+    const { data, error } = await this.supabase
+        .from('Usuarios')
+        .select('*')
+        .eq('auth_id', user.id)
+        .maybeSingle();
+    if (error) {
+        console.error('Error al obtener el perfil:', error);
+        throw error;
+    }
+    return data;
+    }
 }

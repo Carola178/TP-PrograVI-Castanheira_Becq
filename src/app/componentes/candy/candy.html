@@ -11,8 +11,10 @@
 }
 
 <section class="candy-container">
+
     @if (compraEnCurso) {
         <div class="pasos-compra">
+
             <div class="paso completado">
                 <span class="numero-paso">
                     <i class="bi bi-check-lg"></i>
@@ -33,29 +35,38 @@
                 <span class="numero-paso">3</span>
                 <span class="nombre-paso">Pago</span>
             </div>
+
         </div>
     }
 
-  <div class="encabezado-candy">
+    <!-- ENCABEZADO CANDY -->
 
-      <div class="titulo-candy">
-          <i class="bi bi-cup-straw icono-candy"></i>
-          <h1>Candy</h1>
-      </div>
+    <div class="encabezado-candy">
 
-      @if (compraEnCurso) {
-          <p>Completá tu experiencia con algo rico.</p>
-          <span class="texto-opcional">
-              Agregar productos Candy es opcional.
-          </span>
-      } @else {
-          <p>Descubrí nuestros combos, snacks y bebidas.</p>
-      }
-  </div>
+        <div class="titulo-candy">
+            <i class="bi bi-cup-straw icono-candy"></i>
+            <h1>Candy</h1>
+        </div>
+
+        @if (compraEnCurso) {
+            <p>Completá tu experiencia con algo rico.</p>
+
+            <span class="texto-opcional">
+                Agregar productos Candy es opcional.
+            </span>
+        } @else {
+            <p>Descubrí nuestros combos, snacks y bebidas.</p>
+        }
+
+    </div>
+
+    <!-- OFERTAS SEMANALES Y COMBOS -->
 
     <section class="seccion-combos">
+
         <div class="titulo-seccion">
             <h2>Ofertas Semanales y Combos</h2>
+
             <p>
                 Aprovechá nuestros combos promocionales
                 a precio exclusivo
@@ -63,11 +74,14 @@
         </div>
 
         <div class="grid-combos">
+
             @for (combo of ofertasSemanales; track combo.id) {
+
                 <article class="card-candy combo-especial">
-                    @if (combo.descuento_semanal) {
+
+                    @if (tieneDescuento(combo)) {
                         <span class="badge-oferta">
-                            {{ combo.descuento_semanal }}
+                            {{ obtenerPorcentajeDescuento(combo) }}% OFF
                         </span>
                     }
 
@@ -86,17 +100,24 @@
 
                         <div class="precios-box">
 
-                            <span class="precio">
-                                ${{ combo.precio | number:'1.0-2' }}
-                            </span>
+                            <div class="precios-producto">
+
+                                <span class="precio">
+                                    ${{ obtenerPrecioFinal(combo) | number:'1.0-2' }}
+                                </span>
+
+                            </div>
 
                             @if (combo.puntos_canje) {
 
                                 <span class="puntos">
                                     ⭐ {{ combo.puntos_canje }} pts
                                 </span>
+
                             }
+
                         </div>
+
                         @if (compraEnCurso) {
 
                             @if (obtenerCantidadCarrito(combo.id) === 0) {
@@ -186,6 +207,14 @@
                         {{ prod.categoria }}
                     </span>
 
+                    @if (tieneDescuento(prod)) {
+
+                        <span class="badge-oferta">
+                            {{ obtenerPorcentajeDescuento(prod) }}% OFF
+                        </span>
+
+                    }
+
                     <img
                         [src]="prod.imagen_url"
                         [alt]="prod.nombre"
@@ -201,9 +230,25 @@
 
                         <div class="precios-box">
 
-                            <span class="precio">
-                                ${{ prod.precio | number:'1.0-2' }}
-                            </span>
+                            <div class="precios-producto">
+
+                                @if (tieneDescuento(prod)) {
+
+                                    <span class="precio-original">
+                                        ${{ obtenerPrecioOriginal(prod) | number:'1.0-2' }}
+                                    </span>
+
+                                    <span class="descuento-producto">
+                                        -{{ obtenerPorcentajeDescuento(prod) }}%
+                                    </span>
+
+                                }
+
+                                <span class="precio">
+                                    ${{ obtenerPrecioFinal(prod) | number:'1.0-2' }}
+                                </span>
+
+                            </div>
 
                             @if (prod.puntos_canje) {
 
@@ -278,6 +323,8 @@
                 <h2>Resumen de tu compra</h2>
             </div>
 
+            <!-- ENTRADAS -->
+
             <div class="fila-resumen">
 
                 <span>
@@ -291,6 +338,8 @@
 
             </div>
 
+            <!-- PRODUCTOS CANDY SIN DESCUENTO -->
+
             <div class="fila-resumen">
 
                 <span>
@@ -299,10 +348,31 @@
                 </span>
 
                 <strong>
-                    ${{ totalCandy | number:'1.0-2' }}
+                    ${{ totalCandyOriginal | number:'1.0-2' }}
                 </strong>
 
             </div>
+
+            <!-- DESCUENTOS DE PRODUCTOS CANDY -->
+
+            @if (descuentoTotalCandy > 0) {
+
+                <div class="fila-resumen fila-descuento">
+
+                    <span>
+                        <i class="bi bi-tag"></i>
+                        Descuentos Candy
+                    </span>
+
+                    <strong>
+                        -${{ descuentoTotalCandy | number:'1.0-2' }}
+                    </strong>
+
+                </div>
+
+            }
+
+            <!-- CARRITO VACÍO -->
 
             @if (cantidadProductosCandy === 0) {
 
@@ -312,6 +382,8 @@
                 </p>
 
             }
+
+            <!-- TOTAL DE LA COMPRA -->
 
             <div class="total-resumen">
 
@@ -335,9 +407,15 @@
         </section>
 
     } @else {
+
+        <!-- INVITACIÓN A LA CARTELERA -->
+
         <section class="invitacion-cartelera">
+
             <i class="bi bi-ticket-perforated"></i>
+
             <h2>¿Todavía no tenés tus entradas?</h2>
+
             <p>
                 Elegí una película y agregá tus productos
                 favoritos durante la compra.
@@ -350,7 +428,9 @@
                 Ver cartelera
                 <i class="bi bi-arrow-right"></i>
             </a>
+
         </section>
+
     }
 
 </section>

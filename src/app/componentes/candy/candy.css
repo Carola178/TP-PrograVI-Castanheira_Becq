@@ -481,6 +481,25 @@
 .btn-ver-cartelera:hover {
     background-color: #b30000;
 }
+.precios-producto {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.precio-original {
+    color: #999999;
+    font-size: 0.9rem;
+    text-decoration: line-through;
+}
+
+.precios-producto .precio {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #00e676;
+    flex-basis: auto;
+}
 
 
 /* =========================================
