@@ -14,6 +14,23 @@
     --color-texto-secundario: #94a3b8;
     --color-enlace: #ff9494;
 
+    /* Colores del panel administrativo */
+    --admin-fondo: #252121;
+    --admin-sidebar: #382626;
+    --admin-superficie: #332b2b;
+    --admin-borde: #695353;
+    --admin-texto: #f2e8e8;
+    --admin-input: #211d1d;
+    --admin-exito: #00dc78;
+    --admin-error: #ff9696;
+
+    /* Estados administrativos */
+    --admin-advertencia: #ffc107;
+    --admin-advertencia-fondo: #493b19;
+    --admin-advertencia-borde: #80651c;
+    --admin-exito-fondo: #153d28;
+    --admin-error-fondo: #451d1d;
+
     /* Fuentes y bordes */
     --fuente-principal: 'Roboto', Tahoma, Geneva, Verdana, sans-serif;
     --radio-borde: 8px;
@@ -399,6 +416,909 @@ textarea {
     margin: 0;
     font-size: 0.85rem;
     color: var(--color-texto-secundario);
+}
+
+/* =========================================
+   ESTILOS GENERALES DE ADMINISTRACIÓN
+========================================= */
+
+.admin-page {
+    width: 100%;
+    max-width: 1400px;
+    margin: auto;
+    padding: 20px;
+    color: var(--admin-texto);
+}
+
+.admin-page h1,
+.admin-page h2 {
+    margin: 0 0 25px;
+    font-size: 26px;
+}
+
+.admin-page h3,
+.admin-page h4 {
+    margin: 0 0 20px;
+}
+
+.admin-subtitulo {
+    color: var(--color-texto-secundario);
+    margin-bottom: 25px;
+}
+
+/* Tarjetas */
+
+.admin-card,
+.admin-page .card-item {
+    background: var(--admin-superficie);
+    border: 1px solid var(--admin-borde);
+    border-radius: var(--radio-borde);
+    box-shadow: var(--sombra-card);
+    margin-bottom: 25px;
+}
+
+.admin-card,
+.admin-page .card-body {
+    padding: 25px;
+}
+
+/* Formularios */
+
+.admin-page .grid-form {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.admin-page .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.admin-page label {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.admin-card > label {
+    display: block;
+    margin-bottom: 10px;
+}
+
+.admin-page input:not([type="checkbox"]):not([type="radio"]),
+.admin-page select,
+.admin-page textarea {
+    width: 100%;
+    padding: 12px;
+    background: var(--admin-input);
+    color: var(--admin-texto);
+    border: 1px solid var(--admin-borde);
+    border-radius: var(--radio-borde);
+    font-size: 14px;
+    color-scheme: dark;
+}
+
+.admin-card > input,
+.admin-card > select,
+.admin-card > textarea {
+    margin-bottom: 20px;
+}
+
+.admin-page input:focus,
+.admin-page select:focus,
+.admin-page textarea:focus {
+    outline: 1px solid var(--color-enlace);
+}
+
+.admin-page input[readonly] {
+    opacity: 0.8;
+    cursor: default;
+}
+
+.admin-page textarea {
+    resize: vertical;
+}
+
+.admin-page .checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-page input[type="checkbox"] {
+    accent-color: var(--color-primario);
+}
+
+.admin-page .full-width {
+    grid-column: 1 / -1;
+}
+
+/* Distribución de acciones */
+
+.admin-acciones,
+.admin-page .acciones-formulario,
+.admin-page .acciones-tabla {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.admin-acciones {
+    margin-bottom: 20px;
+}
+
+.admin-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.admin-encabezado h4 {
+    margin: 0;
+}
+
+/* Botones */
+
+.admin-page button {
+    padding: 10px 16px;
+    background: var(--admin-superficie);
+    color: var(--admin-texto);
+    border: 1px solid var(--admin-borde);
+    border-radius: var(--radio-borde);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, opacity 0.2s;
+}
+
+.admin-page button:hover:not(:disabled) {
+    filter: brightness(1.15);
+}
+
+.admin-page button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.admin-page .btn-primary,
+.admin-page .admin-btn-primario,
+.admin-page .admin-btn.seleccionado {
+    background: var(--color-primario);
+    color: white;
+}
+
+.admin-page .btn-primary {
+    flex: 1;
+}
+
+.admin-page .btn-primary:hover:not(:disabled),
+.admin-page .admin-btn-primario:hover:not(:disabled) {
+    background: var(--color-primario-hover);
+}
+
+.admin-page .btn-secondary {
+    background: var(--admin-input);
+}
+
+.admin-page .btn-warning,
+.admin-page .admin-btn-advertencia {
+    background: var(--admin-advertencia-fondo);
+    color: var(--admin-advertencia);
+    border-color: var(--admin-advertencia-borde);
+}
+
+.admin-page .btn-danger,
+.admin-page .admin-btn-peligro {
+    background: var(--admin-error-fondo);
+    color: var(--admin-error);
+    border-color: var(--color-primario);
+}
+
+/* Tablas */
+
+.admin-page .tabla-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.admin-page .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.admin-page .data-table th,
+.admin-page .data-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--admin-borde);
+}
+
+.admin-page .data-table th {
+    background: var(--color-superficie);
+    color: var(--admin-texto);
+}
+
+.admin-page .data-table tbody tr:hover {
+    background: var(--admin-sidebar);
+}
+
+/* Alertas y mensajes */
+
+.admin-mensaje,
+.admin-page .alert {
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: var(--radio-borde);
+}
+
+.admin-mensaje {
+    text-align: center;
+    font-weight: 600;
+}
+
+.admin-mensaje.mensaje-exito,
+.admin-page .alert-success {
+    background: var(--admin-exito-fondo);
+    color: var(--admin-exito);
+}
+
+.admin-mensaje.mensaje-error,
+.admin-page .alert-danger {
+    background: var(--admin-error-fondo);
+    color: var(--admin-error);
+}
+
+/* Estados */
+
+.admin-page .estado {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: var(--radio-borde);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.admin-page .estado-activa {
+    background: var(--admin-exito-fondo);
+    color: var(--admin-exito);
+}
+
+.admin-page .estado-suspendida {
+    background: var(--admin-advertencia-fondo);
+    color: var(--admin-advertencia);
+}
+
+.admin-page .estado-cancelada {
+    background: var(--admin-error-fondo);
+    color: var(--admin-error);
+}
+
+/* Modales */
+
+.admin-modal-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(3px);
+    z-index: 9999;
+}
+
+.admin-modal {
+    width: 100%;
+    max-width: 540px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 25px;
+    background: var(--admin-superficie);
+    color: var(--admin-texto);
+    border: 1px solid var(--admin-borde);
+    border-radius: var(--radio-borde);
+    box-shadow: var(--sombra-card);
+    animation: aparecerModalAdmin 0.2s ease-out;
+}
+
+.admin-modal h3 {
+    color: var(--color-enlace);
+}
+
+.admin-modal p {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.admin-modal-acciones {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.admin-advertencia {
+    padding: 15px;
+    margin-bottom: 20px;
+    background: var(--admin-advertencia-fondo);
+    color: #ffe0a3;
+    border: 1px solid var(--admin-advertencia-borde);
+    border-radius: var(--radio-borde);
+    font-size: 13px;
+}
+
+.admin-advertencia > strong {
+    color: var(--admin-advertencia);
+}
+
+.admin-advertencia ul {
+    padding-left: 20px;
+    margin: 10px 0;
+}
+
+.admin-advertencia li {
+    margin-bottom: 4px;
+    line-height: 1.4;
+}
+
+/* =========================================
+   ESTILOS GENERALES DE AUTENTICACIÓN
+========================================= */
+
+:is(.login-layout, .registro-layout) {
+    display: grid;
+    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+    width: calc(100% - 40px);
+    max-width: 1100px;
+    align-items: stretch;
+    margin: 40px auto;
+}
+
+/* IMAGEN */
+
+:is(.login-imagen, .registro-imagen) {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+}
+
+:is(.login-imagen, .registro-imagen) img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 65% center;
+    display: block;
+}
+
+/* FORMULARIOS */
+
+:is(.login-formulario, .registro-formulario) {
+    background-color: #b15151;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 35px 45px;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+    color: #333333;
+}
+
+:is(.login-formulario, .registro-formulario) h2 {
+    text-align: center;
+    margin: 0 0 24px;
+    color: var(--color-superficie);
+    font-size: 30px;
+}
+
+:is(.login-formulario, .registro-formulario) form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.login-formulario .login-campo,
+.registro-formulario form > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+}
+
+/* LABELS */
+
+:is(.login-formulario, .registro-formulario) label {
+    font-size: 16px;
+    font-weight: bold;
+    color: #4A2020;
+}
+
+/* INPUTS Y SELECTORES */
+
+:is(.login-formulario, .registro-formulario) :is(input, select) {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+    font-family: inherit;
+    background-color: rgb(219, 186, 186);
+    color: #333333;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+:is(.login-formulario, .registro-formulario) :is(input, select):focus {
+    border-color: var(--color-superficie);
+    box-shadow: 0 0 0 3px rgba(92, 24, 30, 0.15);
+}
+
+/* VALIDACIONES */
+
+:is(.login-formulario, .registro-formulario)
+:is(input.ng-invalid.ng-touched, select.ng-invalid.ng-touched, .input-error) {
+    border: 1px solid var(--color-primario-hover);
+}
+
+:is(.login-formulario, .registro-formulario)
+:is(.texto-error, .mensaje-error) {
+    display: block;
+    width: 100%;
+    color: #5c1010;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-top: 2px;
+}
+
+:is(.login-formulario, .registro-formulario) .error-banner {
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #f5c6cb;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* BOTONES */
+
+:is(.login-formulario, .registro-formulario) button {
+    margin-top: 10px;
+    padding: 12px;
+    background-color: var(--color-superficie);
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+:is(.login-formulario, .registro-formulario) button:hover:not(:disabled) {
+    background-color: var(--color-primario-hover);
+}
+
+:is(.login-formulario, .registro-formulario) button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* BOTONES EN UNA MISMA FILA */
+
+.login-formulario .login-acciones,
+.registro-formulario form > .registro-acciones {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+    margin-top: 10px;
+}
+
+:is(.login-acciones, .registro-acciones) button {
+    margin-top: 0;
+}
+
+:is(.boton-ingresar, .boton-crear) {
+    flex: 1;
+    min-width: 0;
+}
+
+:is(.login-formulario, .registro-formulario) .boton-limpiar {
+    flex: 0 0 auto;
+    padding: 12px 18px;
+    font-size: 14px;
+    background-color: #874040;
+}
+
+/* ENLACES ENTRE LOGIN Y REGISTRO */
+
+.login-formulario .texto-pregunta,
+.registro-formulario .registro-login {
+    text-align: center;
+    margin: 20px 0 0;
+    color: #4A2020;
+    font-size: 14px;
+}
+
+:is(.texto-pregunta, .registro-login) a {
+    display: inline;
+    margin-left: 4px;
+    color: #4A2020;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+:is(.texto-pregunta, .registro-login) a:hover {
+    color: #ffffff;
+}
+
+/* =========================================
+   MODAL GENERAL DE AUTENTICACIÓN
+========================================= */
+
+.modal-fondo {
+    position: fixed;
+    inset: 0;
+    padding: 15px;
+    background-color: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-bienvenida {
+    background-color: var(--color-superficie);
+    color: #ffffff;
+    padding: 35px;
+    border-radius: 12px;
+    text-align: center;
+    font-family: Arial, sans-serif;
+    width: 100%;
+    max-width: 420px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+}
+
+.modal-bienvenida h2 {
+    color: #ffffff;
+    font-size: 26px;
+    margin: 0 0 15px;
+}
+
+.modal-bienvenida p {
+    color: #dbbaba;
+    font-size: 16px;
+    margin: 0 0 20px;
+}
+
+.modal-bienvenida button {
+    background-color: var(--color-primario);
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 30px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.modal-bienvenida button:hover:not(:disabled) {
+    background-color: var(--color-primario-hover);
+}
+
+.modal-bienvenida button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   COMPONENTES GENERALES REUTILIZABLES
+========================================= */
+
+:root {
+    --card-fondo: #1e1e1e;
+    --card-borde: #3d3d3d;
+    --texto-claro: #ffffff;
+    --texto-suave: #cccccc;
+    --texto-gris: #aaaaaa;
+    --color-exito: #00e676;
+    --color-error: #ff9494;
+    --color-puntos: #edc36b;
+    --color-puntos-borde: #826735;
+    --color-puntos-fondo: #edc36b0d;
+}
+
+/* DISTRIBUCIONES */
+
+.flex-centro,
+.flex-entre,
+.flex-fila {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.flex-centro {
+    justify-content: center;
+}
+
+.flex-entre {
+    justify-content: space-between;
+}
+
+.flex-columna {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* TARJETAS */
+
+.card-general {
+    background: var(--card-fondo);
+    border: 1px solid var(--card-borde);
+    border-radius: var(--radio-borde);
+    box-shadow: var(--sombra-card);
+    color: var(--texto-claro);
+    padding: 1.5rem;
+    min-width: 0;
+}
+
+/* BOTONES */
+
+.btn-general {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: var(--radio-borde);
+    color: var(--texto-claro);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, opacity 0.2s;
+}
+
+.btn-general-primario {
+    background: var(--color-primario);
+}
+
+.btn-general-primario:hover:not(:disabled) {
+    background: var(--color-primario-hover);
+}
+
+.btn-general-exito {
+    background: #267947;
+}
+
+.btn-general-exito:hover:not(:disabled) {
+    background: #1e6339;
+}
+
+.btn-general-secundario {
+    background: var(--color-superficie);
+}
+
+.btn-general-completo {
+    width: 100%;
+}
+
+.btn-general:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* MENSAJES */
+
+.mensaje-general {
+    padding: 14px;
+    border-radius: var(--radio-borde);
+    border: 1px solid transparent;
+    font-size: 0.9rem;
+}
+
+.mensaje-general-exito {
+    background: var(--admin-exito-fondo);
+    color: var(--color-exito);
+}
+
+.mensaje-general-error {
+    background: var(--admin-error-fondo);
+    color: var(--color-error);
+}
+
+.mensaje-general-puntos {
+    background: var(--color-puntos-fondo);
+    color: var(--color-puntos);
+    border-color: var(--color-puntos-borde);
+}
+
+/* MODALES */
+
+.modal-general-fondo {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(3px);
+    padding: 20px;
+    z-index: 1000;
+}
+
+.modal-general {
+    width: 100%;
+    max-width: 460px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--card-fondo);
+    color: var(--texto-claro);
+    border-radius: 12px;
+    box-shadow: var(--sombra-card);
+    padding: 30px;
+    text-align: center;
+}
+
+/* SPINNER */
+
+.spinner-general {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #ffffff4d;
+    border-top-color: white;
+    border-radius: 50%;
+    animation: girar-general 0.8s linear infinite;
+}
+
+@keyframes girar-general {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 480px) {
+
+    .card-general {
+        padding: 1rem;
+    }
+
+    .modal-general {
+        padding: 20px;
+    }
+}
+
+/* =========================================
+   RESPONSIVE DE AUTENTICACIÓN
+========================================= */
+
+@media (max-width: 900px) {
+
+    :is(.login-layout, .registro-layout) {
+        grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+    }
+
+    :is(.login-formulario, .registro-formulario) {
+        padding: 30px 25px;
+    }
+}
+
+@media (max-width: 768px) {
+
+    :is(.login-layout, .registro-layout) {
+        grid-template-columns: 1fr;
+        width: calc(100% - 30px);
+        margin: 25px auto;
+    }
+
+    :is(.login-imagen, .registro-imagen) {
+        min-height: 0;
+        height: 240px;
+    }
+
+    :is(.login-formulario, .registro-formulario) {
+        padding: 30px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    :is(.login-layout, .registro-layout) {
+        margin: 20px auto;
+    }
+
+    :is(.login-imagen, .registro-imagen) {
+        height: 180px;
+    }
+
+    :is(.login-formulario, .registro-formulario) {
+        padding: 22px;
+    }
+
+    :is(.login-formulario, .registro-formulario) h2 {
+        font-size: 23px;
+    }
+
+    :is(.login-formulario, .registro-formulario) label {
+        font-size: 14px;
+    }
+
+    .modal-bienvenida {
+        padding: 25px;
+    }
+
+    .modal-bienvenida h2 {
+        font-size: 23px;
+    }
+}
+
+@keyframes aparecerModalAdmin {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+    .admin-page .grid-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .admin-page,
+    .admin-card,
+    .admin-page .card-body,
+    .admin-modal {
+        padding: 15px;
+    }
+
+    .admin-page .grid-form {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-page .acciones-formulario,
+    .admin-modal-acciones {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-page h2 {
+        font-size: 22px;
+    }
+
+    .admin-modal-overlay {
+        padding: 12px;
+    }
 }
 
 /* =========================================

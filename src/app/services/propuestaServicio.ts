@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Auth } from './auth';
 import { PeliculaServicio } from './peliculaServicio';
+import { RolServicio } from './rolServicio';
 import { PropuestaPeliculaData } from '../models/propuestaPeliculaData';
 
 @Injectable({
@@ -10,14 +11,53 @@ export class PropuestasServicio {
 
   constructor(
     private auth: Auth,
-    private peliculaServicio: PeliculaServicio
+    private peliculaServicio: PeliculaServicio,
+    private rolServicio: RolServicio
   ) {}
+
+  private async validarPermisoPropuestas(): Promise<void> {
+    const usuario = await this.auth.getUsuarioActual();
+    if (!usuario) {
+      throw new Error('Debés iniciar sesión.');
+    }
+    const esAdmin = await this.auth.esAdmin();
+    if (esAdmin) {
+      return;
+    }
+
+    const tienePermiso =
+      await this.rolServicio.tienePermiso('propuestas');
+    if (!tienePermiso) {
+      throw new Error(
+        'No tenés permisos para gestionar propuestas.'
+      );
+    }
+  }
+
+  private async validarPermisoPeliculas(): Promise<void> {
+    const usuario = await this.auth.getUsuarioActual();
+    if (!usuario) {
+      throw new Error('Debés iniciar sesión.');
+    }
+    const esAdmin = await this.auth.esAdmin();
+    if (esAdmin) {
+      return;
+    }
+    const tienePermiso =
+      await this.rolServicio.tienePermiso('peliculas');
+    if (!tienePermiso) {
+      throw new Error(
+        'No tenés permisos para gestionar películas.'
+      );
+    }
+  }
 
   async obtenerMisPropuestas(): Promise<PropuestaPeliculaData[]> {
     const usuario = await this.auth.getUsuarioActual();
-
     if (!usuario) {
-      throw new Error('Debés iniciar sesión para consultar tus propuestas.');
+      throw new Error(
+        'Debés iniciar sesión para consultar tus propuestas.'
+      );
     }
 
     const { data, error } = await this.auth.supabase
@@ -25,17 +65,15 @@ export class PropuestasServicio {
       .select('*')
       .eq('usuario_id', usuario.id)
       .order('fecha_creacion', { ascending: false });
-
     if (error) {
       throw new Error(error.message);
     }
-
     return (data || []) as PropuestaPeliculaData[];
   }
 
+
   async tienePropuestaPendiente(): Promise<boolean> {
     const propuestas = await this.obtenerMisPropuestas();
-
     return propuestas.some(
       propuesta => propuesta.estado === 'pendiente'
     );
@@ -50,7 +88,9 @@ export class PropuestasServicio {
     const usuario = await this.auth.getUsuarioActual();
 
     if (!usuario) {
-      throw new Error('Debés iniciar sesión para proponer una película.');
+      throw new Error(
+        'Debés iniciar sesión para proponer una película.'
+      );
     }
 
     titulo = titulo.trim();
@@ -104,20 +144,14 @@ export class PropuestasServicio {
           'Ya tenés una propuesta pendiente de revisión.'
         );
       }
-
       console.error('Error al crear propuesta:', error);
       throw new Error(error.message);
     }
-
     return data as PropuestaPeliculaData;
   }
 
   async obtenerTodasLasPropuestas(): Promise<PropuestaPeliculaData[]> {
-
-    if (!(await this.auth.esAdmin())) {
-      throw new Error('No tenés permisos de administrador.');
-    }
-
+    await this.validarPermisoPropuestas();
     const { data, error } = await this.auth.supabase
       .from('PropuestasPeliculas')
       .select('*')
@@ -126,7 +160,6 @@ export class PropuestasServicio {
     if (error) {
       throw new Error(error.message);
     }
-
     return (data || []) as PropuestaPeliculaData[];
   }
 
@@ -135,9 +168,7 @@ export class PropuestasServicio {
     estado: 'aceptada' | 'rechazada'
   ): Promise<void> {
 
-    if (!(await this.auth.esAdmin())) {
-      throw new Error('No tenés permisos de administrador.');
-    }
+    await this.validarPermisoPropuestas();
 
     const { data, error } = await this.auth.supabase
       .from('PropuestasPeliculas')
@@ -155,5 +186,56 @@ export class PropuestasServicio {
         'La propuesta ya fue procesada o no existe.'
       );
     }
+  }
+
+
+  async obtenerPropuestasPendientesDeRegistro():
+    Promise<PropuestaPeliculaData[]> {
+
+    await this.validarPermisoPeliculas();
+
+    const { data, error } = await this.auth.supabase
+      .from('PropuestasPeliculas')
+      .select('*')
+      .eq('estado', 'aceptada')
+      .is('pelicula_id', null)
+      .order('fecha_creacion', { ascending: false });
+
+    if (error) {
+      console.error(
+        'Error al obtener propuestas pendientes de registro:',
+        error
+      );
+
+      throw new Error(error.message);
+    }
+    return (data || []) as PropuestaPeliculaData[];
+  }
+
+  async obtenerPropuestasAceptadasPendientes(): Promise<PropuestaPeliculaData[]> {
+  const usuario = await this.auth.getUsuarioActual();
+
+  if (!usuario) {
+    throw new Error('Debés iniciar sesión.');
+  }
+  const esAdmin = await this.auth.esAdmin();
+  const tienePermisoPeliculas =
+    await this.rolServicio.tienePermiso('peliculas');
+
+  if (!esAdmin && !tienePermisoPeliculas) {
+    throw new Error(
+      'No tenés permisos para registrar películas.'
+    );
+  }
+  const { data, error } = await this.auth.supabase
+    .from('PropuestasPeliculas')
+    .select('*')
+    .eq('estado', 'aceptada')
+    .is('pelicula_id', null)
+    .order('fecha_creacion', { ascending: false });
+  if (error) {
+    throw new Error(error.message);
+  }
+  return (data || []) as PropuestaPeliculaData[];
   }
 }

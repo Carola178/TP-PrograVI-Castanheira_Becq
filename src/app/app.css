@@ -1,18 +1,30 @@
-.container{
+/* CONTENEDOR */
+
+.container {
     display: flex;
     justify-content: center;
     align-items: center;
     height: 100vh;
 }
 
+/* ESTILOS COMPARTIDOS DE BOTONES */
+
+.items-navbar :is(.btn-admin, .btn-login, .btn-logout) {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+/* CERRAR SESIÓN */
+
 .btn-logout {
     background-color: #8b0000;
     color: white;
-    border: none;
-    padding: 8px 14px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: bold;
     margin-left: 10px;
 }
 
@@ -20,30 +32,24 @@
     background-color: #a00000;
 }
 
-.btn-admin {
-  background-color: #ff9494;
-  color: #4a2020 !important;
-  padding: 10px 15px;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background-color 0.2s ease;
+/* ACCESO ADMINISTRATIVO */
+
+.items-navbar .btn-admin {
+    background-color: var(--color-enlace);
+    color: #4a2020;
 }
 
-.btn-admin:hover {
-  background-color: #ffc0c0;
+.items-navbar .btn-admin:hover {
+    background-color: #ffc0c0;
 }
 
-.btn-login {
-  background-color: #a12a2f;
-  color: white !important;
-  padding: 10px 15px;
-  border-radius: 6px;
-  font-weight: 600;
-  text-decoration: none;
+/* INICIAR SESIÓN */
+
+.items-navbar .btn-login {
+    background-color: var(--color-primario);
+    color: white;
 }
 
-.btn-login:hover {
-  background-color: #b80710;
+.items-navbar .btn-login:hover {
+    background-color: var(--color-primario-hover);
 }

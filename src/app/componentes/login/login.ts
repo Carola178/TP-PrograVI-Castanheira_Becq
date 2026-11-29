@@ -1,7 +1,13 @@
 import { Component, signal } from '@angular/core';
 import { Auth } from '../../services/auth';
+import { RolServicio } from '../../services/rolServicio';
 import { Router, RouterLink } from '@angular/router';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators
+} from '@angular/forms';
 import { passwordsIncorrectas } from '../validators/usuario.validators';
 
 @Component({
@@ -19,6 +25,7 @@ export class Login {
   accesoAdministrador: boolean = false;
 
   loginModel = new FormGroup({
+
     email: new FormControl("", {
       validators: [
         Validators.required,
@@ -27,6 +34,7 @@ export class Login {
         Validators.email
       ]
     }),
+
     password: new FormControl("", {
       validators: [
         Validators.required,
@@ -35,11 +43,20 @@ export class Login {
         passwordsIncorrectas()
       ]
     })
+
   });
 
-  constructor(private auth: Auth, private router: Router) {}
+  constructor(
+    private auth: Auth,
+    private router: Router,
+    private rolServicio: RolServicio
+  ) {}
 
-  async onSubmit(event: Event, accesoAdmin: boolean = false) {
+  async onSubmit(
+    event: Event,
+    accesoAdmin: boolean = false
+  ): Promise<void> {
+
     event.preventDefault();
 
     if (this.iniciandoSesion()) return;
@@ -47,6 +64,7 @@ export class Login {
     this.errorMessage.set(null);
 
     if (this.loginModel.invalid) {
+
       this.loginModel.markAllAsTouched();
 
       this.errorMessage.set(
@@ -59,6 +77,7 @@ export class Login {
     this.iniciandoSesion.set(true);
 
     try {
+
       const credenciales = this.loginModel.value;
 
       const resultado = await this.auth.signIn(
@@ -67,33 +86,45 @@ export class Login {
       );
 
       if (resultado.error) {
+
         this.errorMessage.set(
           'El correo electrónico o la contraseña ingresados no son correctos.'
         );
+
         return;
       }
 
       // Validar permisos administrativos
+
       if (accesoAdmin) {
+
         const esAdmin = await this.auth.esAdmin();
 
-        if (!esAdmin) {
+        const tienePermisos = esAdmin ||
+          await this.rolServicio.tieneAccesoAdministrativo();
+
+        if (!tienePermisos) {
+
           await this.auth.signOut();
 
           this.errorMessage.set(
             'No tenés permisos para acceder al panel de administración.'
           );
+
           return;
         }
       }
 
       // Guardar el tipo de acceso solicitado
+
       this.accesoAdministrador = accesoAdmin;
 
       // Mostrar modal de bienvenida
+
       this.mostrarModalBienvenida.set(true);
 
     } catch (error) {
+
       console.error('Error al iniciar sesión:', error);
 
       this.errorMessage.set(
@@ -101,26 +132,39 @@ export class Login {
       );
 
     } finally {
+
       if (!this.mostrarModalBienvenida()) {
         this.iniciandoSesion.set(false);
       }
+
     }
   }
 
   // Continuar después del modal de bienvenida
+
   async continuarAlSistema(): Promise<void> {
+
     try {
+
       await this.router.navigate([
         this.accesoAdministrador
-          ? '/admin/funciones'
+          ? '/admin'
           : '/cartelera'
       ]);
+
     } catch (error) {
+
       console.error('Error de navegación:', error);
-      this.errorMessage.set('No se pudo acceder al sistema.');
+
+      this.errorMessage.set(
+        'No se pudo acceder al sistema.'
+      );
+
     } finally {
+
       this.mostrarModalBienvenida.set(false);
       this.iniciandoSesion.set(false);
+
     }
   }
 

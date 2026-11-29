@@ -1,0 +1,80 @@
+<div class="admin-page">
+
+    <h1>Validación de códigos QR</h1>
+
+    <p class="admin-subtitulo">
+        Validá entradas y consumiciones de Candy Bar.
+    </p>
+
+    <form class="admin-card" (ngSubmit)="validarCodigo()">
+
+        <label>Tipo de validación</label>
+
+        <div class="admin-acciones">
+
+            <button
+                type="button"
+                class="admin-btn"
+                [class.seleccionado]="tipo === 'ENTRADA'"
+                [disabled]="cargando"
+                (click)="tipo = 'ENTRADA'; limpiar()">
+                Entradas
+            </button>
+
+            <button
+                type="button"
+                class="admin-btn"
+                [class.seleccionado]="tipo === 'CANDY'"
+                [disabled]="cargando"
+                (click)="tipo = 'CANDY'; limpiar()">
+                Candy Bar
+            </button>
+
+        </div>
+
+        <label for="codigo">Código de compra</label>
+
+        <input
+            id="codigo"
+            type="text"
+            name="codigo"
+            [(ngModel)]="codigo"
+            [disabled]="cargando"
+            placeholder="Ingresá el código manualmente"
+            autocomplete="off">
+
+        <div class="admin-acciones">
+
+            <button
+                type="submit"
+                class="admin-btn admin-btn-primario"
+                [disabled]="cargando">
+
+                {{ cargando ? 'Validando...' : 'Validar código' }}
+
+            </button>
+
+            <button
+                type="button"
+                class="admin-btn"
+                [disabled]="cargando"
+                (click)="limpiar()">
+                Limpiar
+            </button>
+
+        </div>
+
+        <div
+            *ngIf="mensaje"
+            class="admin-mensaje"
+            role="status"
+            [class.mensaje-exito]="exito"
+            [class.mensaje-error]="!exito">
+
+            {{ mensaje }}
+
+        </div>
+
+    </form>
+
+</div>

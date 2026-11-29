@@ -14,6 +14,7 @@ export interface PeliculaData {
     esMasVendida?: boolean;
     promedioEstrellas?: number;
     esMayor18?: boolean;
-    horarios?: string[]; 
+    horarios?: string[];
     horarioElegido?: string;
+    puntos_canje?: number;
 }

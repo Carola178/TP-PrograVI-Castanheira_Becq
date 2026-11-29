@@ -7,4 +7,5 @@ export interface Butaca {
     precio?: number;
     ocupada: boolean;
     seleccionada?: boolean;
+    canjear?: boolean;
 }

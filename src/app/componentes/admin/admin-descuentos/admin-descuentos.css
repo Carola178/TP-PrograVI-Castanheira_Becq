@@ -1,135 +1,92 @@
-.admin-descuentos-container {
-    padding: 24px;
-    color: #ffffff;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    max-width: 900px;
-}
+/* =========================================
+   LISTADO DE PROPUESTAS
+========================================= */
 
-.admin-descuentos-container h2 {
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: #ffffff;
-    margin-bottom: 24px;
-    border-bottom: 2px solid #e50914;
-    padding-bottom: 12px;
-}
-
-/* Mensajes de Alerta */
-.alert {
-    padding: 12px 16px;
-    border-radius: 6px;
-    margin-bottom: 20px;
-    font-size: 0.95rem;
-    font-weight: 500;
-}
-
-.alert-danger {
-    background-color: rgba(229, 9, 20, 0.2);
-    border: 1px solid #e50914;
-    color: #ff8080;
-}
-
-.alert-success {
-    background-color: rgba(40, 167, 69, 0.2);
-    border: 1px solid #28a745;
-    color: #85e39d;
-}
-
-.loading {
-    color: #aaaaaa;
-    font-style: italic;
-    padding: 20px 0;
-}
-
-/* Grid y Tarjetas */
-.descuentos-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 24px;
-    margin-top: 10px;
-}
-
-.card-descuento {
-    background-color: #1a1a1a;
-    border: 1px solid #2d2d2d;
-    border-radius: 10px;
-    padding: 24px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+.lista-propuestas {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    transition: transform 0.2s ease, border-color 0.2s ease;
+    gap: 20px;
 }
 
-.card-descuento:hover {
-    border-color: #444444;
-    transform: translateY(-2px);
+.tarjeta-propuesta {
+    margin-bottom: 0;
 }
 
-.card-descuento h3 {
-    margin-top: 0;
-    margin-bottom: 10px;
-    font-size: 1.25rem;
-    color: #e50914;
+/* =========================================
+   ENCABEZADO DE LA PROPUESTA
+========================================= */
+
+.tarjeta-encabezado h3 {
+    margin: 0;
+    font-size: 22px;
+    overflow-wrap: anywhere;
 }
 
-.card-descuento p {
-    font-size: 0.9rem;
-    color: #b0b0b0;
-    line-height: 1.4;
-    margin-bottom: 20px;
+.tarjeta-encabezado .estado {
+    text-transform: capitalize;
+    white-space: nowrap;
 }
 
-/* Formulario */
-.form-group {
-    margin-bottom: 20px;
+/* =========================================
+   DETALLE DE LA PROPUESTA
+========================================= */
+
+.detalle h4 {
+    color: var(--admin-texto);
+    font-size: 15px;
+    margin: 18px 0 8px;
 }
 
-.form-group label {
-    display: block;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: #dddddd;
-    margin-bottom: 8px;
+.detalle p {
+    color: var(--color-texto);
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+    overflow-wrap: anywhere;
 }
 
-.form-control {
-    width: 100%;
-    padding: 10px 14px;
-    background-color: #2b2b2b;
-    border: 1px solid #444444;
-    border-radius: 6px;
-    color: #ffffff;
-    font-size: 1rem;
-    box-sizing: border-box;
-    outline: none;
-    transition: border-color 0.2s ease;
+/* =========================================
+   ACCIONES DE LA PROPUESTA
+========================================= */
+
+.acciones-propuesta {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--admin-borde);
 }
 
-.form-control:focus {
-    border-color: #e50914;
+.admin-page .boton-aceptar {
+    background: var(--admin-exito-fondo);
+    color: var(--admin-exito);
+    border-color: var(--admin-exito);
 }
 
-/* Botón */
-.btn-guardar {
-    background-color: #e50914;
-    color: #ffffff;
-    border: none;
-    padding: 12px 20px;
-    border-radius: 6px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    cursor: pointer;
-    width: 100%;
-    transition: background-color 0.2s ease;
+/* =========================================
+   MENSAJES INFORMATIVOS
+========================================= */
+
+.mensaje {
+    text-align: center;
+    color: var(--color-texto);
 }
 
-.btn-guardar:hover:not(:disabled) {
-    background-color: #b80710;
-}
+/* =========================================
+   RESPONSIVE
+========================================= */
 
-.btn-guardar:disabled {
-    background-color: #444444;
-    color: #888888;
-    cursor: not-allowed;
+@media (max-width: 768px) {
+
+    .tarjeta-encabezado {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .acciones-propuesta {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .acciones-propuesta button {
+        width: 100%;
+    }
 }

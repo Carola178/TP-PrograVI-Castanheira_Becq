@@ -6,4 +6,5 @@ export interface PropuestaPeliculaData {
   justificacion: string;
   estado: 'pendiente' | 'aceptada' | 'rechazada';
   fecha_creacion: string;
+  pelicula_id?: number | null;
 }

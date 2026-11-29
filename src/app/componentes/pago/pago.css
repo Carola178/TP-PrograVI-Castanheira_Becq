@@ -1,31 +1,19 @@
 /* =========================================
-   CONTENEDOR PRINCIPAL
+   CONTENEDOR Y ENCABEZADO
 ========================================= */
 
 .pago-container {
     max-width: 1100px;
-    margin: 0 auto;
+    margin: auto;
     padding: 1.5rem 1.5rem 3rem;
-    color: #ffffff;
-    box-sizing: border-box;
+    color: var(--texto-claro);
 }
-
-/* =========================================
-   ENCABEZADO
-========================================= */
 
 .encabezado-pago {
     text-align: center;
     margin-bottom: 2rem;
     padding-bottom: 1.5rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.titulo-pago {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
+    border-bottom: 1px solid #ffffff33;
 }
 
 .titulo-pago i {
@@ -36,17 +24,15 @@
 .titulo-pago h1 {
     margin: 0;
     font-size: 2.4rem;
-    color: #ffffff;
 }
 
 .encabezado-pago p {
     color: #f0d3d3;
-    font-size: 1rem;
     margin: 12px 0 0;
 }
 
 /* =========================================
-   DISTRIBUCIÓN DE COLUMNAS
+   DISTRIBUCIÓN Y TARJETAS
 ========================================= */
 
 .resumen-grid {
@@ -57,44 +43,35 @@
 }
 
 .detalle-compra {
-    display: flex;
-    flex-direction: column;
     gap: 1.5rem;
     min-width: 0;
 }
 
-/* =========================================
-   TARJETAS
-========================================= */
-
-.card-info {
-    background-color: #1e1e1e;
-    border: 1px solid #383838;
-    border-radius: 14px;
-    padding: 1.5rem;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-    min-width: 0;
-    box-sizing: border-box;
-}
-
 .titulo-card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
     padding-bottom: 1rem;
     margin-bottom: 1.2rem;
-    border-bottom: 1px solid #3d3d3d;
+    border-bottom: 1px solid var(--card-borde);
 }
 
 .titulo-card i {
-    color: #ff9494;
     font-size: 1.5rem;
 }
 
-.titulo-card h3 {
-    margin: 0;
+.titulo-card h3,
+.datos-pelicula h4 {
     font-size: 1.3rem;
-    color: #ffffff;
+    margin: 0;
+}
+
+.card-pago {
+    position: sticky;
+    top: 25px;
+}
+
+.titulo-card i,
+.dato-funcion i,
+.candy-vacio i {
+    color: var(--color-enlace);
 }
 
 /* =========================================
@@ -108,33 +85,33 @@
     margin-bottom: 1.5rem;
 }
 
-.poster-pelicula {
-    width: 100px;
-    aspect-ratio: 2 / 3;
-    border-radius: 8px;
-    object-fit: cover;
-    flex-shrink: 0;
-}
-
-.datos-pelicula {
+.datos-pelicula,
+.datos-producto,
+.informacion-puntos {
     flex: 1;
     min-width: 0;
 }
 
-.datos-pelicula h4 {
-    font-size: 1.3rem;
-    color: #ffffff;
+.poster-pelicula,
+.producto-candy img {
+    object-fit: cover;
+    flex-shrink: 0;
+    border-radius: var(--radio-borde);
+}
+
+.poster-pelicula {
+    width: 100px;
+    aspect-ratio: 2 / 3;
+}
+
+.datos-pelicula h4,
+.datos-pelicula p {
     margin: 0 0 12px;
 }
 
 .datos-pelicula p {
+    color: var(--texto-suave);
     font-size: 0.9rem;
-    color: #bbbbbb;
-    margin: 0 0 12px;
-}
-
-.datos-pelicula p i {
-    margin-right: 5px;
 }
 
 .etiquetas-funcion {
@@ -143,40 +120,30 @@
     gap: 8px;
 }
 
-.etiquetas-funcion span {
-    background-color: #363636;
-    color: #dddddd;
-    border: 1px solid #484848;
-    padding: 5px 10px;
-    border-radius: 5px;
+.etiquetas-funcion span,
+.etiqueta-butaca {
+    border-radius: 6px;
     font-size: 0.8rem;
 }
 
-/* =========================================
-   FECHA Y HORARIO
-========================================= */
+.etiquetas-funcion span {
+    background: #363636;
+    border: 1px solid #484848;
+    padding: 5px 10px;
+}
 
 .dato-funcion {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
     padding: 10px 0;
-    color: #cccccc;
-    font-size: 0.9rem;
 }
 
-.dato-funcion i {
-    color: #ff9494;
-    margin-right: 7px;
-}
-
-.dato-funcion strong {
-    color: #ffffff;
+.dato-funcion i,
+.datos-pelicula p i,
+.fila-pago i {
+    margin-right: 5px;
 }
 
 /* =========================================
-   BUTACAS
+   BUTACAS Y PRODUCTOS
 ========================================= */
 
 .detalle-butacas {
@@ -188,84 +155,66 @@
     margin: 0 0 12px;
 }
 
-.lista-butacas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
 .etiqueta-butaca {
-    display: inline-flex;
-    align-items: center;
     gap: 7px;
-    background-color: var(--color-superficie);
+    background: var(--color-superficie);
     color: #f5cccc;
     border: 1px solid #945353;
     padding: 8px 12px;
-    border-radius: 6px;
-    font-size: 0.8rem;
 }
 
-/* =========================================
-   PRODUCTOS CANDY
-========================================= */
-
-.lista-candy {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-}
-
-.producto-candy {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid #333333;
+.butaca-pago,
+.producto-candy-contenedor {
+    border: 1px solid var(--card-borde);
+    border-radius: var(--radio-borde);
+    padding: 12px;
 }
 
 .producto-candy img {
     width: 60px;
     height: 60px;
-    object-fit: cover;
-    border-radius: 7px;
-    flex-shrink: 0;
 }
 
 .datos-producto {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-width: 0;
     gap: 6px;
 }
 
 .datos-producto strong {
-    color: #ffffff;
     font-size: 0.95rem;
     overflow-wrap: anywhere;
 }
 
-.datos-producto span {
-    color: #aaaaaa;
+.datos-producto span,
+.aviso-pago {
     font-size: 0.8rem;
+    color: var(--texto-gris);
 }
 
-.precio-producto {
-    color: #ffffff;
-    font-size: 0.95rem;
+.precios-producto-pago {
+    align-items: flex-end;
+    gap: 5px;
     white-space: nowrap;
 }
 
+.precio-producto,
+.precio-entrada-pago {
+    font-size: 0.95rem;
+}
+
+.precio-original-candy {
+    color: var(--texto-gris);
+    text-decoration: line-through;
+    font-size: 0.85rem;
+}
+
 .candy-vacio {
-    color: #aaaaaa;
     text-align: center;
+    color: var(--texto-gris);
     padding: 1rem;
 }
 
 .candy-vacio i {
     font-size: 2rem;
-    color: #ff9494;
 }
 
 .candy-vacio p {
@@ -274,106 +223,281 @@
 }
 
 /* =========================================
-   SUBTOTALES
+   SUBTOTALES Y DESCUENTOS
 ========================================= */
 
-.subtotal {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    border-top: 1px solid #3d3d3d;
-    padding-top: 1rem;
-    margin-top: 1.2rem;
-    color: #cccccc;
+.dato-funcion,
+.subtotal,
+.fila-pago {
+    color: var(--texto-suave);
     font-size: 0.95rem;
 }
 
-.subtotal strong {
-    color: #ffffff;
+.dato-funcion strong,
+.subtotal strong,
+.fila-pago strong {
+    color: var(--texto-claro);
     white-space: nowrap;
 }
 
-/* =========================================
-   RESUMEN DEL PAGO
-========================================= */
+.subtotal,
+.subtotal-compra,
+.total-pago {
+    border-top: 1px solid var(--card-borde);
+}
 
-.card-pago {
-    position: sticky;
-    top: 25px;
+.subtotal {
+    padding-top: 1rem;
+    margin-top: 1.2rem;
 }
 
 .fila-pago {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
     padding: 12px 0;
-    font-size: 0.95rem;
-    color: #cccccc;
-}
-
-.fila-pago strong {
-    color: #ffffff;
-    white-space: nowrap;
 }
 
 .subtotal-compra {
-    border-top: 1px solid #3d3d3d;
     margin-top: 8px;
     padding-top: 18px;
 }
 
-/* =========================================
-   DESCUENTOS Y CRÉDITOS
-========================================= */
-
-.cartel-descuento {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background-color: #193b28;
-    color: #a5e6b8;
-    border: 1px solid #286340;
-    padding: 14px;
-    border-radius: 8px;
+.cartel-descuento,
+.cartel-canje {
     margin: 15px 0;
 }
 
-.cartel-descuento i {
+.cartel-descuento i,
+.cartel-canje i {
     font-size: 1.5rem;
 }
 
-.cartel-descuento strong {
-    font-size: 0.9rem;
-}
-
-.cartel-descuento small {
+.cartel-descuento small,
+.cartel-canje small {
     display: block;
     margin-top: 5px;
     line-height: 1.5;
 }
 
-.descuento,
-.descuento strong,
-.credito,
-.credito strong {
-    color: #63df91;
+.fila-pago.descuento,
+.fila-pago.descuento strong,
+.fila-pago.credito,
+.fila-pago.credito strong,
+.precio-oferta-candy,
+.puntos-ganados,
+.puntos-ganados strong {
+    color: var(--color-exito);
 }
 
 /* =========================================
-   TOTAL FINAL
+   RF22 - PANEL DE PUNTOS
+========================================= */
+
+.panel-puntos {
+    border-color: var(--color-puntos-borde);
+    margin-bottom: 1.5rem;
+}
+
+.encabezado-puntos {
+    margin-bottom: 1rem;
+}
+
+.icono-puntos {
+    color: var(--color-puntos);
+    font-size: 2rem;
+}
+
+.informacion-puntos h3 {
+    color: var(--color-puntos);
+    margin: 0 0 5px;
+}
+
+.informacion-puntos p {
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.saldo-puntos,
+.detalle-puntos {
+    flex-wrap: wrap;
+}
+
+.saldo-puntos strong {
+    font-size: 1.8rem;
+}
+
+.detalle-puntos {
+    margin-top: 15px;
+}
+
+.detalle-puntos > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.detalle-puntos span,
+.aviso-puntos,
+.aviso-acumulacion {
+    color: var(--texto-gris);
+    font-size: 0.85rem;
+}
+
+.detalle-puntos strong {
+    color: var(--color-puntos);
+}
+
+/* =========================================
+   RF22 - CONTROLES DE CANJE
+========================================= */
+
+.opcion-canje,
+.canje-candy {
+    border-top: 1px solid var(--card-borde);
+    margin-top: 12px;
+    padding-top: 12px;
+    font-size: 0.85rem;
+    color: var(--color-puntos);
+}
+
+.opcion-canje,
+.opcion-canje input {
+    cursor: pointer;
+}
+
+.opcion-canje input {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    accent-color: var(--color-puntos);
+}
+
+.opcion-canje input:disabled {
+    cursor: not-allowed;
+}
+
+.item-canjeado {
+    border-color: var(--color-puntos-borde);
+    background: var(--color-puntos-fondo);
+}
+
+.precio-en-puntos,
+.estado-canje,
+.fila-puntos,
+.fila-puntos strong,
+.saldo-final-puntos,
+.saldo-final-puntos strong {
+    color: var(--color-puntos);
+}
+
+.precio-en-puntos {
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.estado-canje,
+.puntos-insuficientes,
+.canje-no-disponible {
+    display: block;
+    font-size: 0.8rem;
+    margin-top: 8px;
+}
+
+.puntos-insuficientes {
+    color: var(--color-error);
+}
+
+.canje-no-disponible {
+    color: var(--texto-gris);
+}
+
+.informacion-canje-candy {
+    gap: 5px;
+}
+
+.informacion-canje-candy small {
+    color: var(--texto-suave);
+}
+
+.selector-canje-candy {
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.cantidad-canje {
+    min-width: 35px;
+    text-align: center;
+    font-weight: bold;
+}
+
+.btn-cantidad-canje,
+.btn-quitar-canjes {
+    background: transparent;
+    border: 1px solid var(--color-puntos-borde);
+    color: var(--color-puntos);
+}
+
+.btn-cantidad-canje {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+}
+
+.btn-quitar-canjes {
+    margin-top: 15px;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+}
+
+.btn-cantidad-canje:hover:not(:disabled),
+.btn-quitar-canjes:hover:not(:disabled) {
+    background: #edc36b26;
+}
+
+.mensaje-canje {
+    margin-top: 12px;
+}
+
+/* =========================================
+   RF22 - RESUMEN DE PUNTOS
+========================================= */
+
+.resumen-puntos-pago,
+.puntos-modal-exito {
+    margin-bottom: 18px;
+}
+
+.resumen-puntos-pago h4 {
+    margin: 0 0 10px;
+    font-size: 1rem;
+}
+
+.resumen-puntos-pago .fila-pago,
+.puntos-modal-exito > div {
+    padding: 8px 0;
+    font-size: 0.85rem;
+}
+
+.resumen-puntos-pago .saldo-final-puntos,
+.puntos-modal-exito .saldo-final-puntos {
+    border-top: 1px solid var(--color-puntos-borde);
+    margin-top: 8px;
+    padding-top: 12px;
+}
+
+.aviso-acumulacion {
+    display: block;
+    margin-top: 12px;
+    line-height: 1.5;
+}
+
+/* =========================================
+   TOTAL Y CONFIRMACIÓN
 ========================================= */
 
 .total-pago {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     flex-wrap: wrap;
-    gap: 15px;
     margin-top: 1rem;
     padding: 1.5rem 0;
-    border-top: 1px solid #444444;
 }
 
 .total-pago span {
@@ -383,130 +507,61 @@
 
 .monto-total {
     font-size: 2rem;
-    color: #00e676;
-    font-weight: 700;
+    color: var(--color-exito);
 }
-
-/* =========================================
-   BOTÓN DE PAGO
-========================================= */
 
 .btn-confirmar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    width: 100%;
     padding: 16px 20px;
-    background: linear-gradient(135deg, #249b50, #1c783b);
-    color: #ffffff;
-    border: none;
-    border-radius: 8px;
-    font-weight: bold;
     font-size: 1.05rem;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.25);
-    transition: transform 0.2s ease, background 0.2s ease;
 }
 
-.btn-confirmar:hover:not(:disabled) {
-    background: #218838;
-    transform: translateY(-2px);
+.btn-descargar,
+.btn-finalizar {
+    margin-top: 12px;
 }
 
-.btn-confirmar:disabled {
-    background: #454545;
-    color: #aaaaaa;
+.btn-volver:disabled {
+    opacity: 0.5;
     cursor: not-allowed;
-    box-shadow: none;
 }
 
 .aviso-pago {
-    color: #aaaaaa;
-    font-size: 0.8rem;
     text-align: center;
     line-height: 1.6;
     margin: 15px 0 0;
-}
-
-.aviso-pago i {
-    margin-right: 4px;
-}
-
-/* =========================================
-   SPINNER
-========================================= */
-
-.spinner-pago {
-    display: inline-block;
-    width: 18px;
-    height: 18px;
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    border-top-color: #ffffff;
-    border-radius: 50%;
-    animation: girar-pago 0.8s linear infinite;
-}
-
-@keyframes girar-pago {
-    to {
-        transform: rotate(360deg);
-    }
 }
 
 /* =========================================
    MODAL DE COMPRA EXITOSA
 ========================================= */
 
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(0, 0, 0, 0.85);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    box-sizing: border-box;
-    z-index: 1000;
-}
-
-.modal-content {
-    background-color: #1e1e1e;
-    color: #ffffff;
-    padding: 30px;
-    border-radius: 16px;
-    text-align: center;
-    width: 100%;
-    max-width: 460px;
-    max-height: 90vh;
-    overflow-y: auto;
-    box-sizing: border-box;
+.modal-compra {
     border: 1px solid #3b704d;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
 }
 
 .icono-exito {
-    color: #2ecc71;
+    color: var(--color-exito);
     font-size: 3.5rem;
     margin-bottom: 12px;
 }
 
-.modal-content h2 {
+.modal-compra h2 {
     font-size: 1.6rem;
     margin: 0 0 15px;
 }
 
-.modal-content p {
-    color: #cccccc;
+.modal-compra p {
+    color: var(--texto-suave);
     font-size: 0.9rem;
     line-height: 1.6;
 }
 
 .qr-container {
+    display: inline-block;
+    background: white;
     margin: 15px 0;
     padding: 15px;
-    background-color: #ffffff;
     border-radius: 12px;
-    display: inline-block;
 }
 
 .qr-container img {
@@ -517,43 +572,8 @@
 }
 
 .codigo-texto {
-    font-size: 0.85rem;
     overflow-wrap: anywhere;
     margin-bottom: 20px;
-}
-
-.btn-descargar,
-.btn-finalizar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
-    padding: 14px 20px;
-    border: none;
-    border-radius: 8px;
-    font-size: 0.95rem;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 12px;
-    color: #ffffff;
-    transition: background-color 0.2s ease;
-}
-
-.btn-descargar {
-    background-color: #267947;
-}
-
-.btn-descargar:hover {
-    background-color: #1e6339;
-}
-
-.btn-finalizar {
-    background-color: #8b0000;
-}
-
-.btn-finalizar:hover {
-    background-color: #b30000;
 }
 
 /* =========================================
@@ -581,11 +601,13 @@
         padding: 1rem 1rem 2rem;
     }
 
-    .titulo-pago h1 {
+    .titulo-pago h1,
+    .monto-total {
         font-size: 1.7rem;
     }
 
-    .titulo-pago i {
+    .titulo-pago i,
+    .saldo-puntos strong {
         font-size: 1.5rem;
     }
 
@@ -593,20 +615,13 @@
         font-size: 0.9rem;
     }
 
-    .card-info {
-        padding: 1rem;
-    }
-
-    .titulo-card h3 {
-        font-size: 1.15rem;
+    .titulo-card h3,
+    .datos-pelicula h4 {
+        font-size: 1.1rem;
     }
 
     .poster-pelicula {
         width: 75px;
-    }
-
-    .datos-pelicula h4 {
-        font-size: 1.1rem;
     }
 
     .producto-candy img {
@@ -614,52 +629,15 @@
         height: 45px;
     }
 
-    .precio-producto {
+    .precio-producto,
+    .precio-en-puntos,
+    .fila-pago {
         font-size: 0.8rem;
     }
 
-    .fila-pago {
-        font-size: 0.85rem;
+    .encabezado-butaca-pago,
+    .canje-candy,
+    .producto-candy {
+        flex-wrap: wrap;
     }
-
-    .monto-total {
-        font-size: 1.7rem;
-    }
-
-    .modal-content {
-        padding: 20px;
-    }
-}
-
-/* PRECIOS CANDY CON DESCUENTO */
-
-.precios-producto-pago {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 5px;
-    white-space: nowrap;
-}
-
-.precio-original-candy {
-    color: #999999;
-    text-decoration: line-through;
-    font-size: 0.85rem;
-}
-
-.precio-oferta-candy {
-    color: #00e676;
-    font-weight: bold;
-}
-
-.fila-pago.descuento {
-    color: #00e676;
-}
-
-.fila-pago.descuento strong {
-    color: #00e676;
-}
-
-.fila-pago.descuento i {
-    margin-right: 5px;
 }

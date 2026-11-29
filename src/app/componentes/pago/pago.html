@@ -3,8 +3,7 @@
         type="button"
         class="btn-volver"
         [disabled]="cargando || mostrarModalQR"
-        (click)="volverAlCandy()"
-    >
+        (click)="volverAlCandy()">
         ← Volver a Candy
     </button>
 </div>
@@ -43,23 +42,89 @@
     <!-- ENCABEZADO -->
 
     <div class="encabezado-pago">
-        <div class="titulo-pago">
+        <div class="titulo-pago flex-centro">
             <i class="bi bi-credit-card"></i>
             <h1>Finalizá tu compra</h1>
         </div>
-
         <p>Revisá los detalles antes de confirmar el pago.</p>
     </div>
 
+    <!-- RF22 - PUNTOS DISPONIBLES -->
+
+    @if (esUsuarioRegistrado && !calculandoTotales && !mostrarModalQR) {
+
+        <section class="card-general panel-puntos">
+
+            <div class="encabezado-puntos flex-fila">
+
+                <i class="bi bi-coin icono-puntos"></i>
+
+                <div class="informacion-puntos">
+                    <h3>Mis puntos</h3>
+                    <p>Canjeá tus puntos por entradas y productos Candy.</p>
+                </div>
+
+            </div>
+
+            <div class="saldo-puntos flex-entre mensaje-general mensaje-general-puntos">
+                <span>Puntos disponibles</span>
+                <strong>{{ puntosDisponibles | number:'1.0-0' }} pts</strong>
+            </div>
+
+            @if (puntosUsados > 0) {
+
+                <div class="detalle-puntos flex-entre">
+
+                    <div>
+                        <span>Puntos seleccionados</span>
+                        <strong>{{ puntosUsados | number:'1.0-0' }} pts</strong>
+                    </div>
+
+                    <div>
+                        <span>Puntos restantes</span>
+                        <strong>{{ puntosRestantes | number:'1.0-0' }} pts</strong>
+                    </div>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-general btn-quitar-canjes"
+                    [disabled]="cargando || mostrarModalQR"
+                    (click)="quitarTodosLosCanjes()">
+
+                    <i class="bi bi-x-circle"></i>
+                    Quitar todos los canjes
+
+                </button>
+            }
+
+            @if (puntosDisponibles === 0) {
+                <p class="aviso-puntos">
+                    Todavía no tenés puntos disponibles.
+                    Acumulá puntos realizando compras.
+                </p>
+            }
+
+            @if (mensajeCanje) {
+                <div class="mensaje-general mensaje-general-error mensaje-canje" role="alert">
+                    <i class="bi bi-exclamation-circle"></i>
+                    {{ mensajeCanje }}
+                </div>
+            }
+
+        </section>
+    }
+
     <div class="resumen-grid">
 
-        <div class="detalle-compra">
+        <div class="detalle-compra flex-columna">
 
             <!-- ENTRADAS -->
 
-            <section class="card-info">
+            <section class="card-general">
 
-                <div class="titulo-card">
+                <div class="titulo-card flex-fila">
                     <i class="bi bi-ticket-perforated"></i>
                     <h3>Tus entradas</h3>
                 </div>
@@ -72,8 +137,7 @@
                             <img
                                 class="poster-pelicula"
                                 [src]="resumen.pelicula.imagenUrl || resumen.pelicula.imagen_url"
-                                [alt]="resumen.pelicula.titulo || resumen.pelicula.nombre"
-                            >
+                                [alt]="resumen.pelicula.titulo || resumen.pelicula.nombre">
                         }
 
                         <div class="datos-pelicula">
@@ -90,15 +154,11 @@
                             <div class="etiquetas-funcion">
 
                                 @if (compraServicio.dimensionSeleccionada) {
-                                    <span>
-                                        {{ compraServicio.dimensionSeleccionada }}
-                                    </span>
+                                    <span>{{ compraServicio.dimensionSeleccionada }}</span>
                                 }
 
                                 @if (compraServicio.idiomaSeleccionado) {
-                                    <span>
-                                        {{ compraServicio.idiomaSeleccionado }}
-                                    </span>
+                                    <span>{{ compraServicio.idiomaSeleccionado }}</span>
                                 }
 
                             </div>
@@ -117,41 +177,31 @@
 
                     @if (compraServicio.fechaSeleccionada) {
 
-                        <div class="dato-funcion">
-
+                        <div class="dato-funcion flex-entre">
                             <span>
                                 <i class="bi bi-calendar-event"></i>
                                 Fecha
                             </span>
-
-                            <strong>
-                                {{ compraServicio.fechaSeleccionada }}
-                            </strong>
-
+                            <strong>{{ compraServicio.fechaSeleccionada }}</strong>
                         </div>
 
                     }
 
                     @if (compraServicio.horarioSeleccionado) {
 
-                        <div class="dato-funcion">
-
+                        <div class="dato-funcion flex-entre">
                             <span>
                                 <i class="bi bi-clock"></i>
                                 Horario
                             </span>
-
-                            <strong>
-                                {{ compraServicio.horarioSeleccionado }}
-                            </strong>
-
+                            <strong>{{ compraServicio.horarioSeleccionado }}</strong>
                         </div>
 
                     }
 
                 </div>
 
-                <!-- BUTACAS -->
+                <!-- BUTACAS Y CANJE -->
 
                 <div class="detalle-butacas">
 
@@ -160,15 +210,82 @@
                         ({{ resumen?.asientos?.length || 0 }})
                     </h4>
 
-                    <div class="lista-butacas">
+                    <div class="lista-butacas flex-columna">
 
                         @for (asiento of resumen?.asientos; track $index) {
 
-                            <span class="etiqueta-butaca">
-                                <i class="bi bi-person-workspace"></i>
-                                Fila {{ asiento.fila }} ·
-                                Butaca {{ asiento.columna || asiento.numero }}
-                            </span>
+                            <div
+                                class="butaca-pago"
+                                [class.item-canjeado]="asiento.canjear">
+
+                                <div class="encabezado-butaca-pago flex-entre">
+
+                                    <span class="etiqueta-butaca flex-fila">
+                                        <i class="bi bi-person-workspace"></i>
+                                        Fila {{ asiento.fila }} ·
+                                        Butaca {{ asiento.columna || asiento.numero }}
+                                    </span>
+
+                                    @if (asiento.canjear) {
+
+                                        <strong class="precio-en-puntos">
+                                            <i class="bi bi-coin"></i>
+                                            {{ getPuntosCanjeEntrada() | number:'1.0-0' }} pts
+                                        </strong>
+
+                                    } @else {
+
+                                        <strong class="precio-entrada-pago">
+                                            ${{ getPrecioEntrada(asiento) | number:'1.0-2' }}
+                                        </strong>
+
+                                    }
+
+                                </div>
+
+                                @if (esUsuarioRegistrado && getPuntosCanjeEntrada() > 0) {
+
+                                    <label class="opcion-canje flex-fila">
+
+                                        <input
+                                            type="checkbox"
+                                            [checked]="asiento.canjear === true"
+                                            [disabled]="!puedeCanjearEntrada(asiento)"
+                                            (change)="cambiarCanjeEntrada(asiento, $any($event.target).checked)">
+
+                                        <span>
+                                            <i class="bi bi-coin"></i>
+                                            Canjear por
+                                            {{ getPuntosCanjeEntrada() | number:'1.0-0' }}
+                                            puntos
+                                        </span>
+
+                                    </label>
+
+                                    @if (asiento.canjear) {
+
+                                        <span class="estado-canje">
+                                            <i class="bi bi-check-circle"></i>
+                                            Entrada seleccionada para canje
+                                        </span>
+
+                                    } @else if (puntosRestantes < getPuntosCanjeEntrada()) {
+
+                                        <small class="puntos-insuficientes">
+                                            No tenés suficientes puntos.
+                                        </small>
+
+                                    }
+
+                                } @else if (esUsuarioRegistrado) {
+
+                                    <small class="canje-no-disponible">
+                                        Esta entrada no está disponible para canje.
+                                    </small>
+
+                                }
+
+                            </div>
 
                         } @empty {
                             <p>No hay asientos seleccionados.</p>
@@ -178,77 +295,156 @@
 
                 </div>
 
-                <div class="subtotal">
-
+                <div class="subtotal flex-entre">
                     <span>Subtotal entradas</span>
-
-                    <strong>
-                        ${{ subtotalEntradas | number:'1.0-2' }}
-                    </strong>
-
+                    <strong>${{ subtotalEntradas | number:'1.0-2' }}</strong>
                 </div>
 
             </section>
 
             <!-- PRODUCTOS CANDY -->
 
-            <section class="card-info">
+            <section class="card-general">
 
-                <div class="titulo-card">
+                <div class="titulo-card flex-fila">
                     <i class="bi bi-cup-straw"></i>
                     <h3>Tu Candy</h3>
                 </div>
 
-                <div class="lista-candy">
+                <div class="lista-candy flex-columna">
 
                     @for (item of resumen?.candy; track $index) {
 
-                        <div class="producto-candy">
+                        <div
+                            class="producto-candy-contenedor"
+                            [class.item-canjeado]="getCantidadCanjeCandy(item) > 0">
 
-                            @if (item.producto?.imagen_url || item.imagen_url) {
+                            <div class="producto-candy flex-fila">
 
-                                <img
-                                    [src]="item.producto?.imagen_url || item.imagen_url"
-                                    [alt]="getNombreCandy(item)"
-                                >
+                                @if (item.producto?.imagen_url || item.imagen_url) {
+                                    <img
+                                        [src]="item.producto?.imagen_url || item.imagen_url"
+                                        [alt]="getNombreCandy(item)">
+                                }
 
-                            }
+                                <div class="datos-producto flex-columna">
 
-                            <div class="datos-producto">
+                                    <strong>{{ getNombreCandy(item) }}</strong>
+                                    <span>Cantidad: {{ item.cantidad || 1 }}</span>
 
-                                <strong>
-                                    {{ getNombreCandy(item) }}
-                                </strong>
+                                    @if (getCantidadCanjeCandy(item) > 0) {
 
-                                <span>
-                                    Cantidad: {{ item.cantidad || 1 }}
-                                </span>
+                                        <small class="estado-canje">
+                                            {{ getCantidadCanjeCandy(item) }} con puntos ·
+                                            {{ getCantidadAbonadaCandy(item) }} sin canje
+                                        </small>
+
+                                    }
+
+                                </div>
+
+                                <div class="precios-producto-pago flex-columna">
+
+                                    @if (getCantidadAbonadaCandy(item) > 0) {
+
+                                        @if ((item.producto?.precio ?? item.precio) > getPrecioCandy(item)) {
+
+                                            <span class="precio-original-candy">
+                                                ${{ (item.producto?.precio ?? item.precio) * getCantidadAbonadaCandy(item) | number:'1.0-2' }}
+                                            </span>
+
+                                            <strong class="precio-producto precio-oferta-candy">
+                                                ${{ getPrecioCandy(item) * getCantidadAbonadaCandy(item) | number:'1.0-2' }}
+                                            </strong>
+
+                                        } @else {
+
+                                            <strong class="precio-producto">
+                                                ${{ getPrecioCandy(item) * getCantidadAbonadaCandy(item) | number:'1.0-2' }}
+                                            </strong>
+
+                                        }
+
+                                    } @else {
+                                        <strong class="precio-producto">$0</strong>
+                                    }
+
+                                    @if (getCantidadCanjeCandy(item) > 0) {
+
+                                        <strong class="precio-en-puntos">
+                                            <i class="bi bi-coin"></i>
+                                            {{ getPuntosCanjeCandy(item) * getCantidadCanjeCandy(item) | number:'1.0-0' }} pts
+                                        </strong>
+
+                                    }
+
+                                </div>
 
                             </div>
 
-                            <!-- PRECIO ORIGINAL Y PRECIO FINAL -->
+                            <!-- CANJE DE PRODUCTOS -->
 
-                            <div class="precios-producto-pago">
+                            @if (esUsuarioRegistrado && getPuntosCanjeCandy(item) > 0) {
 
-                                @if ((item.producto?.precio ?? item.precio) > getPrecioCandy(item)) {
+                                <div class="canje-candy flex-entre">
 
-                                    <span class="precio-original-candy">
-                                        ${{ (item.producto?.precio ?? item.precio) * (item.cantidad || 1) | number:'1.0-2' }}
-                                    </span>
+                                    <div class="informacion-canje-candy flex-columna">
 
-                                    <strong class="precio-producto precio-oferta-candy">
-                                        ${{ getPrecioCandy(item) * (item.cantidad || 1) | number:'1.0-2' }}
-                                    </strong>
+                                        <strong>
+                                            <i class="bi bi-coin"></i>
+                                            Canjear con puntos
+                                        </strong>
 
-                                } @else {
+                                        <small>
+                                            {{ getPuntosCanjeCandy(item) | number:'1.0-0' }}
+                                            puntos por unidad
+                                        </small>
 
-                                    <strong class="precio-producto">
-                                        ${{ getPrecioCandy(item) * (item.cantidad || 1) | number:'1.0-2' }}
-                                    </strong>
+                                    </div>
+
+                                    <div class="selector-canje-candy flex-fila">
+
+                                        <button
+                                            type="button"
+                                            class="btn-general btn-cantidad-canje"
+                                            aria-label="Reducir cantidad a canjear"
+                                            [disabled]="getCantidadCanjeCandy(item) === 0 || cargando || calculandoTotales || mostrarModalQR"
+                                            (click)="reducirCanjeCandy(item)">
+                                            <i class="bi bi-dash-lg"></i>
+                                        </button>
+
+                                        <span class="cantidad-canje">
+                                            {{ getCantidadCanjeCandy(item) }} / {{ item.cantidad }}
+                                        </span>
+
+                                        <button
+                                            type="button"
+                                            class="btn-general btn-cantidad-canje"
+                                            aria-label="Aumentar cantidad a canjear"
+                                            [disabled]="!puedeAumentarCanjeCandy(item)"
+                                            (click)="aumentarCanjeCandy(item)">
+                                            <i class="bi bi-plus-lg"></i>
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                                @if (getCantidadCanjeCandy(item) < item.cantidad && puntosRestantes < getPuntosCanjeCandy(item)) {
+
+                                    <small class="puntos-insuficientes">
+                                        No tenés puntos suficientes para canjear otra unidad.
+                                    </small>
 
                                 }
 
-                            </div>
+                            } @else if (esUsuarioRegistrado) {
+
+                                <small class="canje-no-disponible">
+                                    Este producto no está disponible para canje.
+                                </small>
+
+                            }
 
                         </div>
 
@@ -263,40 +459,25 @@
 
                 </div>
 
-                <!-- SUBTOTAL ORIGINAL CANDY -->
+                <!-- SUBTOTAL CANDY -->
 
                 @if (descuentoCandy > 0) {
 
-                    <div class="fila-pago">
-
+                    <div class="fila-pago flex-entre">
                         <span>Subtotal sin descuento</span>
-
-                        <strong>
-                            ${{ subtotalCandyOriginal | number:'1.0-2' }}
-                        </strong>
-
+                        <strong>${{ subtotalCandyOriginal | number:'1.0-2' }}</strong>
                     </div>
 
-                    <div class="fila-pago descuento">
-
+                    <div class="fila-pago descuento flex-entre">
                         <span>Descuentos Candy</span>
-
-                        <strong>
-                            -${{ descuentoCandy | number:'1.0-2' }}
-                        </strong>
-
+                        <strong>-${{ descuentoCandy | number:'1.0-2' }}</strong>
                     </div>
 
                 }
 
-                <div class="subtotal">
-
+                <div class="subtotal flex-entre">
                     <span>Subtotal Candy</span>
-
-                    <strong>
-                        ${{ subtotalCandy | number:'1.0-2' }}
-                    </strong>
-
+                    <strong>${{ subtotalCandy | number:'1.0-2' }}</strong>
                 </div>
 
             </section>
@@ -305,75 +486,73 @@
 
         <!-- RESUMEN DEL PAGO -->
 
-        <aside class="card-info card-pago">
+        <aside class="card-general card-pago">
 
-            <div class="titulo-card">
+            <div class="titulo-card flex-fila">
                 <i class="bi bi-receipt"></i>
                 <h3>Resumen del pago</h3>
             </div>
 
-            <!-- ENTRADAS -->
-
-            <div class="fila-pago">
-
-                <span>
-                    Entradas ({{ resumen?.asientos?.length || 0 }})
-                </span>
-
-                <strong>
-                    ${{ subtotalEntradas | number:'1.0-2' }}
-                </strong>
-
+            <div class="fila-pago flex-entre">
+                <span>Entradas ({{ resumen?.asientos?.length || 0 }})</span>
+                <strong>${{ subtotalEntradas | number:'1.0-2' }}</strong>
             </div>
 
-            <!-- PRODUCTOS CANDY SIN DESCUENTO -->
-
-            <div class="fila-pago">
-
+            <div class="fila-pago flex-entre">
                 <span>Productos Candy</span>
-
-                <strong>
-                    ${{ subtotalCandyOriginal | number:'1.0-2' }}
-                </strong>
-
+                <strong>${{ subtotalCandyOriginal | number:'1.0-2' }}</strong>
             </div>
 
-            <!-- SUBTOTAL ORIGINAL -->
-
-            <div class="fila-pago subtotal-compra">
-
-                <span>Subtotal de la compra</span>
-
-                <strong>
-                    ${{ subtotalCompraOriginal | number:'1.0-2' }}
-                </strong>
-
+            <div class="fila-pago subtotal-compra flex-entre">
+                <span>Subtotal de artículos sin canjear</span>
+                <strong>${{ subtotalCompraOriginal | number:'1.0-2' }}</strong>
             </div>
 
-            <!-- DESCUENTOS CANDY -->
+            <!-- PUNTOS UTILIZADOS -->
 
-            @if (descuentoCandy > 0) {
+            @if (esUsuarioRegistrado && puntosUsados > 0) {
 
-                <div class="fila-pago descuento">
+                <div class="cartel-canje mensaje-general mensaje-general-puntos flex-fila">
 
+                    <i class="bi bi-coin"></i>
+
+                    <div>
+                        <strong>¡Estás utilizando tus puntos!</strong>
+                        <small>
+                            Los artículos canjeados no se incluyen
+                            en el importe monetario.
+                        </small>
+                    </div>
+
+                </div>
+
+                <div class="fila-pago fila-puntos flex-entre">
                     <span>
-                        <i class="bi bi-tag"></i>
-                        Descuentos Candy
+                        <i class="bi bi-coin"></i>
+                        Puntos utilizados
                     </span>
-
-                    <strong>
-                        -${{ descuentoCandy | number:'1.0-2' }}
-                    </strong>
-
+                    <strong>-{{ puntosUsados | number:'1.0-0' }} pts</strong>
                 </div>
 
             }
 
-            <!-- DESCUENTOS DEL USUARIO -->
+            <!-- DESCUENTOS -->
+
+            @if (descuentoCandy > 0) {
+
+                <div class="fila-pago descuento flex-entre">
+                    <span>
+                        <i class="bi bi-tag"></i>
+                        Descuentos Candy
+                    </span>
+                    <strong>-${{ descuentoCandy | number:'1.0-2' }}</strong>
+                </div>
+
+            }
 
             @if (montoDescuento > 0) {
 
-                <div class="cartel-descuento">
+                <div class="cartel-descuento mensaje-general mensaje-general-exito flex-fila">
 
                     <i class="bi bi-gift"></i>
 
@@ -384,16 +563,9 @@
 
                 </div>
 
-                <div class="fila-pago descuento">
-
-                    <span>
-                        Descuento ({{ porcentajeDescuento }}%)
-                    </span>
-
-                    <strong>
-                        -${{ montoDescuento | number:'1.0-2' }}
-                    </strong>
-
+                <div class="fila-pago descuento flex-entre">
+                    <span>Descuento ({{ porcentajeDescuento }}%)</span>
+                    <strong>-${{ montoDescuento | number:'1.0-2' }}</strong>
                 </div>
 
             }
@@ -402,51 +574,89 @@
 
             @if (creditoAplicado > 0) {
 
-                <div class="fila-pago credito">
-
+                <div class="fila-pago credito flex-entre">
                     <span>
                         <i class="bi bi-wallet2"></i>
                         Crédito aplicado
                     </span>
+                    <strong>-${{ creditoAplicado | number:'1.0-2' }}</strong>
+                </div>
 
-                    <strong>
-                        -${{ creditoAplicado | number:'1.0-2' }}
-                    </strong>
+            }
+
+            <!-- TOTAL -->
+
+            <div class="total-pago flex-entre">
+                <span>Total a pagar</span>
+                <strong class="monto-total">
+                    ${{ totalPagar | number:'1.0-2' }}
+                </strong>
+            </div>
+
+            <!-- RESUMEN DE PUNTOS -->
+
+            @if (esUsuarioRegistrado && !calculandoTotales && !mostrarModalQR) {
+
+                <div class="resumen-puntos-pago mensaje-general mensaje-general-puntos">
+
+                    <h4>
+                        <i class="bi bi-coin"></i>
+                        Resumen de puntos
+                    </h4>
+
+                    <div class="fila-pago flex-entre">
+                        <span>Puntos disponibles</span>
+                        <strong>{{ puntosDisponibles | number:'1.0-0' }} pts</strong>
+                    </div>
+
+                    <div class="fila-pago flex-entre">
+                        <span>Puntos utilizados</span>
+                        <strong>-{{ puntosUsados | number:'1.0-0' }} pts</strong>
+                    </div>
+
+                    <div class="fila-pago puntos-ganados flex-entre">
+                        <span>Puntos que ganarás</span>
+                        <strong>+{{ puntosGanados | number:'1.0-0' }} pts</strong>
+                    </div>
+
+                    <div class="fila-pago saldo-final-puntos flex-entre">
+                        <span>Saldo estimado después de la compra</span>
+                        <strong>
+                            {{ puntosRestantes + puntosGanados | number:'1.0-0' }} pts
+                        </strong>
+                    </div>
+
+                    <small class="aviso-acumulacion">
+                        Acumulás 1 punto por cada peso abonado.
+                        Los canjes y el crédito utilizado no generan puntos adicionales.
+                    </small>
 
                 </div>
 
             }
 
-            <!-- TOTAL FINAL -->
-
-            <div class="total-pago">
-
-                <span>Total a pagar</span>
-
-                <strong class="monto-total">
-                    ${{ totalPagar | number:'1.0-2' }}
-                </strong>
-
-            </div>
-
-            <!-- CONFIRMAR PAGO -->
+            <!-- CONFIRMAR COMPRA -->
 
             <button
                 type="button"
-                class="btn-confirmar"
-                [disabled]="cargando || calculandoTotales || mostrarModalQR || !compraValida"
-                (click)="procesarPago()"
-            >
+                class="btn-general btn-general-exito btn-general-completo btn-confirmar"
+                [disabled]="cargando || calculandoTotales || mostrarModalQR || !compraValida || puntosUsados > puntosDisponibles"
+                (click)="procesarPago()">
 
                 @if (cargando) {
 
-                    <span class="spinner-pago"></span>
-                    Procesando pago...
+                    <span class="spinner-general"></span>
+                    Procesando compra...
 
                 } @else if (calculandoTotales) {
 
-                    <span class="spinner-pago"></span>
+                    <span class="spinner-general"></span>
                     Calculando total...
+
+                } @else if (totalPagar === 0) {
+
+                    <i class="bi bi-check-circle"></i>
+                    Confirmar compra
 
                 } @else {
 
@@ -472,9 +682,9 @@
 
 @if (mostrarModalQR) {
 
-    <div class="modal-overlay">
+    <div class="modal-general-fondo">
 
-        <div class="modal-content">
+        <div class="modal-general modal-compra">
 
             <div class="icono-exito">
                 <i class="bi bi-check-circle"></i>
@@ -484,42 +694,79 @@
 
             <p>
                 Presentá este código QR en la entrada del cine
-                y en la barra del Candy Bar si compraste productos.
+                y en la barra del Candy Bar si adquiriste productos.
             </p>
 
-            @if (qrImageUrl) {
+            @if (esUsuarioRegistrado) {
 
-                <div class="qr-container">
+                <div class="puntos-modal-exito mensaje-general mensaje-general-puntos">
 
-                    <img
-                        [src]="qrImageUrl"
-                        alt="Código QR de la entrada"
-                    >
+                    @if (puntosUsados > 0) {
+
+                        <div class="flex-entre">
+                            <span>
+                                <i class="bi bi-coin"></i>
+                                Puntos utilizados
+                            </span>
+                            <strong>{{ puntosUsados | number:'1.0-0' }} pts</strong>
+                        </div>
+
+                    }
+
+                    @if (puntosGanados > 0) {
+
+                        <div class="puntos-ganados flex-entre">
+                            <span>
+                                <i class="bi bi-stars"></i>
+                                ¡Ganaste puntos!
+                            </span>
+                            <strong>+{{ puntosGanados | number:'1.0-0' }} pts</strong>
+                        </div>
+
+                    }
+
+                    <div class="saldo-final-puntos flex-entre">
+                        <span>Tu nuevo saldo</span>
+                        <strong>{{ puntosRestantes | number:'1.0-0' }} pts</strong>
+                    </div>
 
                 </div>
 
             }
 
+            @if (qrImageUrl) {
+
+                <div class="qr-container">
+                    <img [src]="qrImageUrl" alt="Código QR de la entrada">
+                </div>
+
+            }
+
             <p class="codigo-texto">
-                <strong>Código:</strong> {{ codigoQRTexto }}
+                <strong>Código:</strong>
+                {{ codigoQRTexto }}
             </p>
 
             <button
                 type="button"
-                class="btn-descargar"
-                (click)="descargarPDF()"
-            >
+                class="btn-general btn-general-exito btn-general-completo btn-descargar"
+                [disabled]="cargando"
+                (click)="descargarPDF()">
+
                 <i class="bi bi-download"></i>
                 Descargar entrada en PDF
+
             </button>
 
             <button
                 type="button"
-                class="btn-finalizar"
-                (click)="cerrarModalYFinalizar()"
-            >
+                class="btn-general btn-general-primario btn-general-completo btn-finalizar"
+                [disabled]="cargando"
+                (click)="cerrarModalYFinalizar()">
+
                 Volver a la cartelera
                 <i class="bi bi-arrow-right"></i>
+
             </button>
 
         </div>

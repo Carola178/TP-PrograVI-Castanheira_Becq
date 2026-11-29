@@ -1,10 +1,9 @@
-import {Component, OnInit, ChangeDetectorRef} from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PropuestasServicio } from '../../../services/propuestaServicio';
 import { PropuestaPeliculaData } from '../../../models/propuestaPeliculaData';
-import { Router } from '@angular/router';
 
-type FiltroPropuestas = | 'todas' | 'pendiente' | 'aceptada' | 'rechazada';
+type FiltroPropuestas = 'todas' | 'pendiente' | 'aceptada' | 'rechazada';
 
 @Component({
   selector: 'app-admin-propuestas',
@@ -24,13 +23,13 @@ export class AdminPropuestas implements OnInit {
 
   constructor(
     private propuestasServicio: PropuestasServicio,
-    private cdr: ChangeDetectorRef,
-    private router: Router
+    private cdr: ChangeDetectorRef
   ) {}
 
   async ngOnInit(): Promise<void> {
     await this.cargarPropuestas();
   }
+
 
   async cargarPropuestas(): Promise<void> {
     this.cargando = true;
@@ -39,12 +38,10 @@ export class AdminPropuestas implements OnInit {
     try {
       this.propuestas =
         await this.propuestasServicio.obtenerTodasLasPropuestas();
-
     } catch (error) {
       this.mensajeError = error instanceof Error
         ? error.message
         : 'No se pudieron cargar las propuestas.';
-
     } finally {
       this.cargando = false;
       this.cdr.detectChanges();
@@ -59,11 +56,11 @@ export class AdminPropuestas implements OnInit {
     if (this.filtroActual === 'todas') {
       return this.propuestas;
     }
-
     return this.propuestas.filter(
       propuesta => propuesta.estado === this.filtroActual
     );
   }
+
 
   get cantidadPendientes(): number {
     return this.propuestas.filter(
@@ -77,7 +74,6 @@ export class AdminPropuestas implements OnInit {
   ): Promise<void> {
 
     if (this.procesandoId !== null) return;
-
     this.procesandoId = propuesta.id;
     this.mensajeError = '';
     this.mensajeExito = '';
@@ -88,6 +84,7 @@ export class AdminPropuestas implements OnInit {
         propuesta.id,
         estado
       );
+
       this.propuestas = this.propuestas.map(p =>
         p.id === propuesta.id
           ? { ...p, estado }
@@ -95,23 +92,18 @@ export class AdminPropuestas implements OnInit {
       );
 
       if (estado === 'aceptada') {
-        await this.router.navigate(
-          ['/admin/peliculas'],
-          {
-            queryParams: {
-              titulo: propuesta.titulo,
-              descripcion: propuesta.descripcion
-            }
-          }
-        );
-
+        this.mensajeExito =
+          `La propuesta "${propuesta.titulo}" fue aceptada correctamente. 
+          Quedó pendiente de registro en Gestión de Películas.`;
+        this.filtroActual = 'aceptada';
       } else {
-
         this.mensajeExito =
           `La propuesta "${propuesta.titulo}" fue rechazada correctamente.`;
+        this.filtroActual = 'rechazada';
       }
     } catch (error) {
       console.error('Error al actualizar propuesta:', error);
+
       this.mensajeError = error instanceof Error
         ? error.message
         : 'No se pudo actualizar la propuesta.';

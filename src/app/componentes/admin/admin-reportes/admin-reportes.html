@@ -1,0 +1,702 @@
+<div class="admin-page">
+
+    <h2>Reportes administrativos</h2>
+
+    <p class="admin-subtitulo">
+        Consultá la facturación, las películas más vistas
+        y los productos más vendidos del cine.
+    </p>
+
+    <!-- MENSAJES DE ERROR -->
+
+    <div *ngIf="mensajeError" class="alert alert-danger">
+        {{ mensajeError }}
+    </div>
+
+    <div *ngIf="mensajeExportacion" class="alert alert-danger">
+        {{ mensajeExportacion }}
+    </div>
+
+    <!-- FILTROS DE FECHAS -->
+
+    <div class="admin-card">
+
+        <h4>Período del reporte</h4>
+
+        <div class="filtros-periodo">
+
+            <button
+                type="button"
+                class="btn-periodo"
+                [class.periodo-activo]="periodoSeleccionado === 'semana'"
+                [disabled]="cargando || exportando"
+                (click)="seleccionarPeriodo('semana')">
+
+                <i class="bi bi-calendar-week"></i>
+                Esta semana
+
+            </button>
+
+            <button
+                type="button"
+                class="btn-periodo"
+                [class.periodo-activo]="periodoSeleccionado === 'mes'"
+                [disabled]="cargando || exportando"
+                (click)="seleccionarPeriodo('mes')">
+
+                <i class="bi bi-calendar-month"></i>
+                Este mes
+
+            </button>
+
+            <button
+                type="button"
+                class="btn-periodo"
+                [class.periodo-activo]="periodoSeleccionado === 'personalizado'"
+                [disabled]="cargando || exportando"
+                (click)="seleccionarPeriodo('personalizado')">
+
+                <i class="bi bi-calendar-range"></i>
+                Personalizado
+
+            </button>
+
+        </div>
+
+        <form (ngSubmit)="generarReporte()" class="grid-form">
+
+            <div class="form-group">
+
+                <label for="fechaDesde">Desde</label>
+
+                <input
+                    id="fechaDesde"
+                    type="date"
+                    name="fechaDesde"
+                    [(ngModel)]="fechaDesde"
+                    (ngModelChange)="periodoSeleccionado = 'personalizado'"
+                    [disabled]="cargando || exportando"
+                    required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="fechaHasta">Hasta</label>
+
+                <input
+                    id="fechaHasta"
+                    type="date"
+                    name="fechaHasta"
+                    [(ngModel)]="fechaHasta"
+                    (ngModelChange)="periodoSeleccionado = 'personalizado'"
+                    [disabled]="cargando || exportando"
+                    required>
+
+            </div>
+
+            <div class="acciones-formulario full-width">
+
+                <button
+                    type="submit"
+                    class="btn-primary"
+                    [disabled]="cargando || exportando">
+
+                    {{ cargando
+                        ? 'Generando reporte...'
+                        : 'Generar reporte' }}
+
+                </button>
+
+                <button
+                    type="button"
+                    class="btn-secondary"
+                    [disabled]="cargando || exportando"
+                    (click)="limpiarFiltros()">
+
+                    Restablecer filtros
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- MENSAJE DE CARGA -->
+
+    <div *ngIf="cargando" class="admin-card mensaje-reporte">
+
+        <div class="spinner-reporte"></div>
+
+        Cargando reportes administrativos...
+
+    </div>
+
+    <!-- RESULTADOS -->
+
+    <div *ngIf="!cargando && !mensajeError && reporteGenerado">
+
+        <div class="periodo-consultado">
+
+            <i class="bi bi-calendar-check"></i>
+
+            Período consultado:
+
+            <strong>
+                {{ formatearFecha(fechaDesdeReporte) }}
+                al
+                {{ formatearFecha(fechaHastaReporte) }}
+            </strong>
+
+        </div>
+
+        <div *ngIf="filtrosModificados" class="aviso-filtros">
+
+            <i class="bi bi-exclamation-triangle"></i>
+
+            Las fechas fueron modificadas.
+            Generá nuevamente el reporte para actualizar
+            los indicadores, gráficos y exportaciones.
+
+        </div>
+
+        <!-- =========================================
+             FACTURACIÓN
+        ========================================== -->
+
+        <h3 class="titulo-seccion">
+
+            <i class="bi bi-cash-stack"></i>
+
+            Resumen de facturación
+
+        </h3>
+
+        <div class="indicadores-grid">
+
+            <div class="admin-card indicador">
+
+                <i class="bi bi-cash-stack"></i>
+
+                <h4>Facturación acumulada</h4>
+
+                <span class="valor-indicador valor-facturacion">
+                    {{ formatearMoneda(totalFacturacion) }}
+                </span>
+
+            </div>
+
+            <div class="admin-card indicador">
+
+                <i class="bi bi-ticket-perforated"></i>
+
+                <h4>Entradas vendidas</h4>
+
+                <span class="valor-indicador">
+                    {{ totalEntradas }}
+                </span>
+
+            </div>
+
+            <div class="admin-card indicador">
+
+                <i class="bi bi-wallet2"></i>
+
+                <h4>Dinero cobrado</h4>
+
+                <span class="valor-indicador">
+                    {{ formatearMoneda(totalDineroCobrado) }}
+                </span>
+
+            </div>
+
+            <div class="admin-card indicador">
+
+                <i class="bi bi-credit-card"></i>
+
+                <h4>Crédito utilizado</h4>
+
+                <span class="valor-indicador">
+                    {{ formatearMoneda(totalCreditoUtilizado) }}
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- EXPORTACIÓN DE FACTURACIÓN -->
+
+        <div class="admin-card">
+
+            <div class="exportacion-reporte">
+
+                <div>
+
+                    <h4>Exportar reporte</h4>
+
+                    <p class="nota-reporte">
+                        Descargá el reporte de facturación
+                        del período consultado.
+                    </p>
+
+                </div>
+
+                <div class="botones-exportacion">
+
+                    <button
+                        type="button"
+                        class="btn-primary btn-pdf"
+                        [disabled]="!puedeExportar"
+                        (click)="exportarPDF()">
+
+                        <i class="bi bi-file-earmark-pdf"></i>
+                        Exportar PDF
+
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn-primary btn-excel"
+                        [disabled]="!puedeExportar"
+                        (click)="exportarExcel()">
+
+                        <i class="bi bi-file-earmark-excel"></i>
+                        Exportar Excel
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <p *ngIf="exportando" class="mensaje-reporte">
+                Generando archivo...
+            </p>
+
+        </div>
+
+        <!-- DETALLE DIARIO -->
+
+        <div class="admin-card">
+
+            <h4>Detalle de facturación diaria</h4>
+
+            <p class="nota-reporte">
+
+                Período consultado:
+                {{ formatearFecha(fechaDesdeReporte) }}
+                al
+                {{ formatearFecha(fechaHastaReporte) }}
+
+            </p>
+
+            <div
+                *ngIf="reportes.length === 0"
+                class="mensaje-reporte">
+
+                No se registraron ventas en el período seleccionado.
+
+            </div>
+
+            <div
+                *ngIf="reportes.length > 0"
+                class="tabla-responsive">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Entradas vendidas</th>
+                            <th>Facturación</th>
+                            <th>Dinero cobrado</th>
+                            <th>Crédito utilizado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr *ngFor="let reporte of reportes">
+
+                            <td>
+                                {{ formatearFecha(reporte.fecha) }}
+                            </td>
+
+                            <td>
+                                {{ reporte.entradas_vendidas }}
+                            </td>
+
+                            <td>
+                                {{ formatearMoneda(reporte.facturacion) }}
+                            </td>
+
+                            <td>
+                                {{ formatearMoneda(reporte.dinero_cobrado) }}
+                            </td>
+
+                            <td>
+                                {{ formatearMoneda(reporte.credito_utilizado) }}
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                    <tfoot>
+
+                        <tr class="fila-total">
+
+                            <td>Total acumulado</td>
+
+                            <td>{{ totalEntradas }}</td>
+
+                            <td>
+                                {{ formatearMoneda(totalFacturacion) }}
+                            </td>
+
+                            <td>
+                                {{ formatearMoneda(totalDineroCobrado) }}
+                            </td>
+
+                            <td>
+                                {{ formatearMoneda(totalCreditoUtilizado) }}
+                            </td>
+
+                        </tr>
+
+                    </tfoot>
+
+                </table>
+
+            </div>
+
+            <p class="nota-reporte">
+                La facturación incluye las compras confirmadas
+                de entradas y Candy Bar con detalles válidos,
+                incluyendo los importes abonados con crédito.
+                No se contabilizan las compras canceladas.
+            </p>
+
+        </div>
+
+        <!-- =========================================
+             ESTADÍSTICAS
+        ========================================== -->
+
+        <h3 class="titulo-seccion">
+
+            <i class="bi bi-bar-chart-line"></i>
+
+            Estadísticas del cine
+
+        </h3>
+
+        <div class="graficos-grid">
+
+            <!-- PELÍCULAS MÁS VISTAS -->
+
+            <section class="admin-card tarjeta-grafico">
+
+                <div class="encabezado-grafico">
+
+                    <i class="bi bi-film"></i>
+
+                    <div>
+
+                        <h3>Películas más vistas</h3>
+
+                        <p>
+                            Ranking según entradas validadas
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="indicadores-grafico">
+
+                    <div class="mini-indicador">
+
+                        <span>Entradas validadas</span>
+
+                        <strong class="valor-destacado">
+                            {{ totalEntradasValidadas }}
+                        </strong>
+
+                    </div>
+
+                    <div class="mini-indicador">
+
+                        <span>Películas diferentes</span>
+
+                        <strong>
+                            {{ peliculasMasVistas.length }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div
+                    *ngIf="peliculasMasVistas.length === 0"
+                    class="grafico-vacio">
+
+                    <i class="bi bi-film"></i>
+
+                    <p>
+                        No se registraron entradas validadas
+                        para este período.
+                    </p>
+
+                </div>
+
+                <div
+                    *ngIf="peliculasMasVistas.length > 0"
+                    class="lista-barras">
+
+                    <div
+                        *ngFor="let pelicula of peliculasMasVistas;
+                                let i = index"
+                        class="fila-barra">
+
+                        <div class="informacion-barra">
+
+                            <div class="nombre-ranking">
+
+                                <span class="posicion-ranking">
+                                    {{ i + 1 }}
+                                </span>
+
+                                <span>
+                                    {{ pelicula.pelicula }}
+                                </span>
+
+                            </div>
+
+                            <strong>
+                                {{ pelicula.entradas_validadas }}
+                            </strong>
+
+                        </div>
+
+                        <div class="fondo-barra">
+
+                            <div
+                                class="barra-estadistica"
+                                [class.barra-principal]="
+                                    pelicula.entradas_validadas ===
+                                    maxEntradasValidadas"
+                                [style.width.%]="calcularAnchoBarra(
+                                    pelicula.entradas_validadas,
+                                    maxEntradasValidadas
+                                )">
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div
+                    *ngIf="peliculaDestacada as destacada"
+                    class="ranking-destacado">
+
+                    <div class="icono-trofeo">
+
+                        <i class="bi bi-trophy-fill"></i>
+
+                    </div>
+
+                    <div>
+
+                        <span class="etiqueta-destacado">
+
+                            {{ empatePeliculas
+                                ? 'EMPATE EN EL PRIMER PUESTO'
+                                : 'PELÍCULA MÁS VISTA' }}
+
+                        </span>
+
+                        <h4>
+                            {{ destacada.pelicula }}
+                        </h4>
+
+                        <p>
+                            {{ calcularPorcentaje(
+                                destacada.entradas_validadas,
+                                totalEntradasValidadas
+                            ) }} % del total de entradas validadas
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <p class="nota-reporte">
+
+                    Se contabilizan las entradas de compras
+                    confirmadas cuyo código QR de entrada
+                    fue validado.
+
+                </p>
+
+            </section>
+
+            <!-- PRODUCTOS MÁS VENDIDOS -->
+
+            <section class="admin-card tarjeta-grafico">
+
+                <div class="encabezado-grafico">
+
+                    <i class="bi bi-cup-straw"></i>
+
+                    <div>
+
+                        <h3>Productos más vendidos</h3>
+
+                        <p>Ranking de ventas del Candy Bar</p>
+
+                    </div>
+
+                </div>
+
+                <div class="indicadores-grafico">
+
+                    <div class="mini-indicador">
+
+                        <span>Unidades vendidas</span>
+
+                        <strong class="valor-destacado">
+                            {{ totalUnidadesVendidas }}
+                        </strong>
+
+                    </div>
+
+                    <div class="mini-indicador">
+
+                        <span>Productos diferentes</span>
+
+                        <strong>
+                            {{ productosMasVendidos.length }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div
+                    *ngIf="productosMasVendidos.length === 0"
+                    class="grafico-vacio">
+
+                    <i class="bi bi-cup-straw"></i>
+
+                    <p>
+                        No se registraron ventas de Candy Bar
+                        para este período.
+                    </p>
+
+                </div>
+
+                <div
+                    *ngIf="productosMasVendidos.length > 0"
+                    class="lista-barras">
+
+                    <div
+                        *ngFor="let producto of productosMasVendidos;
+                                let i = index"
+                        class="fila-barra">
+
+                        <div class="informacion-barra">
+
+                            <div class="nombre-ranking">
+
+                                <span class="posicion-ranking">
+                                    {{ i + 1 }}
+                                </span>
+
+                                <span>
+                                    {{ producto.producto }}
+                                </span>
+
+                            </div>
+
+                            <strong>
+                                {{ producto.unidades_vendidas }}
+                            </strong>
+
+                        </div>
+
+                        <div class="fondo-barra">
+
+                            <div
+                                class="barra-estadistica"
+                                [class.barra-principal]="
+                                    producto.unidades_vendidas ===
+                                    maxUnidadesVendidas"
+                                [style.width.%]="calcularAnchoBarra(
+                                    producto.unidades_vendidas,
+                                    maxUnidadesVendidas
+                                )">
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div
+                    *ngIf="productoDestacado as destacado"
+                    class="ranking-destacado">
+
+                    <div class="icono-trofeo">
+
+                        <i class="bi bi-trophy-fill"></i>
+
+                    </div>
+
+                    <div>
+
+                        <span class="etiqueta-destacado">
+
+                            {{ empateProductos
+                                ? 'EMPATE EN EL PRIMER PUESTO'
+                                : 'PRODUCTO MÁS VENDIDO' }}
+
+                        </span>
+
+                        <h4>
+                            {{ destacado.producto }}
+                        </h4>
+
+                        <p>
+                            {{ calcularPorcentaje(
+                                destacado.unidades_vendidas,
+                                totalUnidadesVendidas
+                            ) }} % del total de unidades vendidas
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <p class="nota-reporte">
+
+                    Se contabilizan las unidades de Candy Bar
+                    correspondientes a compras confirmadas
+                    durante el período consultado.
+
+                </p>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,4 +1,4 @@
-<div class="admin-container">
+<div class="admin-page">
 
     <h2>Gestión de Películas</h2>
 
@@ -13,227 +13,439 @@
 
     </div>
 
-    <!-- Formulario -->
+    <!-- PROPUESTAS ACEPTADAS PENDIENTES DE REGISTRAR -->
+
     <div class="card-item">
         <div class="card-body">
 
-        <h4>
-            {{ editandoId ? 'Editar Película' : 'Agregar Nueva Película' }}
-        </h4>
+            <h4>
+                Propuestas aceptadas pendientes de registrar
+                ({{ propuestasPendientes.length }})
+            </h4>
 
-        <form (ngSubmit)="guardarPelicula()" class="grid-form">
+            <p class="admin-subtitulo">
+                Seleccioná una propuesta aceptada para completar
+                los datos y registrar la película.
+            </p>
 
-            <!-- Título -->
-            <div class="form-group">
-            <label>Título (*)</label>
-            <input
-                type="text"
-                [(ngModel)]="nuevaPelicula.titulo"
-                name="titulo"
-                required>
-            </div>
+            <p *ngIf="cargandoPropuestas">
+                Cargando propuestas...
+            </p>
 
-            <!-- Duración -->
-            <div class="form-group">
-            <label>Duración (min) (*)</label>
-            <input
-                type="number"
-                [(ngModel)]="nuevaPelicula.duracionMinutos"
-                name="duracionMinutos"
-                min="1"
-                required>
-            </div>
-
-            <!-- Géneros -->
-            <div class="form-group">
-            <label>Géneros</label>
-            <input
-                type="text"
-                [(ngModel)]="nuevaPelicula.generos"
-                name="generos"
-                placeholder="Acción, Drama">
-            </div>
-
-            <!-- Fecha de estreno -->
-            <div class="form-group">
-            <label>Fecha de Estreno</label>
-            <input
-                type="date"
-                [(ngModel)]="nuevaPelicula.fechaEstreno"
-                name="fechaEstreno">
-            </div>
-
-            <!-- Precio -->
-            <div class="form-group">
-            <label>Precio ($)</label>
-            <input
-                type="number"
-                [(ngModel)]="nuevaPelicula.precio"
-                name="precio"
-                min="0">
-            </div>
-
-            <!-- Preventa -->
-            <div class="form-group">
-            <label class="checkbox-label">
-                <input
-                type="checkbox"
-                [(ngModel)]="nuevaPelicula.enPreventa"
-                name="enPreventa">
-                ¿En Preventa?
-            </label>
-            </div>
-
-            <!-- Precio preventa -->
             <div
-            class="form-group"
-            *ngIf="nuevaPelicula.enPreventa">
+                *ngIf="errorPropuestas"
+                class="alert alert-danger">
 
-            <label>Precio Preventa ($)</label>
-
-            <input
-                type="number"
-                [(ngModel)]="nuevaPelicula.precioPreventa"
-                name="precioPreventa"
-                min="0">
-            </div>
-
-            <!-- Próximamente -->
-            <div class="form-group">
-            <label class="checkbox-label">
-                <input
-                type="checkbox"
-                [(ngModel)]="nuevaPelicula.EsteProximamente"
-                name="EsteProximamente">
-                ¿Estreno Próximamente?
-            </label>
-            </div>
-
-            <!-- Imagen -->
-            <div class="form-group full-width">
-            <label>URL Imagen de Portada</label>
-            <input
-                type="text"
-                [(ngModel)]="nuevaPelicula.imagenUrl"
-                name="imagenUrl"
-                placeholder="https://...">
-            </div>
-
-            <!-- Sinopsis -->
-            <div class="form-group full-width">
-            <label>Sinopsis</label>
-            <textarea
-                rows="3"
-                [(ngModel)]="nuevaPelicula.sinopsis"
-                name="sinopsis">
-            </textarea>
-            </div>
-
-            <!-- Clasificación de edad -->
-            <div class="form-group">
-            <label class="checkbox-label">
-                <input
-                type="checkbox"
-                [(ngModel)]="nuevaPelicula.esMayor18"
-                name="esMayor18">
-                ¿Apta solo para +18?
-            </label>
-            </div>
-
-            <!-- Botones -->
-            <div class="acciones-formulario full-width">
-
-            <button
-                type="submit"
-                class="btn-primary"
-                [disabled]="cargando">
-
-                {{ cargando
-                ? 'Guardando...'
-                : (editandoId
-                    ? 'Actualizar Película'
-                    : 'Guardar Película') }}
-
-            </button>
-
-            <button
-                type="button"
-                class="btn-secondary"
-                *ngIf="editandoId"
-                (click)="cancelarEdicion()">
-
-                Cancelar Edición
-
-            </button>
+                {{ errorPropuestas }}
 
             </div>
 
-        </form>
+            <div
+                *ngIf="!cargandoPropuestas && !errorPropuestas">
+
+                <div
+                    class="tabla-responsive"
+                    *ngIf="propuestasPendientes.length > 0;
+                    else sinPropuestas">
+
+                    <table class="data-table">
+
+                        <thead>
+                            <tr>
+                                <th>Título</th>
+                                <th>Descripción</th>
+                                <th>Justificación</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr *ngFor="let propuesta of propuestasPendientes">
+
+                                <td>{{ propuesta.titulo }}</td>
+
+                                <td>{{ propuesta.descripcion }}</td>
+
+                                <td>{{ propuesta.justificacion }}</td>
+
+                                <td>
+                                    <span class="estado-pendiente-registro">
+                                        Pendiente de registrar
+                                    </span>
+                                </td>
+
+                                <td class="acciones-tabla">
+
+                                    <button
+                                        type="button"
+                                        class="btn-primary"
+                                        [disabled]="cargando ||
+                                        propuestaSeleccionada?.id === propuesta.id"
+                                        (click)="seleccionarPropuesta(propuesta)">
+
+                                        {{ propuestaSeleccionada?.id === propuesta.id
+                                            ? 'Seleccionada'
+                                            : 'Registrar película' }}
+
+                                    </button>
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <ng-template #sinPropuestas>
+
+                    <p class="admin-mensaje">
+                        No hay propuestas aceptadas pendientes
+                        de registrar.
+                    </p>
+
+                </ng-template>
+
+            </div>
 
         </div>
     </div>
 
-    <!-- Listado de películas -->
+    <!-- FORMULARIO DE PELÍCULAS -->
+
     <div class="card-item">
         <div class="card-body">
 
-        <h4>Películas Registradas</h4>
+            <h4>
+                {{ editandoId
+                    ? 'Editar Película'
+                    : propuestaSeleccionada
+                        ? 'Registrar Película desde Propuesta'
+                        : 'Agregar Nueva Película' }}
+            </h4>
 
-        <div class="tabla-responsive">
+            <!-- Aviso de propuesta seleccionada -->
 
-            <table
-            class="data-table"
-            *ngIf="peliculas.length > 0; else sinPeliculas">
+            <div
+                *ngIf="propuestaSeleccionada"
+                class="aviso-propuesta">
 
-            <thead>
-                <tr>
-                <th>ID</th>
-                <th>Título</th>
-                <th>Estreno</th>
-                <th>Precio</th>
-                <th>Acciones</th>
-                </tr>
-            </thead>
+                <i class="bi bi-info-circle"></i>
 
-            <tbody>
+                <div>
 
-                <tr *ngFor="let peli of peliculas">
+                    Estás registrando la propuesta aceptada:
 
-                <td>{{ peli.id }}</td>
-                <td>{{ peli.titulo }}</td>
-                <td>{{ peli.fechaEstreno }}</td>
-                <td>${{ peli.precio }}</td>
+                    <strong>
+                        {{ propuestaSeleccionada.titulo }}
+                    </strong>
 
-                <td class="acciones-tabla">
+                    <p>
+                        Completá los datos restantes para
+                        incorporar la película al sistema.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <form
+                (ngSubmit)="guardarPelicula()"
+                class="grid-form">
+
+                <!-- Título -->
+
+                <div class="form-group">
+
+                    <label>Título (*)</label>
+
+                    <input
+                        type="text"
+                        [(ngModel)]="nuevaPelicula.titulo"
+                        name="titulo"
+                        required>
+
+                </div>
+
+                <!-- Duración -->
+
+                <div class="form-group">
+
+                    <label>Duración (min) (*)</label>
+
+                    <input
+                        type="number"
+                        [(ngModel)]="nuevaPelicula.duracionMinutos"
+                        name="duracionMinutos"
+                        min="1"
+                        required>
+
+                </div>
+
+                <!-- Géneros -->
+
+                <div class="form-group">
+
+                    <label>Géneros</label>
+
+                    <input
+                        type="text"
+                        [(ngModel)]="nuevaPelicula.generos"
+                        name="generos"
+                        placeholder="Acción, Drama">
+
+                </div>
+
+                <!-- Fecha de estreno -->
+
+                <div class="form-group">
+
+                    <label>Fecha de Estreno</label>
+
+                    <input
+                        type="date"
+                        [(ngModel)]="nuevaPelicula.fechaEstreno"
+                        name="fechaEstreno">
+
+                </div>
+
+                <!-- Precio -->
+
+                <div class="form-group">
+
+                    <label>Precio ($)</label>
+
+                    <input
+                        type="number"
+                        [(ngModel)]="nuevaPelicula.precio"
+                        name="precio"
+                        min="0">
+
+                </div>
+
+                <!-- Preventa -->
+
+                <div class="form-group">
+
+                    <label class="checkbox-label">
+
+                        <input
+                            type="checkbox"
+                            [(ngModel)]="nuevaPelicula.enPreventa"
+                            name="enPreventa">
+
+                        ¿En Preventa?
+
+                    </label>
+
+                </div>
+
+                <!-- Precio preventa -->
+
+                <div
+                    class="form-group"
+                    *ngIf="nuevaPelicula.enPreventa">
+
+                    <label>Precio Preventa ($)</label>
+
+                    <input
+                        type="number"
+                        [(ngModel)]="nuevaPelicula.precioPreventa"
+                        name="precioPreventa"
+                        min="0">
+
+                </div>
+
+                <!-- Próximamente -->
+
+                <div class="form-group">
+
+                    <label class="checkbox-label">
+
+                        <input
+                            type="checkbox"
+                            [(ngModel)]="nuevaPelicula.EsteProximamente"
+                            name="EsteProximamente">
+
+                        ¿Estreno Próximamente?
+
+                    </label>
+
+                </div>
+
+                <!-- Imagen -->
+
+                <div class="form-group full-width">
+
+                    <label>URL Imagen de Portada</label>
+
+                    <input
+                        type="text"
+                        [(ngModel)]="nuevaPelicula.imagenUrl"
+                        name="imagenUrl"
+                        placeholder="https://...">
+
+                </div>
+
+                <!-- Sinopsis -->
+
+                <div class="form-group full-width">
+
+                    <label>Sinopsis</label>
+
+                    <textarea
+                        rows="3"
+                        [(ngModel)]="nuevaPelicula.sinopsis"
+                        name="sinopsis">
+                    </textarea>
+
+                </div>
+
+                <!-- Clasificación de edad -->
+
+                <div class="form-group">
+
+                    <label class="checkbox-label">
+
+                        <input
+                            type="checkbox"
+                            [(ngModel)]="nuevaPelicula.esMayor18"
+                            name="esMayor18">
+
+                        ¿Apta solo para +18?
+
+                    </label>
+
+                </div>
+
+                <!-- Botones -->
+
+                <div class="acciones-formulario full-width">
 
                     <button
-                    class="btn-warning"
-                    (click)="seleccionarParaEditar(peli)">
-                    Modificar
+                        type="submit"
+                        class="btn-primary"
+                        [disabled]="cargando">
+
+                        {{ cargando
+                            ? 'Guardando...'
+                            : editandoId
+                                ? 'Actualizar Película'
+                                : propuestaSeleccionada
+                                    ? 'Registrar Película'
+                                    : 'Guardar Película' }}
+
                     </button>
 
                     <button
-                    class="btn-danger"
-                    [disabled]="cargando"
-                    (click)="borrarPelicula(peli.id)">
-                    Eliminar
+                        type="button"
+                        class="btn-secondary"
+                        *ngIf="editandoId"
+                        [disabled]="cargando"
+                        (click)="cancelarEdicion()">
+
+                        Cancelar Edición
+
                     </button>
 
-                </td>
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        *ngIf="propuestaSeleccionada"
+                        [disabled]="cargando"
+                        (click)="cancelarPropuesta()">
 
-                </tr>
+                        Cancelar Registro
 
-            </tbody>
+                    </button>
 
-            </table>
+                </div>
 
-        </div>
-
-        <ng-template #sinPeliculas>
-            <p>No hay películas registradas.</p>
-        </ng-template>
+            </form>
 
         </div>
     </div>
 
+    <!-- LISTADO DE PELÍCULAS REGISTRADAS -->
+
+    <div class="card-item">
+        <div class="card-body">
+
+            <h4>Películas Registradas</h4>
+
+            <div class="tabla-responsive">
+
+                <table
+                    class="data-table"
+                    *ngIf="peliculas.length > 0;
+                    else sinPeliculas">
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Título</th>
+                            <th>Estreno</th>
+                            <th>Precio</th>
+                            <th>Acciones</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <tr *ngFor="let peli of peliculas">
+
+                            <td>{{ peli.id }}</td>
+
+                            <td>{{ peli.titulo }}</td>
+
+                            <td>{{ peli.fechaEstreno }}</td>
+
+                            <td>${{ peli.precio }}</td>
+
+                            <td class="acciones-tabla">
+
+                                <button
+                                    type="button"
+                                    class="btn-warning"
+                                    [disabled]="cargando"
+                                    (click)="seleccionarParaEditar(peli)">
+
+                                    Modificar
+
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="btn-danger"
+                                    [disabled]="cargando"
+                                    (click)="borrarPelicula(peli.id)">
+
+                                    Eliminar
+
+                                </button>
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <ng-template #sinPeliculas>
+
+                <p>No hay películas registradas.</p>
+
+            </ng-template>
+
+        </div>
+    </div>
 </div>

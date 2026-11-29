@@ -160,4 +160,21 @@ export class PerfilServicio {
             throw error;
         }
     }
+
+    async obtenerFuncionesReubicacion(notificacionId: number) {
+        const { data, error } = await this.supabase.rpc(
+            'obtener_funciones_reubicacion',
+            {
+                p_notificacion_id: notificacionId
+            }
+        );
+        if (error) {
+            console.error(
+                'Error al obtener funciones de reubicación:',
+                error
+            );
+            throw error;
+        }
+        return data ?? [];
+    }
 }

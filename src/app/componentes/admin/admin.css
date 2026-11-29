@@ -1,28 +1,21 @@
-
-/* CONTENEDOR GENERAL */
-
 .admin-container {
     display: flex;
-    min-height: calc(100vh - 80px);
+    min-height: 100vh;
+    background: var(--admin-fondo);
 }
 
-/* MENÚ LATERAL */
-
 .admin-sidebar {
-    width: 260px;
+    width: 250px;
     flex-shrink: 0;
-    box-sizing: border-box;
-    background-color: #b21919;
-    color: white;
-    padding: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+    padding: 25px 18px;
+    background: var(--admin-sidebar);
+    border-right: 1px solid var(--admin-borde);
 }
 
 .admin-sidebar h2 {
-    margin: 0 0 15px;
-    font-size: 22px;
+    color: var(--admin-texto);
+    margin-bottom: 30px;
+    text-align: center;
 }
 
 .admin-sidebar nav {
@@ -31,50 +24,36 @@
     gap: 8px;
 }
 
-/* ENLACES DEL MENÚ */
-
 .admin-sidebar a {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    padding: 0.75rem 1rem;
-    background: transparent;
-    border: none;
-    color: #ccc;
-    text-align: left;
+    padding: 14px;
+    color: var(--color-texto);
     text-decoration: none;
-    font-size: 1rem;
-    cursor: pointer;
-    border-radius: 6px;
-    transition: all 0.2s ease;
+    border-radius: var(--radio-borde);
+    border-left: 3px solid transparent;
+    transition: background 0.2s;
 }
 
-.admin-sidebar a:hover {
-    background-color: #333;
-    color: white;
+.admin-sidebar a:hover,
+.admin-sidebar a.active {
+    background: var(--color-superficie);
+    color: var(--color-enlace);
 }
 
 .admin-sidebar a.active {
-    background-color: #e50914;
-    color: white;
-    font-weight: bold;
+    border-left-color: var(--color-enlace);
 }
-
-/* CONTENIDO PRINCIPAL */
 
 .admin-content {
     flex: 1;
     min-width: 0;
-    padding: 2rem;
-    box-sizing: border-box;
-    background-color: #121212;
-    color: white;
+    padding: 25px;
 }
 
-/* RESPONSIVE */
+.error-permisos {
+    color: var(--admin-error);
+}
 
 @media (max-width: 768px) {
-
     .admin-container {
         flex-direction: column;
     }
@@ -83,32 +62,7 @@
         width: 100%;
     }
 
-    .admin-sidebar nav {
-        flex-direction: row;
-        flex-wrap: wrap;
-    }
-
-    .admin-sidebar a {
-        width: auto;
-        flex: 1 1 180px;
-    }
-
     .admin-content {
-        padding: 1.5rem;
-    }
-}
-
-@media (max-width: 480px) {
-
-    .admin-sidebar {
-        padding: 1rem;
-    }
-
-    .admin-sidebar a {
-        flex: 1 1 100%;
-    }
-
-    .admin-content {
-        padding: 1rem;
+        padding: 10px;
     }
 }

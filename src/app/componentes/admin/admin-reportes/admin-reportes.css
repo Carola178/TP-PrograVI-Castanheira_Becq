@@ -1,0 +1,568 @@
+/* =========================================
+   FILTROS TEMPORALES
+========================================= */
+
+.filtros-periodo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0 25px;
+}
+
+.btn-periodo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    background-color: var(--admin-input);
+    border: 1px solid var(--admin-borde);
+    border-radius: var(--radio-borde);
+    color: var(--admin-texto);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-periodo:hover:not(:disabled) {
+    background-color: var(--color-superficie);
+}
+
+.btn-periodo.periodo-activo {
+    background-color: var(--color-primario);
+    border-color: var(--color-enlace);
+    color: #ffffff;
+}
+
+.btn-periodo:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.periodo-consultado {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--color-texto-secundario);
+    font-size: 14px;
+    margin: 25px 0 15px;
+}
+
+.periodo-consultado i {
+    color: var(--color-enlace);
+}
+
+.periodo-consultado strong {
+    color: var(--admin-texto);
+}
+
+/* =========================================
+   TÍTULOS DE SECCIÓN
+========================================= */
+
+.titulo-seccion {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--admin-texto);
+    font-size: 21px;
+    margin: 30px 0 20px;
+}
+
+.titulo-seccion i {
+    color: var(--color-enlace);
+}
+
+/* =========================================
+   INDICADORES DEL REPORTE
+========================================= */
+
+.indicadores-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.indicador {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 0;
+}
+
+.indicador i {
+    font-size: 28px;
+    color: var(--color-enlace);
+}
+
+.indicador h4 {
+    font-size: 14px;
+    color: var(--color-texto);
+    margin: 0;
+}
+
+.valor-indicador {
+    font-size: clamp(18px, 2vw, 26px);
+    font-weight: 700;
+    color: var(--admin-texto);
+    overflow-wrap: anywhere;
+}
+
+.valor-facturacion {
+    color: var(--admin-exito);
+}
+
+/* =========================================
+   EXPORTACIÓN DE REPORTES
+========================================= */
+
+.exportacion-reporte {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.exportacion-reporte h4 {
+    margin: 0 0 8px;
+}
+
+.exportacion-reporte p {
+    margin: 0;
+}
+
+.botones-exportacion {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.botones-exportacion button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: auto;
+    flex: 0 0 auto;
+}
+
+.botones-exportacion i {
+    font-size: 18px;
+}
+
+.botones-exportacion .btn-pdf {
+    background-color: var(--color-primario);
+}
+
+.botones-exportacion .btn-pdf:hover:not(:disabled) {
+    background-color: var(--color-primario-hover);
+}
+
+.botones-exportacion .btn-excel {
+    background-color: #217346;
+}
+
+.botones-exportacion .btn-excel:hover:not(:disabled) {
+    background-color: #185c37;
+}
+
+.botones-exportacion button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   AVISO DE FILTROS MODIFICADOS
+========================================= */
+
+.aviso-filtros {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 15px;
+    padding: 12px;
+    border: 1px solid var(--admin-advertencia-borde);
+    border-radius: var(--radio-borde);
+    background-color: var(--admin-advertencia-fondo);
+    color: var(--admin-advertencia);
+    font-size: 14px;
+}
+
+/* =========================================
+   TOTALES DE LA TABLA
+========================================= */
+
+.fila-total {
+    background: var(--admin-sidebar);
+    font-weight: 700;
+    color: var(--admin-texto);
+}
+
+.fila-total td {
+    border-top: 2px solid var(--admin-borde);
+}
+
+/* =========================================
+   MENSAJES INFORMATIVOS
+========================================= */
+
+.mensaje-reporte {
+    text-align: center;
+    color: var(--color-texto);
+    padding: 20px;
+}
+
+.nota-reporte {
+    color: var(--color-texto-secundario);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* =========================================
+   SPINNER
+========================================= */
+
+.spinner-reporte {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--admin-borde);
+    border-top-color: var(--color-enlace);
+    border-radius: 50%;
+    margin: 0 auto 15px;
+    animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================================
+   CONTENEDOR DE GRÁFICOS
+========================================= */
+
+.graficos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.tarjeta-grafico {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+    margin-bottom: 0;
+    padding: 25px;
+}
+
+.encabezado-grafico {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.encabezado-grafico > i {
+    font-size: 30px;
+    color: var(--color-enlace);
+}
+
+.encabezado-grafico h3 {
+    color: var(--admin-texto);
+    font-size: 19px;
+    margin: 0 0 6px;
+}
+
+.encabezado-grafico p {
+    color: var(--color-texto-secundario);
+    font-size: 13px;
+    margin: 0;
+}
+
+/* =========================================
+   INDICADORES DE CADA GRÁFICO
+========================================= */
+
+.indicadores-grafico {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.mini-indicador {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background-color: var(--admin-fondo);
+    border: 1px solid var(--admin-borde);
+    border-radius: 10px;
+    padding: 18px;
+}
+
+.mini-indicador span {
+    font-size: 13px;
+    color: var(--color-texto);
+}
+
+.mini-indicador strong {
+    font-size: 30px;
+    color: var(--admin-texto);
+}
+
+.mini-indicador .valor-destacado {
+    color: var(--admin-exito);
+}
+
+/* =========================================
+   GRÁFICOS DE BARRAS HORIZONTALES
+========================================= */
+
+.lista-barras {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 5px 0;
+    flex: 1;
+}
+
+.fila-barra {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.informacion-barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    font-size: 14px;
+    color: var(--admin-texto);
+}
+
+.nombre-ranking {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.posicion-ranking {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    background-color: var(--admin-fondo);
+    border: 1px solid var(--admin-borde);
+    border-radius: 6px;
+    color: var(--color-enlace);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.informacion-barra strong {
+    color: var(--admin-texto);
+    font-size: 15px;
+    flex-shrink: 0;
+}
+
+.fondo-barra {
+    width: 100%;
+    height: 25px;
+    background-color: var(--admin-input);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.barra-estadistica {
+    height: 100%;
+    border-radius: 6px;
+    background: linear-gradient(
+        90deg,
+        #a14d52,
+        #d99595
+    );
+    transition: width 0.6s ease;
+    animation: aparecer-barra 0.6s ease;
+}
+
+.barra-estadistica.barra-principal {
+    background: linear-gradient(
+        90deg,
+        #7b2226,
+        #c64a50
+    );
+}
+
+@keyframes aparecer-barra {
+    from {
+        transform: scaleX(0);
+        transform-origin: left;
+    }
+
+    to {
+        transform: scaleX(1);
+        transform-origin: left;
+    }
+}
+
+/* =========================================
+   PELÍCULA Y PRODUCTO DESTACADO
+========================================= */
+
+.ranking-destacado {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--admin-borde);
+    margin-top: auto;
+}
+
+.icono-trofeo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    background-color: rgba(255, 193, 7, 0.10);
+    border-radius: 12px;
+    color: #ffc107;
+    font-size: 26px;
+}
+
+.etiqueta-destacado {
+    color: var(--color-texto-secundario);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.ranking-destacado h4 {
+    color: var(--admin-texto);
+    font-size: 18px;
+    margin: 7px 0;
+    overflow-wrap: anywhere;
+}
+
+.ranking-destacado p {
+    color: var(--color-enlace);
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.tarjeta-grafico > .nota-reporte {
+    margin: 0;
+}
+
+/* =========================================
+   GRÁFICOS SIN RESULTADOS
+========================================= */
+
+.grafico-vacio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-height: 160px;
+    padding: 20px;
+    text-align: center;
+    color: var(--color-texto-secundario);
+}
+
+.grafico-vacio i {
+    font-size: 38px;
+    color: var(--color-enlace);
+    opacity: 0.6;
+}
+
+.grafico-vacio p {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1200px) {
+
+    .indicadores-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .graficos-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .indicadores-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .valor-indicador {
+        font-size: 24px;
+    }
+
+    .botones-exportacion {
+        width: 100%;
+    }
+
+    .botones-exportacion button {
+        flex: 1;
+    }
+
+    .filtros-periodo {
+        flex-direction: column;
+    }
+
+    .btn-periodo {
+        width: 100%;
+    }
+
+    .tarjeta-grafico {
+        padding: 18px;
+    }
+
+    .mini-indicador {
+        padding: 12px;
+    }
+
+    .mini-indicador strong {
+        font-size: 25px;
+    }
+
+    .encabezado-grafico h3 {
+        font-size: 17px;
+    }
+
+    .ranking-destacado h4 {
+        font-size: 16px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .barra-estadistica {
+        animation: none;
+        transition: none;
+    }
+
+}

@@ -590,3 +590,150 @@
         width: 100%;
     }
 }
+
+/* =========================================
+   REUBICACIÓN DE FUNCIONES - RF39
+========================================= */
+
+.acciones-notificacion {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.btn-reubicacion {
+    background: #163b29;
+    border: 1px solid #00dc78;
+    color: #00dc78;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-reubicacion:hover {
+    background: #00dc78;
+    color: #163b29;
+}
+
+.btn-reubicacion:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.contenedor-reubicacion {
+    background: #202020;
+    border: 1px solid #444;
+    border-radius: 12px;
+    padding: 22px;
+    margin-top: 20px;
+}
+
+.contenedor-reubicacion h3 {
+    margin: 0 0 12px;
+    font-size: 20px;
+}
+
+.credito-reubicacion {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #163b29;
+    border: 1px solid #245b40;
+    border-radius: 10px;
+    padding: 16px;
+    margin: 20px 0;
+}
+
+.credito-reubicacion span {
+    color: #a5dfbe;
+    font-size: 14px;
+}
+
+.credito-reubicacion strong {
+    color: #00dc78;
+    font-size: 26px;
+}
+
+.funcion-reubicacion-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    background: #292929;
+    border: 1px solid #444;
+    border-radius: 10px;
+    padding: 18px;
+    margin-top: 15px;
+}
+
+.funcion-reubicacion-datos h4 {
+    margin: 0 0 14px;
+    font-size: 19px;
+    color: #fff;
+}
+
+.funcion-reubicacion-datos p {
+    margin: 8px 0;
+    color: #d0d0d0;
+    font-size: 14px;
+}
+
+.funcion-reubicacion-datos strong {
+    color: #ff9696;
+}
+
+.butacas-disponibles {
+    display: inline-block;
+    background: #163b29;
+    color: #00dc78;
+    border-radius: 6px;
+    padding: 6px 12px;
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+@media (max-width: 650px) {
+
+    .funcion-reubicacion-item {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .contenedor-reubicacion {
+        padding: 15px;
+    }
+
+    .btn-reubicacion {
+        width: 100%;
+    }
+}
+
+/* BOTÓN SELECCIONAR FUNCIÓN - RF39 */
+
+.btn-seleccionar-funcion {
+    background: #163b29;
+    color: #00dc78;
+    border: 1px solid #00dc78;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-seleccionar-funcion:hover {
+    background: #00dc78;
+    color: #163b29;
+}
+
+@media (max-width: 650px) {
+
+    .btn-seleccionar-funcion {
+        width: 100%;
+    }
+}

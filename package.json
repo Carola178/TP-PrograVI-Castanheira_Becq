@@ -19,7 +19,10 @@
     "@angular/router": "^22.1.0",
     "@supabase/supabase-js": "^2.118.0",
     "bootstrap-icons": "^1.13.2",
+    "chart.js": "^4.6.2",
+    "exceljs": "^4.4.0",
     "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "qrcode": "^1.5.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"

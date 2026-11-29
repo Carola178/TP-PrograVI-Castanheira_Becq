@@ -1,4 +1,4 @@
-<div class="admin-container">
+<div class="admin-page">
 
     <h2>Gestión de Funciones</h2>
 
@@ -6,8 +6,8 @@
     <div
         *ngIf="mensajeRespuesta"
         [ngClass]="mensajeRespuesta.exito
-        ? 'alert alert-success'
-        : 'alert alert-danger'">
+            ? 'alert alert-success'
+            : 'alert alert-danger'">
 
         {{ mensajeRespuesta.texto }}
 
@@ -15,439 +15,420 @@
 
     <!-- Formulario -->
     <div class="card-item">
-
         <div class="card-body">
 
-        <h4>Agregar Nueva Función</h4>
+            <h4>Agregar Nueva Función</h4>
 
-        <form
-            (ngSubmit)="guardarFuncion()"
-            class="grid-form">
+            <form (ngSubmit)="guardarFuncion()" class="grid-form">
 
-            <!-- Película -->
-            <div class="form-group full-width">
+                <!-- Película -->
+                <div class="form-group full-width">
+                    <label>Película (*)</label>
 
-            <label>Película (*)</label>
+                    <select
+                        [(ngModel)]="nuevaFuncion.pelicula_id"
+                        name="pelicula_id"
+                        required>
 
-            <select
-                [(ngModel)]="nuevaFuncion.pelicula_id"
-                name="pelicula_id"
-                required>
+                        <option [ngValue]="0" disabled>
+                            Seleccionar película
+                        </option>
 
-                <option [ngValue]="0" disabled>
-                Seleccionar película
-                </option>
+                        <option
+                            *ngFor="let pelicula of peliculas"
+                            [ngValue]="pelicula.id">
 
-                <option
-                *ngFor="let pelicula of peliculas"
-                [ngValue]="pelicula.id">
+                            {{ pelicula.titulo }}
 
-                {{ pelicula.titulo }}
+                        </option>
 
-                </option>
+                    </select>
+                </div>
 
-            </select>
+                <!-- Asignación automática de sala -->
+                <div class="form-group">
+                    <label>Sala</label>
 
-            </div>
+                    <input
+                        type="text"
+                        value="Asignación automática"
+                        readonly>
 
-            <!-- Asignación automática de sala -->
-            <div class="form-group">
+                    <small class="info-sala">
+                        El sistema asignará una sala disponible,
+                        respetando los 30 minutos entre funciones.
+                    </small>
+                </div>
 
-            <label>Sala</label>
+                <!-- Fecha -->
+                <div class="form-group">
+                    <label>Fecha de Función (*)</label>
 
-            <input
-                type="text"
-                value="Asignación automática"
-                readonly>
+                    <input
+                        type="date"
+                        [(ngModel)]="nuevaFuncion.fecha"
+                        name="fecha"
+                        required>
+                </div>
 
-            <small class="info-sala">
-                El sistema asignará una sala disponible,
-                respetando los 30 minutos entre funciones.
-            </small>
-            </div>
+                <!-- Horario -->
+                <div class="form-group">
+                    <label>Horario (*)</label>
 
+                    <input
+                        type="time"
+                        [(ngModel)]="nuevaFuncion.horario"
+                        name="horario"
+                        required>
+                </div>
 
-            <!-- Fecha -->
-            <div class="form-group">
+                <!-- Estado inicial -->
+                <div class="form-group">
+                    <label>Estado Inicial</label>
 
-            <label>Fecha de Función (*)</label>
+                    <input
+                        type="text"
+                        value="ACTIVA"
+                        readonly>
+                </div>
 
-            <input
-                type="date"
-                [(ngModel)]="nuevaFuncion.fecha"
-                name="fecha"
-                required>
+                <!-- Botones -->
+                <div class="acciones-formulario full-width">
 
-            </div>
+                    <button
+                        type="submit"
+                        class="btn-primary"
+                        [disabled]="cargando">
 
-            <!-- Horario -->
-            <div class="form-group">
+                        {{ cargando
+                            ? 'Procesando...'
+                            : 'Crear Función' }}
 
-            <label>Horario (*)</label>
+                    </button>
 
-            <input
-                type="time"
-                [(ngModel)]="nuevaFuncion.horario"
-                name="horario"
-                required>
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        [disabled]="cargando"
+                        (click)="limpiarFormulario()">
 
-            </div>
+                        Limpiar
 
-            <!-- Estado inicial -->
-            <div class="form-group">
+                    </button>
 
-            <label>Estado Inicial</label>
+                </div>
 
-            <input
-                type="text"
-                value="ACTIVA"
-                readonly>
-
-            </div>
-
-            <!-- Botones -->
-            <div class="acciones-formulario full-width">
-
-            <button
-                type="submit"
-                class="btn-primary"
-                [disabled]="cargando">
-
-                {{ cargando
-                ? 'Procesando...'
-                : 'Crear Función' }}
-
-            </button>
-
-            <button
-                type="button"
-                class="btn-secondary"
-                [disabled]="cargando"
-                (click)="limpiarFormulario()">
-
-                Limpiar
-
-            </button>
-
-            </div>
-
-        </form>
+            </form>
 
         </div>
-
     </div>
 
-<!-- Listado de funciones -->
+    <!-- Listado de funciones -->
+    <div class="card-item">
+        <div class="card-body">
 
-<div class="card-item">
+            <div class="admin-encabezado">
 
-    <div class="card-body">
+                <h4>Funciones Programadas</h4>
 
-        <div class="encabezado-funciones">
+                <button
+                    type="button"
+                    class="admin-btn"
+                    [disabled]="cargandoListaEspera || cargando"
+                    (click)="cargarCantidadesListaEspera()">
 
-            <h4>Funciones Programadas</h4>
+                    {{ cargandoListaEspera
+                        ? 'Actualizando...'
+                        : 'Actualizar lista de espera' }}
 
-            <button
-                type="button"
-                class="btn-actualizar-espera"
-                [disabled]="cargandoListaEspera || cargando"
-                (click)="cargarCantidadesListaEspera()">
+                </button>
 
-                {{ cargandoListaEspera
-                    ? 'Actualizando...'
-                    : 'Actualizar lista de espera' }}
+            </div>
 
-            </button>
+            <!-- Error de lista de espera -->
+            <p
+                *ngIf="errorListaEspera"
+                class="alert alert-danger">
 
-        </div>
+                {{ errorListaEspera }}
 
-        <!-- Error de lista de espera -->
+            </p>
 
-        <p *ngIf="errorListaEspera"
-           class="error-lista-espera">
+            <div class="tabla-responsive">
 
-            {{ errorListaEspera }}
+                <table
+                    class="data-table"
+                    *ngIf="funciones.length > 0; else sinFunciones">
 
-        </p>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Película</th>
+                            <th>Sala</th>
+                            <th>Fecha</th>
+                            <th>Horario</th>
+                            <th>Estado</th>
+                            <th>Lista de espera</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
 
-        <div class="tabla-responsive">
+                    <tbody>
 
-            <table
-                class="data-table"
-                *ngIf="funciones.length > 0; else sinFunciones">
+                        <tr *ngFor="let funcion of funciones">
 
-                <thead>
+                            <td>{{ funcion.id }}</td>
 
-                    <tr>
-                        <th>ID</th>
-                        <th>Película</th>
-                        <th>Sala</th>
-                        <th>Fecha</th>
-                        <th>Horario</th>
-                        <th>Estado</th>
-                        <th>Lista de espera</th>
-                        <th>Acciones</th>
-                    </tr>
+                            <td>
+                                {{ obtenerTituloPelicula(funcion.pelicula_id) }}
+                            </td>
 
-                </thead>
+                            <td>{{ funcion.sala }}</td>
 
-                <tbody>
+                            <td>
+                                {{ funcion.fecha.split('-').reverse().join('/') }}
+                            </td>
 
-                    <tr *ngFor="let funcion of funciones">
+                            <td>
+                                {{ funcion.horario.slice(0, 5) }} hs
+                            </td>
 
-                        <td>{{ funcion.id }}</td>
-
-                        <td>
-                            {{ obtenerTituloPelicula(funcion.pelicula_id) }}
-                        </td>
-
-                        <td>{{ funcion.sala }}</td>
-
-                        <td>
-                            {{ funcion.fecha.split('-').reverse().join('/') }}
-                        </td>
-
-                        <td>
-                            {{ funcion.horario.slice(0, 5) }} hs
-                        </td>
-
-                        <!-- ESTADO DE LA FUNCIÓN -->
-
-                        <td>
-
-                            <span
-                                class="estado"
-                                [ngClass]="{
-                                    'estado-activa': funcion.estado === 'ACTIVA',
-                                    'estado-suspendida': funcion.estado === 'SUSPENDIDA',
-                                    'estado-cancelada': funcion.estado === 'CANCELADA'
-                                }">
-
-                                {{ funcion.estado }}
-
-                            </span>
-
-                        </td>
-
-                        <!-- LISTA DE ESPERA - RF36 -->
-
-                        <td class="celda-lista-espera">
-
-                            <span *ngIf="cargandoListaEspera"
-                                  class="sin-usuarios-espera">
-
-                                Consultando...
-
-                            </span>
-
-                            <span *ngIf="!cargandoListaEspera
-                                        && errorListaEspera"
-                                  class="sin-usuarios-espera">
-
-                                No disponible
-
-                            </span>
-
-                            <ng-container
-                                *ngIf="!cargandoListaEspera
-                                       && !errorListaEspera">
+                            <!-- Estado de la función -->
+                            <td>
 
                                 <span
-                                    class="cantidad-lista-espera"
-                                    [class.con-usuarios-espera]="
-                                        obtenerCantidadListaEspera(funcion.id) > 0
-                                    "
-                                    [class.sin-usuarios-espera]="
-                                        obtenerCantidadListaEspera(funcion.id) === 0
-                                    ">
+                                    class="estado"
+                                    [ngClass]="{
+                                        'estado-activa': funcion.estado === 'ACTIVA',
+                                        'estado-suspendida': funcion.estado === 'SUSPENDIDA',
+                                        'estado-cancelada': funcion.estado === 'CANCELADA'
+                                    }">
 
-                                    {{ obtenerCantidadListaEspera(funcion.id) }}
-
-                                    {{ obtenerCantidadListaEspera(funcion.id) === 1
-                                        ? 'usuario'
-                                        : 'usuarios' }}
+                                    {{ funcion.estado }}
 
                                 </span>
 
-                            </ng-container>
+                            </td>
 
-                        </td>
-                        <!-- ACCIONES ADMINISTRATIVAS - RF38 -->
-                        <td class="celda-acciones">
+                            <!-- Lista de espera - RF36 -->
+                            <td class="celda-lista-espera">
 
-                            <div
-                                class="acciones-funcion"
-                                *ngIf="funcion.estado === 'ACTIVA'; else sinAcciones">
+                                <span
+                                    *ngIf="cargandoListaEspera"
+                                    class="sin-usuarios-espera">
 
-                                <button
-                                    type="button"
-                                    class="btn-suspender"
-                                    [disabled]="procesandoCancelacion || cargando"
-                                    (click)="abrirModalConfirmacion(funcion, 'SUSPENDIDA')">
+                                    Consultando...
 
-                                    Suspender
-
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="btn-cancelar-funcion"
-                                    [disabled]="procesandoCancelacion || cargando"
-                                    (click)="abrirModalConfirmacion(funcion, 'CANCELADA')">
-
-                                    Cancelar
-
-                                </button>
-
-                            </div>
-
-                            <ng-template #sinAcciones>
-
-                                <span class="sin-acciones">
-                                    Sin acciones disponibles
                                 </span>
 
-                            </ng-template>
+                                <span
+                                    *ngIf="!cargandoListaEspera && errorListaEspera"
+                                    class="sin-usuarios-espera">
 
-                        </td>
+                                    No disponible
 
-                    </tr>
+                                </span>
 
-                </tbody>
+                                <ng-container
+                                    *ngIf="!cargandoListaEspera && !errorListaEspera">
 
-            </table>
+                                    <span
+                                        class="cantidad-lista-espera"
+                                        [class.con-usuarios-espera]="
+                                            obtenerCantidadListaEspera(funcion.id) > 0
+                                        "
+                                        [class.sin-usuarios-espera]="
+                                            obtenerCantidadListaEspera(funcion.id) === 0
+                                        ">
+
+                                        {{ obtenerCantidadListaEspera(funcion.id) }}
+
+                                        {{ obtenerCantidadListaEspera(funcion.id) === 1
+                                            ? 'usuario'
+                                            : 'usuarios' }}
+
+                                    </span>
+
+                                </ng-container>
+
+                            </td>
+
+                            <!-- Acciones administrativas - RF38 -->
+                            <td class="celda-acciones">
+
+                                <div
+                                    class="acciones-funcion"
+                                    *ngIf="funcion.estado === 'ACTIVA'; else sinAcciones">
+
+                                    <button
+                                        type="button"
+                                        class="admin-btn-advertencia"
+                                        [disabled]="procesandoCancelacion || cargando"
+                                        (click)="abrirModalConfirmacion(funcion, 'SUSPENDIDA')">
+
+                                        Suspender
+
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="admin-btn-peligro"
+                                        [disabled]="procesandoCancelacion || cargando"
+                                        (click)="abrirModalConfirmacion(funcion, 'CANCELADA')">
+
+                                        Cancelar
+
+                                    </button>
+
+                                </div>
+
+                                <ng-template #sinAcciones>
+
+                                    <span class="sin-acciones">
+                                        Sin acciones disponibles
+                                    </span>
+
+                                </ng-template>
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <ng-template #sinFunciones>
+                <p>No hay funciones registradas.</p>
+            </ng-template>
 
         </div>
-
-        <ng-template #sinFunciones>
-
-            <p>No hay funciones registradas.</p>
-
-        </ng-template>
-
     </div>
 
-</div>
-
-
-<!-- MODAL DE CONFIRMACIÓN - RF38 -->
-
-<div
-    class="modal-overlay-rf38"
-    *ngIf="mostrarModalConfirmacion">
-
+    <!-- Modal de confirmación - RF38 -->
     <div
-        class="modal-confirmacion-rf38"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="titulo-modal-rf38">
+        class="admin-modal-overlay"
+        *ngIf="mostrarModalConfirmacion">
 
-        <h3 id="titulo-modal-rf38">
+        <div
+            class="admin-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-modal-rf38">
 
-            {{ estadoSeleccionado === 'CANCELADA'
-                ? 'Cancelar función'
-                : 'Suspender función' }}
+            <h3 id="titulo-modal-rf38">
 
-        </h3>
-
-        <ng-container *ngIf="funcionSeleccionada as funcion">
-
-            <p>
-                ¿Estás seguro de que deseas
                 {{ estadoSeleccionado === 'CANCELADA'
-                    ? 'cancelar'
-                    : 'suspender' }}
-                esta función?
-            </p>
+                    ? 'Cancelar función'
+                    : 'Suspender función' }}
 
-            <div class="detalle-funcion-modal">
+            </h3>
+
+            <ng-container *ngIf="funcionSeleccionada as funcion">
 
                 <p>
-                    <strong>Película:</strong>
-                    {{ obtenerTituloPelicula(funcion.pelicula_id) }}
+                    ¿Estás seguro de que deseas
+                    {{ estadoSeleccionado === 'CANCELADA'
+                        ? 'cancelar'
+                        : 'suspender' }}
+                    esta función?
                 </p>
 
-                <p>
-                    <strong>Sala:</strong>
-                    {{ funcion.sala }}
-                </p>
+                <div class="detalle-funcion-modal">
+
+                    <p>
+                        <strong>Película:</strong>
+                        {{ obtenerTituloPelicula(funcion.pelicula_id) }}
+                    </p>
+
+                    <p>
+                        <strong>Sala:</strong>
+                        {{ funcion.sala }}
+                    </p>
+
+                    <p>
+                        <strong>Fecha:</strong>
+                        {{ funcion.fecha.split('-').reverse().join('/') }}
+                    </p>
+
+                    <p>
+                        <strong>Horario:</strong>
+                        {{ funcion.horario.slice(0, 5) }} hs
+                    </p>
+
+                </div>
+
+            </ng-container>
+
+            <div class="admin-advertencia">
+
+                <strong>Importante:</strong>
+
+                <p>Esta operación realizará las siguientes acciones:</p>
+
+                <ul>
+                    <li>Cancelará las compras asociadas.</li>
+                    <li>Liberará todas las butacas.</li>
+                    <li>Devolverá el crédito a los usuarios registrados.</li>
+                    <li>Registrará los reembolsos pendientes de invitados.</li>
+                    <li>Restituirá el stock de Candy Bar no entregado.</li>
+                    <li>Cancelará la lista de espera.</li>
+                    <li>Generará notificaciones para los compradores registrados.</li>
+                </ul>
 
                 <p>
-                    <strong>Fecha:</strong>
-                    {{ funcion.fecha.split('-').reverse().join('/') }}
-                </p>
-
-                <p>
-                    <strong>Horario:</strong>
-                    {{ funcion.horario.slice(0, 5) }} hs
+                    <strong>
+                        Esta operación no puede deshacerse desde este panel.
+                    </strong>
                 </p>
 
             </div>
 
-        </ng-container>
+            <!-- Error de cancelación -->
+            <div
+                *ngIf="errorCancelacion"
+                class="alert alert-danger"
+                role="alert">
 
-        <div class="advertencia-cancelacion">
+                {{ errorCancelacion }}
 
-            <strong>Importante:</strong>
+            </div>
 
-            <p>Esta operación realizará las siguientes acciones:</p>
+            <!-- Botones del modal -->
+            <div class="admin-modal-acciones">
 
-            <ul>
-                <li>Cancelará las compras asociadas.</li>
-                <li>Liberará todas las butacas.</li>
-                <li>Devolverá el crédito a los usuarios registrados.</li>
-                <li>Registrará los reembolsos pendientes de invitados.</li>
-                <li>Restituirá el stock de Candy Bar no entregado.</li>
-                <li>Cancelará la lista de espera.</li>
-                <li>Generará notificaciones para los compradores registrados.</li>
-            </ul>
+                <button
+                    type="button"
+                    class="btn-secondary"
+                    [disabled]="procesandoCancelacion"
+                    (click)="cerrarModalConfirmacion()">
 
-            <p>
-                <strong>Esta operación no puede deshacerse desde este panel.</strong>
-            </p>
+                    Volver
 
-        </div>
+                </button>
 
-        <div
-            *ngIf="errorCancelacion"
-            class="alert alert-danger"
-            role="alert">
+                <button
+                    type="button"
+                    [ngClass]="estadoSeleccionado === 'CANCELADA'
+                        ? 'admin-btn-peligro'
+                        : 'admin-btn-advertencia'"
+                    [disabled]="procesandoCancelacion || cargando"
+                    (click)="confirmarCancelacionFuncion()">
 
-            {{ errorCancelacion }}
+                    {{ procesandoCancelacion
+                        ? 'Procesando...'
+                        : estadoSeleccionado === 'CANCELADA'
+                            ? 'Confirmar cancelación'
+                            : 'Confirmar suspensión' }}
 
-        </div>
+                </button>
 
-        <div class="acciones-modal-rf38">
-
-            <button
-                type="button"
-                class="btn-secondary"
-                [disabled]="procesandoCancelacion"
-                (click)="cerrarModalConfirmacion()">
-
-                Volver
-
-            </button>
-
-            <button
-                type="button"
-                [ngClass]="estadoSeleccionado === 'CANCELADA'
-                    ? 'btn-cancelar-funcion'
-                    : 'btn-suspender'"
-                [disabled]="procesandoCancelacion || cargando"
-                (click)="confirmarCancelacionFuncion()">
-
-                {{ procesandoCancelacion
-                    ? 'Procesando...'
-                    : estadoSeleccionado === 'CANCELADA'
-                        ? 'Confirmar cancelación'
-                        : 'Confirmar suspensión' }}
-
-            </button>
+            </div>
 
         </div>
 
     </div>
 
 </div>
-        </div>

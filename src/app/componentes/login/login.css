@@ -1,205 +1,27 @@
-
 /* =========================================
-   CONTENEDOR GENERAL
+   ESTILOS PARTICULARES DEL LOGIN
 ========================================= */
 
 .login-layout {
-    display: grid;
-    grid-template-columns: 45% 55%;
     gap: 30px;
-    width: calc(100% - 40px);
-    max-width: 1100px;
     margin: 50px auto;
-    align-items: stretch;
 }
-
-/* =========================================
-   IMAGEN IZQUIERDA
-========================================= */
 
 .login-imagen {
-    position: relative;
-    min-width: 0;
     min-height: 560px;
-    overflow: hidden;
     border-radius: 12px;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
 }
-
-.login-imagen img {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 65% center;
-    display: block;
-}
-
-/* =========================================
-   FORMULARIO DERECHO
-========================================= */
 
 .login-formulario {
-    background-color: #b15151;
-    width: 100%;
-    min-width: 0;
-    margin: 0;
-    padding: 35px 45px;
     border-radius: 12px;
-    box-sizing: border-box;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-    font-family: Arial, sans-serif;
-    color: #333333;
-
     display: flex;
     flex-direction: column;
     justify-content: center;
 }
 
-.login-formulario h2 {
-    text-align: center;
-    margin-top: 0;
-    margin-bottom: 24px;
-    color: var(--color-superficie);
-    font-size: 30px;
-}
-
-/* =========================================
-   FORMULARIO
-========================================= */
-
-.login-formulario form {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-}
-
-.login-formulario .login-campo {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    width: 100%;
-}
-
-/* =========================================
-   LABELS
-========================================= */
-
-.login-formulario label {
-    font-size: 16px;
-    font-weight: bold;
-    color: #4A2020;
-}
-
-/* =========================================
-   INPUTS
-========================================= */
-
-.login-formulario input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 10px 12px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 15px;
-    font-family: inherit;
-    background-color: rgb(219, 186, 186);
-    color: #333333;
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.login-formulario input:focus {
-    border-color: var(--color-superficie);
-    box-shadow: 0 0 0 3px rgba(92, 24, 30, 0.15);
-}
-
-/* =========================================
-   VALIDACIONES
-========================================= */
-
-.login-formulario input.ng-invalid.ng-touched {
-    border: 1px solid var(--color-primario-hover);
-}
-
-.login-formulario .texto-error {
-    display: block;
-    width: 100%;
-    color: #5c1010;
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.4;
-    margin-top: 2px;
-}
-
-.login-formulario .error-banner {
-    background-color: #f8d7da;
-    color: #721c24;
-    padding: 10px;
-    border-radius: 6px;
-    border: 1px solid #f5c6cb;
-    text-align: center;
-    font-size: 14px;
-}
-
-/* =========================================
-   BOTONES GENERALES
-========================================= */
-
-.login-formulario button {
-    margin-top: 10px;
-    padding: 12px;
-    background-color: var(--color-superficie);
-    color: #ffffff;
-    border: none;
-    border-radius: 6px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.login-formulario button:hover:not(:disabled) {
-    background-color: var(--color-primario-hover);
-}
-
-.login-formulario button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-/* =========================================
-   BOTONES INGRESAR Y LIMPIAR
-========================================= */
-
-.login-formulario .login-acciones {
-    display: flex;
-    flex-direction: row;
-    align-items: stretch;
-    gap: 12px;
-    width: 100%;
-    margin-top: 10px;
-}
-
-.login-formulario .login-acciones button {
-    margin-top: 0;
-}
-
-.login-formulario .boton-ingresar {
-    flex: 1;
-    min-width: 0;
-}
-
-.login-formulario .boton-limpiar {
-    flex: 0 0 auto;
-    padding: 12px 18px;
-    font-size: 14px;
-    background-color: #874040;
-}
-
-/* =========================================
-   SEPARADOR
-========================================= */
+/* SEPARADOR */
 
 .login-formulario .divisor {
     width: 100%;
@@ -208,9 +30,7 @@
     margin: 25px 0 15px;
 }
 
-/* =========================================
-   CONTINUAR COMO INVITADO
-========================================= */
+/* CONTINUAR COMO INVITADO */
 
 .login-formulario .invitado-seccion {
     width: 100%;
@@ -222,125 +42,21 @@
     margin-top: 0;
 }
 
-/* =========================================
-   ENLACE AL REGISTRO
-========================================= */
-
-.login-formulario .texto-pregunta {
-    text-align: center;
-    margin: 20px 0 0;
-    color: #4A2020;
-    font-size: 14px;
-}
-
-.login-formulario .texto-pregunta a {
-    display: inline;
-    margin-left: 4px;
-    color: #4A2020;
-    font-size: 14px;
-    font-weight: bold;
-    text-decoration: underline;
-}
-
-.login-formulario .texto-pregunta a:hover {
-    color: #ffffff;
-}
-
-/* =========================================
-   MODAL DE BIENVENIDA
-========================================= */
-
-.modal-fondo {
-    position: fixed;
-    inset: 0;
-
-    background-color: rgba(0, 0, 0, 0.55);
-
-    /* Efecto de desenfoque del fondo */
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    z-index: 1000;
-}
-
-.modal-bienvenida {
-    background-color: var(--color-superficie);
-    color: #ffffff;
-    padding: 35px;
-    border-radius: 12px;
-    text-align: center;
-    font-family: Arial, sans-serif;
-    width: 100%;
-    max-width: 420px;
-    box-sizing: border-box;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
-}
-
-.modal-bienvenida h2 {
-    color: #ffffff;
-    font-size: 26px;
-    margin: 0 0 15px;
-}
-
-.modal-bienvenida p {
-    color: #dbbaba;
-    font-size: 16px;
-    margin: 0 0 20px;
-}
-
-.modal-bienvenida button {
-    background-color: var(--color-primario);
-    color: #ffffff;
-    border: none;
-    border-radius: 6px;
-    padding: 12px 30px;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.modal-bienvenida button:hover {
-    background-color: var(--color-primario-hover);
-}
-
-/* =========================================
-   RESPONSIVE - TABLETS
-========================================= */
+/* RESPONSIVE */
 
 @media (max-width: 900px) {
     .login-layout {
-        grid-template-columns: 40% 60%;
         gap: 20px;
-    }
-
-    .login-formulario {
-        padding: 30px 25px;
     }
 }
 
-/* =========================================
-   RESPONSIVE - CELULARES
-========================================= */
-
 @media (max-width: 768px) {
     .login-layout {
-        grid-template-columns: 1fr;
-        width: calc(100% - 30px);
         margin: 25px auto;
     }
 
     .login-imagen {
         min-height: 0;
-        height: 240px;
-    }
-
-    .login-formulario {
-        padding: 30px;
     }
 }
 
@@ -348,21 +64,5 @@
     .login-layout {
         gap: 15px;
         margin: 20px auto;
-    }
-
-    .login-imagen {
-        height: 180px;
-    }
-
-    .login-formulario {
-        padding: 22px;
-    }
-
-    .login-formulario h2 {
-        font-size: 23px;
-    }
-
-    .login-formulario label {
-        font-size: 14px;
     }
 }

@@ -50,17 +50,34 @@ export class Pelicula implements OnInit {
   ) {}
 
   async ngOnInit() {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.pelicula = await this.peliculaServicio.getPeliculaPorId(id);
-
-      if (this.pelicula) {
-        await this.cargarFunciones(Number(id));
-        await this.cargarResenias(Number(id));
+      const id = this.route.snapshot.paramMap.get('id');
+      const funcionId = this.route.snapshot.queryParamMap.get('funcionId');
+      const esReubicacion =
+          this.route.snapshot.queryParamMap.get('reubicacion') === 'true';
+      if (id) {
+          this.pelicula =
+              await this.peliculaServicio.getPeliculaPorId(id);
+          if (this.pelicula) {
+              await this.cargarFunciones(Number(id));
+              if (esReubicacion && funcionId) {
+                  const funcion = this.funciones.find(
+                      f => Number(f.id) === Number(funcionId)
+                          && f.estado === 'ACTIVA'
+                  );
+                  if (funcion) {
+                      this.seleccionarFecha(funcion.fecha);
+                      this.seleccionarFuncion(funcion);
+                      await this.iniciarCompra();
+                  } else {
+                      this.errorFunciones =
+                          'La función seleccionada ya no está disponible.';
+                  }
+              }
+              await this.cargarResenias(Number(id));
+          }
       }
-    }
-    this.cargando = false;
-    this.cdr.detectChanges();
+      this.cargando = false;
+      this.cdr.detectChanges();
   }
 
   async cargarFunciones(peliculaId: number): Promise<void> {

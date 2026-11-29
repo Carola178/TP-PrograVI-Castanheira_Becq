@@ -1,127 +1,153 @@
-<div class="admin-propuestas">
+<div class="admin-page">
 
-    <div class="encabezado">
-        <h1>Gestión de propuestas de películas</h1>
+    <h2>Gestión de propuestas de películas</h2>
 
-        <p>
-            Revisá las películas sugeridas por los usuarios
-            y decidí cuáles incorporar al cine.
-        </p>
-    </div>
+    <p class="admin-subtitulo">
+        Revisá las películas sugeridas por los usuarios
+        y decidí cuáles incorporar al cine.
+    </p>
 
-    <div class="filtros">
+    <!-- Filtros -->
+    <div class="admin-acciones">
 
         <button
             type="button"
-            [class.activo]="filtroActual === 'pendiente'"
-            (click)="cambiarFiltro('pendiente')"
-        >
+            class="admin-btn"
+            [class.seleccionado]="filtroActual === 'pendiente'"
+            (click)="cambiarFiltro('pendiente')">
+
             Pendientes ({{ cantidadPendientes }})
+
         </button>
 
         <button
             type="button"
-            [class.activo]="filtroActual === 'aceptada'"
-            (click)="cambiarFiltro('aceptada')"
-        >
+            class="admin-btn"
+            [class.seleccionado]="filtroActual === 'aceptada'"
+            (click)="cambiarFiltro('aceptada')">
+
             Aceptadas
+
         </button>
 
         <button
             type="button"
-            [class.activo]="filtroActual === 'rechazada'"
-            (click)="cambiarFiltro('rechazada')"
-        >
+            class="admin-btn"
+            [class.seleccionado]="filtroActual === 'rechazada'"
+            (click)="cambiarFiltro('rechazada')">
+
             Rechazadas
+
         </button>
 
         <button
             type="button"
-            [class.activo]="filtroActual === 'todas'"
-            (click)="cambiarFiltro('todas')"
-        >
+            class="admin-btn"
+            [class.seleccionado]="filtroActual === 'todas'"
+            (click)="cambiarFiltro('todas')">
+
             Todas
+
         </button>
 
     </div>
 
-    <p *ngIf="mensajeError" class="mensaje-error">
+    <!-- Mensajes de error y éxito -->
+
+    <div *ngIf="mensajeError" class="alert alert-danger">
         {{ mensajeError }}
-    </p>
+    </div>
 
-    <p *ngIf="mensajeExito" class="mensaje-exito">
+    <div *ngIf="mensajeExito" class="alert alert-success">
         {{ mensajeExito }}
-    </p>
+    </div>
 
-    <div *ngIf="cargando" class="mensaje">
+    <!-- Mensaje de carga -->
+
+    <div *ngIf="cargando" class="admin-card mensaje">
         Cargando propuestas...
     </div>
 
+    <!-- Sin propuestas -->
+
     <div
         *ngIf="!cargando && propuestasFiltradas.length === 0"
-        class="mensaje"
-    >
+        class="admin-card mensaje">
+
         No hay propuestas para mostrar en esta categoría.
+
     </div>
+
+    <!-- Listado de propuestas -->
 
     <div
         *ngIf="!cargando && propuestasFiltradas.length > 0"
-        class="lista-propuestas"
-    >
+        class="lista-propuestas">
 
         <div
             *ngFor="let propuesta of propuestasFiltradas"
-            class="tarjeta-propuesta"
-        >
+            class="admin-card tarjeta-propuesta">
 
-            <div class="tarjeta-encabezado">
+            <!-- Encabezado de la propuesta -->
 
-                <h2>{{ propuesta.titulo }}</h2>
+            <div class="admin-encabezado tarjeta-encabezado">
+
+                <h3>{{ propuesta.titulo }}</h3>
 
                 <span
                     class="estado"
-                    [ngClass]="propuesta.estado"
-                >
+                    [ngClass]="{
+                        'estado-suspendida': propuesta.estado === 'pendiente',
+                        'estado-activa': propuesta.estado === 'aceptada',
+                        'estado-cancelada': propuesta.estado === 'rechazada'
+                    }">
+
                     {{ propuesta.estado }}
+
                 </span>
 
             </div>
 
+            <!-- Detalle de la propuesta -->
+
             <div class="detalle">
 
-                <h3>Descripción</h3>
+                <h4>Descripción</h4>
+
                 <p>{{ propuesta.descripcion }}</p>
 
-                <h3>Justificación</h3>
+                <h4>Justificación</h4>
+
                 <p>{{ propuesta.justificacion }}</p>
 
             </div>
 
+            <!-- Acciones administrativas -->
+
             <div
                 *ngIf="propuesta.estado === 'pendiente'"
-                class="acciones"
-            >
+                class="acciones-formulario acciones-propuesta">
 
                 <button
                     type="button"
                     class="boton-aceptar"
                     [disabled]="procesandoId !== null"
-                    (click)="cambiarEstado(propuesta, 'aceptada')"
-                >
-                    {{
-                        procesandoId === propuesta.id
-                            ? 'Procesando...'
-                            : 'Aceptar propuesta'
-                    }}
+                    (click)="cambiarEstado(propuesta, 'aceptada')">
+
+                    {{ procesandoId === propuesta.id
+                        ? 'Procesando...'
+                        : 'Aceptar propuesta' }}
+
                 </button>
 
                 <button
                     type="button"
-                    class="boton-rechazar"
+                    class="admin-btn-peligro"
                     [disabled]="procesandoId !== null"
-                    (click)="cambiarEstado(propuesta, 'rechazada')"
-                >
+                    (click)="cambiarEstado(propuesta, 'rechazada')">
+
                     Rechazar propuesta
+
                 </button>
 
             </div>

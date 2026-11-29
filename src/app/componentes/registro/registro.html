@@ -1,4 +1,3 @@
-
 <div class="registro-layout">
 
     <!-- IZQUIERDA: IMAGEN DEL CINE -->
@@ -19,6 +18,12 @@
         >
 
             <h2>Registro de usuarios</h2>
+
+            @if (errorMessage() && !mostrarModalRegistro()) {
+                <div class="error-banner" role="alert">
+                    {{ errorMessage() }}
+                </div>
+            }
 
             <!-- NOMBRE -->
             <div>
@@ -167,38 +172,49 @@
                 >
             </div>
 
-            <!-- CONTRASEÑA -->
-            <div>
-                <label for="password">Password</label>
+                <!-- CONTRASEÑA -->
 
-                <input
-                    type="password"
-                    id="password"
-                    formControlName="password"
-                    placeholder="••••••••"
-                >
-            </div>
+                <div>
+                    <label for="password">Contraseña</label>
+                    <div class="password-contenedor">
+                        <input
+                            [type]="mostrarPassword ? 'text' : 'password'"
+                            id="password"
+                            formControlName="password"
+                            placeholder="••••••••"
+                            [class.input-error]="campoInvalido('password')"
+                        >
+                        <button
+                            type="button"
+                            class="boton-ojo"
+                            (click)="alternarPassword()">
+                            {{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}
+                        </button>
+                    </div>
+                    <small
+                        *ngIf="campoInvalido('password')"
+                        class="mensaje-error">
+                        {{ obtenerError('password') }}
+                    </small>
+                </div>
 
 
-            <!-- BOTONES -->
-            <div class="registro-acciones">
-
-                <button
-                    type="submit"
-                    class="boton-crear"
-                    [disabled]="!registroModel.valid"
-                >
-                    Crear cuenta
-                </button>
-
-                <button
-                    type="reset"
-                    class="boton-limpiar"
-                >
-                    Limpiar
-                </button>
-
-            </div>
+                <!-- BOTONES -->
+                <div class="registro-acciones">
+                    <button
+                        type="submit"
+                        class="boton-crear"
+                        [disabled]="registroModel.invalid || registrando() || mostrarModalRegistro()">
+                        {{ registrando() ? 'Creando cuenta...' : 'Crear cuenta' }}
+                    </button>
+                    <button
+                        type="reset"
+                        class="boton-limpiar"
+                        [disabled]="registrando() || mostrarModalRegistro()"
+                        (click)="errorMessage.set(null)">
+                        Limpiar
+                    </button>
+                </div>
 
             <!-- ENLACE AL LOGIN -->
             <p class="registro-login">
@@ -211,4 +227,43 @@
     </div> 
 </div> 
 
-<app-modal-bienvenida *ngIf="mostrarModalBienvenida"></app-modal-bienvenida>
+<!-- MODAL DE REGISTRO EXITOSO -->
+
+@if (mostrarModalRegistro()) {
+    <div class="modal-fondo">
+        <div class="modal-bienvenida"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="titulo-registro">
+
+            <h2 id="titulo-registro">
+                ¡Registro exitoso!
+            </h2>
+            <p>
+                Tu cuenta fue creada correctamente.
+            </p>
+            @if (confirmacionPendiente()) {
+                <p>
+                    Revisá tu correo electrónico para confirmar
+                    tu cuenta antes de iniciar sesión.
+                </p>
+            } @else {
+                <p>
+                    Ya podés iniciar sesión y disfrutar de todas
+                    las funcionalidades de Cine Americano.
+                </p>
+            }
+            @if (errorMessage()) {
+                <p role="alert">
+                    {{ errorMessage() }}
+                </p>
+            }
+            <button
+                type="button"
+                [disabled]="registrando()"
+                (click)="continuarAlLogin()">
+                {{ registrando() ? 'Continuando...' : 'Iniciar sesión' }}
+            </button>
+        </div>
+    </div>
+}

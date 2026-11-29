@@ -112,263 +112,413 @@
 
         </div>
 
-<!-- MIS NOTIFICACIONES - RF38 -->
+        <!-- MIS NOTIFICACIONES - RF38 -->
 
-<section class="tarjeta-perfil">
+        <section class="tarjeta-perfil">
 
-    <div class="notificaciones-encabezado">
+            <div class="notificaciones-encabezado">
 
-        <h2>🔔 Mis notificaciones</h2>
-
-        <span
-            *ngIf="cantidadNotificacionesSinLeer > 0"
-            class="contador-notificaciones">
-
-            {{ cantidadNotificacionesSinLeer }} sin leer
-
-        </span>
-
-    </div>
-
-    <p class="texto-secundario">
-        Consultá las novedades relacionadas con tus compras
-        y funciones.
-    </p>
-
-    <!-- CARGANDO -->
-
-    <div *ngIf="cargandoNotificaciones"
-         class="carga-notificaciones">
-
-        <div class="spinner"></div>
-
-        <p>Cargando notificaciones...</p>
-
-    </div>
-
-    <!-- ERROR -->
-
-    <p *ngIf="errorNotificaciones"
-       class="mensaje-error">
-
-        {{ errorNotificaciones }}
-
-    </p>
-
-    <!-- SIN NOTIFICACIONES -->
-
-    <p *ngIf="!cargandoNotificaciones
-              && !errorNotificaciones
-              && notificaciones.length === 0"
-       class="texto-secundario">
-
-        Actualmente no tenés notificaciones.
-
-    </p>
-
-    <!-- LISTADO DE NOTIFICACIONES -->
-
-    <ng-container *ngIf="!cargandoNotificaciones">
-
-        <div
-            *ngFor="let notificacion of notificaciones"
-            class="notificacion-item"
-            [class.notificacion-no-leida]="!notificacion.leida">
-
-            <div class="notificacion-encabezado">
-
-                <h3>{{ notificacion.titulo }}</h3>
+                <h2>🔔 Mis notificaciones</h2>
 
                 <span
-                    class="estado-notificacion"
-                    [class.sin-leer]="!notificacion.leida">
+                    *ngIf="cantidadNotificacionesSinLeer > 0"
+                    class="contador-notificaciones">
 
-                    {{ notificacion.leida
-                        ? 'Leída'
-                        : 'Sin leer' }}
+                    {{ cantidadNotificacionesSinLeer }} sin leer
 
                 </span>
 
             </div>
 
-            <p class="notificacion-mensaje">
-
-                {{ notificacion.mensaje }}
-
+            <p class="texto-secundario">
+                Consultá las novedades relacionadas con tus compras
+                y funciones.
             </p>
 
-            <!-- CRÉDITO ACREDITADO -->
+            <!-- CARGANDO NOTIFICACIONES -->
 
             <div
-                *ngIf="(notificacion.credito_acreditado ?? 0) > 0"
-                class="notificacion-credito">
+                *ngIf="cargandoNotificaciones"
+                class="carga-notificaciones">
 
-                <span>Crédito acreditado</span>
+                <div class="spinner"></div>
 
-                <strong>
-                    {{ notificacion.credito_acreditado
-                        | currency:'ARS':'$':'1.2-2' }}
-                </strong>
+                <p>Cargando notificaciones...</p>
 
             </div>
 
-            <!-- FECHA -->
+            <!-- ERROR NOTIFICACIONES -->
 
-            <p class="notificacion-fecha">
+            <p
+                *ngIf="errorNotificaciones"
+                class="mensaje-error">
 
-                {{ notificacion.created_at
-                    | date:'dd/MM/yyyy HH:mm' }}
+                {{ errorNotificaciones }}
 
             </p>
 
-            <!-- ACCIONES -->
+            <!-- SIN NOTIFICACIONES -->
 
-            <div class="acciones-notificacion">
+            <p
+                *ngIf="!cargandoNotificaciones
+                       && !errorNotificaciones
+                       && notificaciones.length === 0"
+                class="texto-secundario">
 
-                <button
-                    *ngIf="!notificacion.leida"
-                    type="button"
-                    class="btn-marcar-leida"
-                    [disabled]="marcandoNotificacion !== null"
-                    (click)="marcarComoLeida(notificacion)">
+                Actualmente no tenés notificaciones.
 
-                    {{ marcandoNotificacion === notificacion.id
-                        ? 'Procesando...'
-                        : 'Marcar como leída' }}
+            </p>
 
-                </button>
+            <!-- LISTADO DE NOTIFICACIONES -->
 
-            </div>
+            <ng-container *ngIf="!cargandoNotificaciones">
 
-        </div>
+                <div
+                    *ngFor="let notificacion of notificaciones"
+                    class="notificacion-item"
+                    [class.notificacion-no-leida]="!notificacion.leida">
 
-    </ng-container>
+                    <div class="notificacion-encabezado">
 
-</section>
+                        <h3>{{ notificacion.titulo }}</h3>
+
+                        <span
+                            class="estado-notificacion"
+                            [class.sin-leer]="!notificacion.leida">
+
+                            {{ notificacion.leida
+                                ? 'Leída'
+                                : 'Sin leer' }}
+
+                        </span>
+
+                    </div>
+
+                    <p class="notificacion-mensaje">
+
+                        {{ notificacion.mensaje }}
+
+                    </p>
+
+                    <!-- CRÉDITO ACREDITADO -->
+
+                    <div
+                        *ngIf="(notificacion.credito_acreditado ?? 0) > 0"
+                        class="notificacion-credito">
+
+                        <span>Crédito acreditado</span>
+
+                        <strong>
+                            {{ notificacion.credito_acreditado
+                                | currency:'ARS':'$':'1.2-2' }}
+                        </strong>
+
+                    </div>
+
+                    <!-- FECHA DE NOTIFICACIÓN -->
+
+                    <p class="notificacion-fecha">
+
+                        {{ notificacion.created_at
+                            | date:'dd/MM/yyyy HH:mm' }}
+
+                    </p>
+
+                    <!-- ACCIONES DE NOTIFICACIÓN -->
+
+                    <div class="acciones-notificacion">
+
+                        <button
+                            *ngIf="!notificacion.leida"
+                            type="button"
+                            class="btn-marcar-leida"
+                            [disabled]="marcandoNotificacion !== null"
+                            (click)="marcarComoLeida(notificacion)">
+
+                            {{ marcandoNotificacion === notificacion.id
+                                ? 'Procesando...'
+                                : 'Marcar como leída' }}
+
+                        </button>
+
+                        <!-- BOTÓN REUBICACIÓN - RF39 -->
+
+                        <button
+                            *ngIf="puedeReubicarse(notificacion)"
+                            type="button"
+                            class="btn-reubicacion"
+                            [disabled]="cargandoReubicacion"
+                            (click)="verFuncionesReubicacion(notificacion)">
+
+                            {{ notificacionReubicacion === notificacion.id
+                                ? 'Ocultar funciones'
+                                : 'Reubicarme en otra función' }}
+
+                        </button>
+
+                    </div>
+
+                    <!-- FUNCIONES ALTERNATIVAS - RF39 -->
+
+                    <div
+                        *ngIf="notificacionReubicacion === notificacion.id"
+                        class="contenedor-reubicacion">
+
+                        <h3>Funciones disponibles</h3>
+
+                        <p class="texto-secundario">
+                            Elegí otra función de la misma película
+                            y utilizá tu crédito disponible para
+                            realizar una nueva compra.
+                        </p>
+
+                        <!-- CRÉDITO DISPONIBLE -->
+
+                        <div class="credito-reubicacion">
+
+                            <span>Tu crédito disponible</span>
+
+                            <strong>
+                                {{ creditoDisponible
+                                    | currency:'ARS':'$':'1.2-2' }}
+                            </strong>
+
+                        </div>
+
+                        <!-- CARGANDO FUNCIONES -->
+
+                        <div
+                            *ngIf="cargandoReubicacion"
+                            class="carga-notificaciones">
+
+                            <div class="spinner"></div>
+
+                            <p>Buscando funciones disponibles...</p>
+
+                        </div>
+
+                        <!-- ERROR DE REUBICACIÓN -->
+
+                        <p
+                            *ngIf="errorReubicacion"
+                            class="mensaje-error">
+
+                            {{ errorReubicacion }}
+
+                        </p>
+
+                        <!-- SIN FUNCIONES DISPONIBLES -->
+
+                        <p
+                            *ngIf="!cargandoReubicacion
+                                   && !errorReubicacion
+                                   && funcionesReubicacion.length === 0"
+                            class="texto-secundario">
+
+                            Actualmente no hay otras funciones
+                            disponibles para esta película.
+
+                        </p>
+
+                        <!-- LISTADO DE FUNCIONES ALTERNATIVAS -->
+
+                        <ng-container
+                            *ngIf="!cargandoReubicacion
+                                   && !errorReubicacion">
+
+                            <div
+                                *ngFor="let funcion of funcionesReubicacion"
+                                class="funcion-reubicacion-item">
+
+                                <div class="funcion-reubicacion-datos">
+
+                                    <h4>{{ funcion.titulo }}</h4>
+
+                                    <p>
+                                        <strong>Fecha:</strong>
+
+                                        {{ funcion.fecha
+                                            | date:'dd/MM/yyyy':'UTC' }}
+                                    </p>
+
+                                    <p>
+                                        <strong>Horario:</strong>
+
+                                        {{ funcion.horario | slice:0:5 }} hs
+                                    </p>
+
+                                    <p>
+                                        <strong>Sala:</strong>
+
+                                        {{ funcion.sala }}
+                                    </p>
+
+                                    <span class="butacas-disponibles">
+
+                                        {{ funcion.butacas_disponibles }}
+                                        butacas disponibles
+
+                                    </span>
+
+                                </div>
+                                    <button
+                                        type="button"
+                                        class="btn-seleccionar-funcion"
+                                        (click)="seleccionarFuncionReubicacion(funcion)">
+                                        Seleccionar función →
+                                    </button>
+                            </div>
+
+                        </ng-container>
+
+                    </div>
+
+                </div>
+
+            </ng-container>
+
+        </section>
+
         <!-- MIS LISTAS DE ESPERA - RF35 -->
 
-<section class="tarjeta-perfil">
+        <section class="tarjeta-perfil">
 
-    <h2>Mis listas de espera</h2>
+            <h2>Mis listas de espera</h2>
 
-    <p class="texto-secundario">
-        Consultá las funciones en las que estás esperando
-        una butaca disponible.
-    </p>
+            <p class="texto-secundario">
+                Consultá las funciones en las que estás esperando
+                una butaca disponible.
+            </p>
 
-    <!-- CARGANDO -->
+            <!-- CARGANDO LISTAS DE ESPERA -->
 
-    <div *ngIf="cargandoListasEspera"
-         class="carga-listas-espera">
+            <div
+                *ngIf="cargandoListasEspera"
+                class="carga-listas-espera">
 
-        <div class="spinner"></div>
-        <p>Cargando listas de espera...</p>
+                <div class="spinner"></div>
 
-    </div>
-
-    <!-- ERROR -->
-
-    <p *ngIf="errorListasEspera"
-       class="mensaje-error">
-
-        {{ errorListasEspera }}
-
-    </p>
-
-    <!-- SIN INSCRIPCIONES -->
-
-    <p *ngIf="!cargandoListasEspera
-              && !errorListasEspera
-              && listasEspera.length === 0"
-       class="texto-secundario">
-
-        Actualmente no estás inscripto en ninguna
-        lista de espera.
-
-    </p>
-
-    <!-- LISTAS DE ESPERA -->
-
-    <ng-container *ngIf="!cargandoListasEspera
-                        && !errorListasEspera">
-
-        <div *ngFor="let lista of listasEspera"
-             class="lista-espera-item">
-
-            <div class="lista-espera-encabezado">
-
-                <h3>{{ lista.titulo }}</h3>
-
-                <span class="estado-espera"
-                      [class.en-espera]="lista.estado === 'EN_ESPERA'">
-
-                    {{ lista.estado === 'EN_ESPERA'
-                        ? 'En espera'
-                        : lista.estado }}
-
-                </span>
+                <p>Cargando listas de espera...</p>
 
             </div>
 
-            <div class="lista-espera-contenido">
+            <!-- ERROR LISTAS DE ESPERA -->
 
-                <div class="lista-espera-datos">
+            <p
+                *ngIf="errorListasEspera"
+                class="mensaje-error">
 
-                    <p>
-                        <strong>Fecha:</strong>
-                        {{ lista.fecha | date:'dd/MM/yyyy':'UTC' }}
-                    </p>
-
-                    <p>
-                        <strong>Horario:</strong>
-                        {{ lista.horario }}
-                    </p>
-
-                    <p>
-                        <strong>Sala:</strong>
-                        {{ lista.sala }}
-                    </p>
-
-                </div>
-
-                <div class="posicion-espera"
-                     *ngIf="lista.estado === 'EN_ESPERA'">
-
-                    <span>Tu posición actual</span>
-
-                    <strong>#{{ lista.posicion }}</strong>
-
-                </div>
-
-            </div>
-
-            <p class="lista-espera-mensaje"
-               *ngIf="lista.estado === 'EN_ESPERA'">
-
-                Estás en la lista de espera de esta función.
+                {{ errorListasEspera }}
 
             </p>
 
-        </div>
+            <!-- SIN INSCRIPCIONES -->
 
-    </ng-container>
+            <p
+                *ngIf="!cargandoListasEspera
+                       && !errorListasEspera
+                       && listasEspera.length === 0"
+                class="texto-secundario">
 
-</section>
+                Actualmente no estás inscripto en ninguna
+                lista de espera.
+
+            </p>
+
+            <!-- LISTADO DE LISTAS DE ESPERA -->
+
+            <ng-container
+                *ngIf="!cargandoListasEspera
+                       && !errorListasEspera">
+
+                <div
+                    *ngFor="let lista of listasEspera"
+                    class="lista-espera-item">
+
+                    <div class="lista-espera-encabezado">
+
+                        <h3>{{ lista.titulo }}</h3>
+
+                        <span
+                            class="estado-espera"
+                            [class.en-espera]="lista.estado === 'EN_ESPERA'">
+
+                            {{ lista.estado === 'EN_ESPERA'
+                                ? 'En espera'
+                                : lista.estado }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="lista-espera-contenido">
+
+                        <div class="lista-espera-datos">
+
+                            <p>
+                                <strong>Fecha:</strong>
+
+                                {{ lista.fecha
+                                    | date:'dd/MM/yyyy':'UTC' }}
+                            </p>
+
+                            <p>
+                                <strong>Horario:</strong>
+
+                                {{ lista.horario }}
+                            </p>
+
+                            <p>
+                                <strong>Sala:</strong>
+
+                                {{ lista.sala }}
+                            </p>
+
+                        </div>
+
+                        <div
+                            class="posicion-espera"
+                            *ngIf="lista.estado === 'EN_ESPERA'">
+
+                            <span>Tu posición actual</span>
+
+                            <strong>#{{ lista.posicion }}</strong>
+
+                        </div>
+
+                    </div>
+
+                    <p
+                        class="lista-espera-mensaje"
+                        *ngIf="lista.estado === 'EN_ESPERA'">
+
+                        Estás en la lista de espera de esta función.
+
+                    </p>
+
+                </div>
+
+            </ng-container>
+
+        </section>
+
         <!-- HISTORIAL DE COMPRAS -->
 
         <section class="tarjeta-perfil">
 
             <h2>Mis compras</h2>
 
-            <p *ngIf="compras.length === 0"
-               class="texto-secundario">
+            <p
+                *ngIf="compras.length === 0"
+                class="texto-secundario">
 
                 Todavía no realizaste ninguna compra.
 
             </p>
 
-            <div *ngFor="let compra of compras"
-                 class="compra-item">
+            <div
+                *ngFor="let compra of compras"
+                class="compra-item">
 
                 <!-- ENCABEZADO DE LA COMPRA -->
 
@@ -379,12 +529,16 @@
                         <h3>Compra #{{ compra.id }}</h3>
 
                         <p class="texto-secundario">
-                            {{ compra.created_at | date:'dd/MM/yyyy HH:mm' }}
+
+                            {{ compra.created_at
+                                | date:'dd/MM/yyyy HH:mm' }}
+
                         </p>
 
-                        <span class="estado-compra"
-                              [class.confirmada]="compra.estado === 'CONFIRMADA'"
-                              [class.cancelada]="compra.estado === 'CANCELADA'">
+                        <span
+                            class="estado-compra"
+                            [class.confirmada]="compra.estado === 'CONFIRMADA'"
+                            [class.cancelada]="compra.estado === 'CANCELADA'">
 
                             {{ compra.estado }}
 
@@ -395,19 +549,26 @@
                     <div class="compra-importe">
 
                         <strong>
-                            {{ compra.total | currency:'ARS':'$':'1.0-2' }}
+
+                            {{ compra.total
+                                | currency:'ARS':'$':'1.0-2' }}
+
                         </strong>
 
-                        <p *ngIf="compra.descuentoAplicado > 0"
-                           class="descuento">
+                        <p
+                            *ngIf="compra.descuentoAplicado > 0"
+                            class="descuento">
 
                             Descuento:
-                            {{ compra.descuentoAplicado | currency:'ARS':'$':'1.0-2' }}
+
+                            {{ compra.descuentoAplicado
+                                | currency:'ARS':'$':'1.0-2' }}
 
                         </p>
 
-                        <p *ngIf="compra.estado === 'CONFIRMADA'"
-                           class="puntos-compra">
+                        <p
+                            *ngIf="compra.estado === 'CONFIRMADA'"
+                            class="puntos-compra">
 
                             +{{ compra.puntosGanados || 0 }} pts
 
@@ -449,31 +610,42 @@
 
                 <!-- DETALLE DE LA COMPRA -->
 
-                <div *ngIf="compraSeleccionada === compra.id"
-                     class="detalle-compra">
+                <div
+                    *ngIf="compraSeleccionada === compra.id"
+                    class="detalle-compra">
 
                     <p *ngIf="cargandoDetalle">
+
                         Cargando detalle...
+
                     </p>
 
-                    <p *ngIf="!cargandoDetalle && detallesCompra.length === 0">
+                    <p
+                        *ngIf="!cargandoDetalle
+                               && detallesCompra.length === 0">
+
                         No hay detalles disponibles.
+
                     </p>
 
-                    <div *ngFor="let detalle of detallesCompra"
-                         class="detalle-item">
+                    <div
+                        *ngFor="let detalle of detallesCompra"
+                        class="detalle-item">
 
                         <div>
 
                             <strong>
+
                                 {{ detalle.tipo === 'ENTRADA'
                                     ? 'Entrada - ' + (detalle.pelicula?.titulo || 'Película')
                                     : 'Candy - ' + (detalle.producto?.nombre || 'Producto') }}
+
                             </strong>
 
                             <!-- DETALLE DE ENTRADA -->
 
-                            <ng-container *ngIf="detalle.tipo === 'ENTRADA'">
+                            <ng-container
+                                *ngIf="detalle.tipo === 'ENTRADA'">
 
                                 <p>
                                     Asiento: {{ detalle.asiento }}
@@ -485,14 +657,17 @@
 
                                 <p>
                                     Función:
-                                    {{ detalle.fechaHoraFuncion | date:'dd/MM/yyyy HH:mm' }}
+
+                                    {{ detalle.fechaHoraFuncion
+                                        | date:'dd/MM/yyyy HH:mm' }}
                                 </p>
 
                             </ng-container>
 
                             <!-- DETALLE DE CANDY -->
 
-                            <ng-container *ngIf="detalle.tipo === 'CANDY'">
+                            <ng-container
+                                *ngIf="detalle.tipo === 'CANDY'">
 
                                 <p>
                                     Cantidad: {{ detalle.cantidad }}
@@ -503,8 +678,10 @@
                         </div>
 
                         <strong>
+
                             {{ detalle.precioUnitario * detalle.cantidad
                                 | currency:'ARS':'$':'1.0-2' }}
+
                         </strong>
 
                     </div>

@@ -37,6 +37,10 @@ export class Perfil implements OnInit {
     cargandoNotificaciones: boolean = false;
     errorNotificaciones: string = '';
     marcandoNotificacion: number | null = null;
+    funcionesReubicacion: any[] = [];
+    notificacionReubicacion: number | null = null;
+    cargandoReubicacion: boolean = false;
+    errorReubicacion: string = '';
 
     constructor(
         private perfilServicio: PerfilServicio,
@@ -324,42 +328,85 @@ get cantidadNotificacionesSinLeer(): number {
     ).length;
 }
 
-async marcarComoLeida(
-    notificacion: NotificacionData
-): Promise<void> {
-
-    if (
-        notificacion.leida ||
-        this.marcandoNotificacion !== null
-    ) {
-        return;
+    async marcarComoLeida(
+        notificacion: NotificacionData
+    ): Promise<void> {
+        if (
+            notificacion.leida ||
+            this.marcandoNotificacion !== null
+        ) {
+            return;
+        }
+        this.marcandoNotificacion = notificacion.id;
+        this.errorNotificaciones = '';
+        try {
+            await this.perfilServicio.marcarNotificacionComoLeida(
+                notificacion.id
+            );
+            notificacion.leida = true;
+        } catch (error) {
+            console.error(
+                'Error al marcar notificación como leída:',
+                error
+            );
+            this.errorNotificaciones =
+                'No se pudo marcar la notificación como leída.';
+        } finally {
+            this.marcandoNotificacion = null;
+            this.cdr.detectChanges();
+        }
     }
 
-    this.marcandoNotificacion = notificacion.id;
-    this.errorNotificaciones = '';
-
-    try {
-
-        await this.perfilServicio.marcarNotificacionComoLeida(
-            notificacion.id
-        );
-
-        notificacion.leida = true;
-
-    } catch (error) {
-
-        console.error(
-            'Error al marcar notificación como leída:',
-            error
-        );
-
-        this.errorNotificaciones =
-            'No se pudo marcar la notificación como leída.';
-
-    } finally {
-
-        this.marcandoNotificacion = null;
-        this.cdr.detectChanges();
+    puedeReubicarse(notificacion: NotificacionData): boolean {
+        return notificacion.tipo === 'FUNCION_CANCELADA';
     }
-}
+    async verFuncionesReubicacion(
+        notificacion: NotificacionData
+    ): Promise<void> {
+        if (this.cargandoReubicacion) {
+            return;
+        }
+        if (this.notificacionReubicacion === notificacion.id) {
+            this.notificacionReubicacion = null;
+            this.funcionesReubicacion = [];
+            this.errorReubicacion = '';
+            return;
+        }
+        this.notificacionReubicacion = notificacion.id;
+        this.funcionesReubicacion = [];
+        this.cargandoReubicacion = true;
+        this.errorReubicacion = '';
+        try {
+            this.funcionesReubicacion =
+                await this.perfilServicio.obtenerFuncionesReubicacion(
+                    notificacion.id
+                );
+            console.log(
+                'Funciones disponibles para reubicación:',
+                this.funcionesReubicacion
+            );
+        } catch (error) {
+            console.error(
+                'Error al obtener funciones de reubicación:',
+                error
+            );
+            this.errorReubicacion =
+                'No se pudieron cargar las funciones disponibles.';
+        } finally {
+            this.cargandoReubicacion = false;
+            this.cdr.detectChanges();
+        }
+    }
+
+    seleccionarFuncionReubicacion(funcion: any): void {
+        this.router.navigate(
+            ['/cartelera/pelicula', funcion.pelicula_id],
+            {
+                queryParams: {
+                    funcionId: funcion.funcion_id,
+                    reubicacion: true
+                }
+            }
+        );
+    }
 }

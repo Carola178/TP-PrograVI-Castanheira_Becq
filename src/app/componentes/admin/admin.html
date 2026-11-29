@@ -1,43 +1,80 @@
-
 <div class="admin-container">
 
     <aside class="admin-sidebar">
 
         <h2>Panel Admin</h2>
 
-        <nav>
+        <p *ngIf="cargando">
+            Cargando permisos...
+        </p>
+
+        <p *ngIf="error" class="error-permisos">
+            {{ error }}
+        </p>
+
+        <nav *ngIf="!cargando && !error">
 
             <a
+                *ngIf="tienePermiso('peliculas')"
                 routerLink="/admin/peliculas"
                 routerLinkActive="active">
-            Gestión de Películas
+
+                Gestión de Películas
+
             </a>
 
             <a
-            routerLink="/admin/funciones"
-            routerLinkActive="active">
-            Gestión de Funciones
+                *ngIf="tienePermiso('funciones')"
+                routerLink="/admin/funciones"
+                routerLinkActive="active">
+
+                Gestión de Funciones
+
             </a>
 
             <a
+                *ngIf="tienePermiso('candy')"
                 routerLink="/admin/candy"
-                routerLinkActive="active"
-            >
+                routerLinkActive="active">
+
                 Candy Bar y Combos
+
             </a>
 
             <a
+                *ngIf="tienePermiso('descuentos')"
                 routerLink="/admin/descuentos"
-                routerLinkActive="active"
-            >
+                routerLinkActive="active">
+
                 Descuentos y Puntos
+
             </a>
 
             <a
+                *ngIf="tienePermiso('propuestas')"
                 routerLink="/admin/propuestas"
-                routerLinkActive="active"
-            >
+                routerLinkActive="active">
+
                 Propuestas de Películas
+
+            </a>
+
+            <a
+                *ngIf="tienePermiso('reportes')"
+                routerLink="/admin/reportes"
+                routerLinkActive="active">
+
+                Gestión de Reportes
+
+            </a>
+
+            <a
+                *ngIf="tienePermiso('validar_qr')"
+                routerLink="/validar-qr"
+                routerLinkActive="active">
+
+                Validar Entradas y Candy
+
             </a>
 
         </nav>
