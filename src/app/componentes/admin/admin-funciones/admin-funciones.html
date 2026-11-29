@@ -186,6 +186,7 @@
                         <th>Horario</th>
                         <th>Estado</th>
                         <th>Lista de espera</th>
+                        <th>Acciones</th>
                     </tr>
 
                 </thead>
@@ -271,6 +272,44 @@
                             </ng-container>
 
                         </td>
+                        <!-- ACCIONES ADMINISTRATIVAS - RF38 -->
+                        <td class="celda-acciones">
+
+                            <div
+                                class="acciones-funcion"
+                                *ngIf="funcion.estado === 'ACTIVA'; else sinAcciones">
+
+                                <button
+                                    type="button"
+                                    class="btn-suspender"
+                                    [disabled]="procesandoCancelacion || cargando"
+                                    (click)="abrirModalConfirmacion(funcion, 'SUSPENDIDA')">
+
+                                    Suspender
+
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="btn-cancelar-funcion"
+                                    [disabled]="procesandoCancelacion || cargando"
+                                    (click)="abrirModalConfirmacion(funcion, 'CANCELADA')">
+
+                                    Cancelar
+
+                                </button>
+
+                            </div>
+
+                            <ng-template #sinAcciones>
+
+                                <span class="sin-acciones">
+                                    Sin acciones disponibles
+                                </span>
+
+                            </ng-template>
+
+                        </td>
 
                     </tr>
 
@@ -290,10 +329,125 @@
 
 </div>
 
-        <ng-template #sinFunciones>
 
-            <p>No hay funciones registradas.</p>
+<!-- MODAL DE CONFIRMACIÓN - RF38 -->
 
-        </ng-template>
+<div
+    class="modal-overlay-rf38"
+    *ngIf="mostrarModalConfirmacion">
 
+    <div
+        class="modal-confirmacion-rf38"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-modal-rf38">
+
+        <h3 id="titulo-modal-rf38">
+
+            {{ estadoSeleccionado === 'CANCELADA'
+                ? 'Cancelar función'
+                : 'Suspender función' }}
+
+        </h3>
+
+        <ng-container *ngIf="funcionSeleccionada as funcion">
+
+            <p>
+                ¿Estás seguro de que deseas
+                {{ estadoSeleccionado === 'CANCELADA'
+                    ? 'cancelar'
+                    : 'suspender' }}
+                esta función?
+            </p>
+
+            <div class="detalle-funcion-modal">
+
+                <p>
+                    <strong>Película:</strong>
+                    {{ obtenerTituloPelicula(funcion.pelicula_id) }}
+                </p>
+
+                <p>
+                    <strong>Sala:</strong>
+                    {{ funcion.sala }}
+                </p>
+
+                <p>
+                    <strong>Fecha:</strong>
+                    {{ funcion.fecha.split('-').reverse().join('/') }}
+                </p>
+
+                <p>
+                    <strong>Horario:</strong>
+                    {{ funcion.horario.slice(0, 5) }} hs
+                </p>
+
+            </div>
+
+        </ng-container>
+
+        <div class="advertencia-cancelacion">
+
+            <strong>Importante:</strong>
+
+            <p>Esta operación realizará las siguientes acciones:</p>
+
+            <ul>
+                <li>Cancelará las compras asociadas.</li>
+                <li>Liberará todas las butacas.</li>
+                <li>Devolverá el crédito a los usuarios registrados.</li>
+                <li>Registrará los reembolsos pendientes de invitados.</li>
+                <li>Restituirá el stock de Candy Bar no entregado.</li>
+                <li>Cancelará la lista de espera.</li>
+                <li>Generará notificaciones para los compradores registrados.</li>
+            </ul>
+
+            <p>
+                <strong>Esta operación no puede deshacerse desde este panel.</strong>
+            </p>
+
+        </div>
+
+        <div
+            *ngIf="errorCancelacion"
+            class="alert alert-danger"
+            role="alert">
+
+            {{ errorCancelacion }}
+
+        </div>
+
+        <div class="acciones-modal-rf38">
+
+            <button
+                type="button"
+                class="btn-secondary"
+                [disabled]="procesandoCancelacion"
+                (click)="cerrarModalConfirmacion()">
+
+                Volver
+
+            </button>
+
+            <button
+                type="button"
+                [ngClass]="estadoSeleccionado === 'CANCELADA'
+                    ? 'btn-cancelar-funcion'
+                    : 'btn-suspender'"
+                [disabled]="procesandoCancelacion || cargando"
+                (click)="confirmarCancelacionFuncion()">
+
+                {{ procesandoCancelacion
+                    ? 'Procesando...'
+                    : estadoSeleccionado === 'CANCELADA'
+                        ? 'Confirmar cancelación'
+                        : 'Confirmar suspensión' }}
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
         </div>

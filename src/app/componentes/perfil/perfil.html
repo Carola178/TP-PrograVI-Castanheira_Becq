@@ -112,6 +112,139 @@
 
         </div>
 
+<!-- MIS NOTIFICACIONES - RF38 -->
+
+<section class="tarjeta-perfil">
+
+    <div class="notificaciones-encabezado">
+
+        <h2>🔔 Mis notificaciones</h2>
+
+        <span
+            *ngIf="cantidadNotificacionesSinLeer > 0"
+            class="contador-notificaciones">
+
+            {{ cantidadNotificacionesSinLeer }} sin leer
+
+        </span>
+
+    </div>
+
+    <p class="texto-secundario">
+        Consultá las novedades relacionadas con tus compras
+        y funciones.
+    </p>
+
+    <!-- CARGANDO -->
+
+    <div *ngIf="cargandoNotificaciones"
+         class="carga-notificaciones">
+
+        <div class="spinner"></div>
+
+        <p>Cargando notificaciones...</p>
+
+    </div>
+
+    <!-- ERROR -->
+
+    <p *ngIf="errorNotificaciones"
+       class="mensaje-error">
+
+        {{ errorNotificaciones }}
+
+    </p>
+
+    <!-- SIN NOTIFICACIONES -->
+
+    <p *ngIf="!cargandoNotificaciones
+              && !errorNotificaciones
+              && notificaciones.length === 0"
+       class="texto-secundario">
+
+        Actualmente no tenés notificaciones.
+
+    </p>
+
+    <!-- LISTADO DE NOTIFICACIONES -->
+
+    <ng-container *ngIf="!cargandoNotificaciones">
+
+        <div
+            *ngFor="let notificacion of notificaciones"
+            class="notificacion-item"
+            [class.notificacion-no-leida]="!notificacion.leida">
+
+            <div class="notificacion-encabezado">
+
+                <h3>{{ notificacion.titulo }}</h3>
+
+                <span
+                    class="estado-notificacion"
+                    [class.sin-leer]="!notificacion.leida">
+
+                    {{ notificacion.leida
+                        ? 'Leída'
+                        : 'Sin leer' }}
+
+                </span>
+
+            </div>
+
+            <p class="notificacion-mensaje">
+
+                {{ notificacion.mensaje }}
+
+            </p>
+
+            <!-- CRÉDITO ACREDITADO -->
+
+            <div
+                *ngIf="(notificacion.credito_acreditado ?? 0) > 0"
+                class="notificacion-credito">
+
+                <span>Crédito acreditado</span>
+
+                <strong>
+                    {{ notificacion.credito_acreditado
+                        | currency:'ARS':'$':'1.2-2' }}
+                </strong>
+
+            </div>
+
+            <!-- FECHA -->
+
+            <p class="notificacion-fecha">
+
+                {{ notificacion.created_at
+                    | date:'dd/MM/yyyy HH:mm' }}
+
+            </p>
+
+            <!-- ACCIONES -->
+
+            <div class="acciones-notificacion">
+
+                <button
+                    *ngIf="!notificacion.leida"
+                    type="button"
+                    class="btn-marcar-leida"
+                    [disabled]="marcandoNotificacion !== null"
+                    (click)="marcarComoLeida(notificacion)">
+
+                    {{ marcandoNotificacion === notificacion.id
+                        ? 'Procesando...'
+                        : 'Marcar como leída' }}
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </ng-container>
+
+</section>
         <!-- MIS LISTAS DE ESPERA - RF35 -->
 
 <section class="tarjeta-perfil">

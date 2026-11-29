@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Auth } from './auth';
+import { NotificacionData } from '../models/notificacionData';
 
 @Injectable({
     providedIn: 'root'
@@ -74,7 +75,7 @@ export class PerfilServicio {
 
     calcularPuntosDisponibles(compras: any[]): number {
 
-        return compras
+        const saldo = compras
             .filter(compra => compra.estado === 'CONFIRMADA')
             .reduce((total, compra) => {
 
@@ -84,6 +85,8 @@ export class PerfilServicio {
                 return total + ganados - usados;
 
             }, 0);
+
+        return Math.max(0, saldo);
     }
 
     async cancelarCompra(compraId: number) {
@@ -106,23 +109,55 @@ export class PerfilServicio {
         return data;
     }
 
-    // LISTAS DE ESPERA - RF35
-
     async obtenerMisListasEspera() {
-
         const { data, error } = await this.supabase.rpc(
             'obtener_mis_listas_espera'
         );
-
         if (error) {
             console.error(
                 'Error al obtener las listas de espera:',
                 error
             );
-
             throw error;
         }
-
         return data ?? [];
+    }
+
+
+    async obtenerNotificaciones(
+        usuarioId: number
+    ): Promise<NotificacionData[]> {
+        const { data, error } = await this.supabase
+            .from('notificaciones')
+            .select('*')
+            .eq('usuario_id', usuarioId)
+            .order('created_at', { ascending: false });
+        if (error) {
+            console.error(
+                'Error al obtener las notificaciones:',
+                error
+            );
+            throw error;
+        }
+        return data ?? [];
+    }
+
+    async marcarNotificacionComoLeida(
+        notificacionId: number
+    ): Promise<void> {
+        const { error } = await this.supabase
+            .from('notificaciones')
+            .update({ leida: true })
+            .eq('id', notificacionId)
+            .select('id')
+            .single();
+
+        if (error) {
+            console.error(
+                'Error al marcar la notificación como leída:',
+                error
+            );
+            throw error;
+        }
     }
 }

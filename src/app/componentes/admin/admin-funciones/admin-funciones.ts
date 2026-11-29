@@ -20,6 +20,12 @@ import { PeliculaData } from '../../../models/peliculaData';
     cantidadesListaEspera: Record<number, number> = {};
     cargandoListaEspera: boolean = false;
     errorListaEspera: string = '';
+
+    mostrarModalConfirmacion: boolean = false;
+    funcionSeleccionada: FuncionData | null = null;
+    estadoSeleccionado: 'CANCELADA' | 'SUSPENDIDA' = 'CANCELADA';
+    procesandoCancelacion: boolean = false;
+    errorCancelacion: string = '';
     salas: string[] = ['Sala 1', 'Sala 2', 'Sala 3'];
     readonly MINUTOS_ENTRE_FUNCIONES = 30;
     readonly MILISEGUNDOS_POR_MINUTO = 60000;
@@ -250,6 +256,7 @@ import { PeliculaData } from '../../../models/peliculaData';
     this.cargandoListaEspera = true;
     this.errorListaEspera = '';
 
+
     try {
 
         const cantidades =
@@ -296,5 +303,114 @@ import { PeliculaData } from '../../../models/peliculaData';
         }
 
         return this.cantidadesListaEspera[funcionId] ?? 0;
+    }
+
+    // RF38 - Abrir modal de confirmación
+abrirModalConfirmacion(
+    funcion: FuncionData,
+    estado: 'CANCELADA' | 'SUSPENDIDA'
+): void {
+
+    if (
+        funcion.estado !== 'ACTIVA' ||
+        this.procesandoCancelacion ||
+        this.cargando
+    ) {
+        return;
+    }
+
+    this.funcionSeleccionada = funcion;
+    this.estadoSeleccionado = estado;
+    this.errorCancelacion = '';
+    this.mensajeRespuesta = null;
+    this.mostrarModalConfirmacion = true;
+}
+
+// RF38 - Cerrar modal
+cerrarModalConfirmacion(): void {
+
+    if (this.procesandoCancelacion) {
+        return;
+    }
+
+    this.mostrarModalConfirmacion = false;
+    this.funcionSeleccionada = null;
+    this.errorCancelacion = '';
+}
+
+// RF38 - Confirmar cancelación o suspensión
+async confirmarCancelacionFuncion(): Promise<void> {
+
+    const funcionId = this.funcionSeleccionada?.id;
+
+    if (
+        funcionId == null ||
+        this.procesandoCancelacion ||
+        this.cargando
+    ) {
+        return;
+    }
+
+    this.procesandoCancelacion = true;
+    this.errorCancelacion = '';
+
+    try {
+
+        const resultado =
+            await this.funcionServicio.cancelarFuncion(
+                funcionId,
+                this.estadoSeleccionado
+            );
+
+        const accion =
+            this.estadoSeleccionado === 'CANCELADA'
+                ? 'cancelada'
+                : 'suspendida';
+
+        this.mensajeRespuesta = {
+            exito: true,
+            texto:
+                `Función ${accion} correctamente. ` +
+                `Compras canceladas: ${resultado.comprasCanceladas}. ` +
+                `Butacas liberadas: ${resultado.butacasLiberadas}.`
+        };
+
+        this.mostrarModalConfirmacion = false;
+        this.funcionSeleccionada = null;
+
+        // Actualizar el estado local
+        this.funciones = this.funciones.map(funcion =>
+            funcion.id === funcionId
+                ? {
+                    ...funcion,
+                    estado: this.estadoSeleccionado
+                }
+                : funcion
+        );
+
+        try {
+            this.funciones =
+                await this.funcionServicio.obtenerTodasLasFunciones();
+            await this.cargarCantidadesListaEspera();
+        } catch (error) {
+            console.error(
+                'Error al actualizar el listado:',
+                error
+            );
+            this.mensajeRespuesta.texto +=
+                ' No se pudo actualizar el listado completo.';
+        }
+    } catch (error: any) {
+        console.error(
+            'Error al cancelar o suspender función:',
+            error
+        );
+        this.errorCancelacion =
+            error?.message ||
+            'No se pudo completar la operación.';
+    } finally {
+        this.procesandoCancelacion = false;
+        this.cdr.detectChanges();
+    }
     }
 }

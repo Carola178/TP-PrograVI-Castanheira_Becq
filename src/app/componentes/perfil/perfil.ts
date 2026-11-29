@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { PerfilServicio } from '../../services/perfilServicio';
 import { Auth } from '../../services/auth';
+import { NotificacionData } from '../../models/notificacionData';
 
 @Component({
     selector: 'app-perfil',
@@ -28,12 +29,14 @@ export class Perfil implements OnInit {
 
     cancelandoCompra: number | null = null;
     mensajeExito: string = '';
-
-    // LISTAS DE ESPERA - RF35
-
     listasEspera: any[] = [];
     cargandoListasEspera: boolean = false;
     errorListasEspera: string = '';
+
+    notificaciones: NotificacionData[] = [];
+    cargandoNotificaciones: boolean = false;
+    errorNotificaciones: string = '';
+    marcandoNotificacion: number | null = null;
 
     constructor(
         private perfilServicio: PerfilServicio,
@@ -83,8 +86,8 @@ export class Perfil implements OnInit {
 
             console.log('Puntos disponibles:', this.puntosDisponibles);
 
-            // Cargar listas de espera del usuario
             await this.cargarListasEspera();
+            await this.cargarNotificaciones();
 
         } catch (error) {
 
@@ -271,4 +274,92 @@ export class Perfil implements OnInit {
             this.cdr.detectChanges();
         }
     }
+
+    // NOTIFICACIONES - RF38
+
+async cargarNotificaciones(): Promise<void> {
+
+    if (!this.usuario?.id) {
+        return;
+    }
+
+    this.cargandoNotificaciones = true;
+    this.errorNotificaciones = '';
+
+    try {
+
+        this.notificaciones =
+            await this.perfilServicio.obtenerNotificaciones(
+                this.usuario.id
+            );
+
+        console.log(
+            'Notificaciones obtenidas:',
+            this.notificaciones
+        );
+
+    } catch (error) {
+
+        console.error(
+            'Error al cargar notificaciones:',
+            error
+        );
+
+        this.notificaciones = [];
+
+        this.errorNotificaciones =
+            'No se pudieron cargar tus notificaciones.';
+
+    } finally {
+
+        this.cargandoNotificaciones = false;
+        this.cdr.detectChanges();
+    }
+}
+
+get cantidadNotificacionesSinLeer(): number {
+
+    return this.notificaciones.filter(
+        notificacion => !notificacion.leida
+    ).length;
+}
+
+async marcarComoLeida(
+    notificacion: NotificacionData
+): Promise<void> {
+
+    if (
+        notificacion.leida ||
+        this.marcandoNotificacion !== null
+    ) {
+        return;
+    }
+
+    this.marcandoNotificacion = notificacion.id;
+    this.errorNotificaciones = '';
+
+    try {
+
+        await this.perfilServicio.marcarNotificacionComoLeida(
+            notificacion.id
+        );
+
+        notificacion.leida = true;
+
+    } catch (error) {
+
+        console.error(
+            'Error al marcar notificación como leída:',
+            error
+        );
+
+        this.errorNotificaciones =
+            'No se pudo marcar la notificación como leída.';
+
+    } finally {
+
+        this.marcandoNotificacion = null;
+        this.cdr.detectChanges();
+    }
+}
 }

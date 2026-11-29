@@ -13,12 +13,6 @@
     line-height: 1.4;
 }
 
-.form-group input[readonly] {
-    background-color: #e5e5e5;
-    color: #555;
-    cursor: default;
-}
-
 /* =========================================
    LISTAS DE ESPERA - RF36
 ========================================= */
@@ -94,4 +88,232 @@
     padding: 12px;
     border-radius: 8px;
     font-size: 14px;
+}
+/* =========================================
+   CANCELACIÓN Y SUSPENSIÓN - RF38
+========================================= */
+
+.celda-acciones {
+    text-align: center;
+}
+
+.acciones-funcion {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Botones de acciones */
+
+.btn-suspender,
+.btn-cancelar-funcion {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+
+/* Botón suspender */
+
+.btn-suspender {
+    background-color: #493b19;
+    color: #ffc107;
+    border: 1px solid #80651c;
+}
+
+.btn-suspender:hover:not(:disabled) {
+    background-color: #80651c;
+    color: #ffffff;
+}
+
+/* Botón cancelar */
+
+.btn-cancelar-funcion {
+    background-color: #a12a2f;
+    color: #ffffff;
+    border: 1px solid #c94b50;
+}
+
+.btn-cancelar-funcion:hover:not(:disabled) {
+    background-color: #b80710;
+}
+
+.btn-suspender:disabled,
+.btn-cancelar-funcion:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.sin-acciones {
+    color: #b8b8b8;
+    font-size: 12px;
+}
+
+/* =========================================
+   MODAL DE CONFIRMACIÓN - RF38
+========================================= */
+
+.modal-overlay-rf38 {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.75);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    padding: 20px;
+    backdrop-filter: blur(3px);
+    box-sizing: border-box;
+}
+
+.modal-confirmacion-rf38 {
+    background-color: #3b2424;
+    color: #f5e5e5;
+    border: 1px solid #a12a2f;
+    border-radius: 16px;
+    padding: 25px;
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    animation: aparecerModalRF38 0.2s ease-out;
+}
+
+.modal-confirmacion-rf38 h3 {
+    color: #ffb5b5;
+    font-size: 23px;
+    margin: 0 0 18px;
+}
+
+.modal-confirmacion-rf38 p {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Información de la función seleccionada */
+
+.detalle-funcion-modal {
+    background-color: #2b1c1c;
+    border: 1px solid #704040;
+    border-radius: 10px;
+    padding: 15px;
+    margin: 18px 0;
+}
+
+.detalle-funcion-modal p {
+    margin: 6px 0;
+}
+
+.detalle-funcion-modal strong {
+    color: #ffb5b5;
+}
+
+/* Advertencia de cancelación */
+
+.advertencia-cancelacion {
+    background-color: #493b19;
+    color: #ffe0a3;
+    border: 1px solid #80651c;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+
+.advertencia-cancelacion > strong {
+    color: #ffc107;
+    font-size: 15px;
+}
+
+.advertencia-cancelacion ul {
+    padding-left: 20px;
+    margin: 10px 0;
+}
+
+.advertencia-cancelacion li {
+    margin-bottom: 6px;
+    line-height: 1.4;
+}
+
+.advertencia-cancelacion p:last-child {
+    margin-bottom: 0;
+}
+
+/* Botones del modal */
+
+.acciones-modal-rf38 {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.acciones-modal-rf38 button {
+    padding: 11px 18px;
+    font-size: 14px;
+}
+.modal-confirmacion-rf38 {
+    max-height: 85vh;
+    scrollbar-width: thin;
+    scrollbar-color: #704040 #3b2424;
+}
+
+.modal-confirmacion-rf38 h3 {
+    margin-top: 0;
+}
+
+.advertencia-cancelacion {
+    padding: 12px 15px;
+}
+
+.advertencia-cancelacion li {
+    margin-bottom: 4px;
+}
+
+/* Animación */
+
+@keyframes aparecerModalRF38 {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Diseño responsive */
+
+@media (max-width: 600px) {
+
+    .modal-overlay-rf38 {
+        padding: 12px;
+    }
+
+    .modal-confirmacion-rf38 {
+        padding: 18px;
+    }
+
+    .acciones-modal-rf38 {
+        flex-direction: column;
+    }
+
+    .acciones-modal-rf38 button {
+        width: 100%;
+    }
+
+    .acciones-funcion {
+        flex-direction: column;
+    }
 }

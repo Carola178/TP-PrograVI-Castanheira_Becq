@@ -414,3 +414,179 @@
         font-size: 18px;
     }
 }
+/* =========================================
+   NOTIFICACIONES - RF38
+========================================= */
+
+.notificaciones-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 1px solid #383838;
+    padding-bottom: 15px;
+    margin-bottom: 18px;
+}
+
+.notificaciones-encabezado h2 {
+    margin: 0;
+    padding: 0;
+    border-bottom: none;
+}
+
+.contador-notificaciones {
+    background: #a12a2f;
+    color: #ffffff;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* TARJETA DE NOTIFICACIÓN */
+
+.notificacion-item {
+    background: #292929;
+    border: 1px solid #444444;
+    border-radius: 12px;
+    padding: 22px;
+    margin-top: 18px;
+    transition: background-color 0.2s;
+}
+
+.notificacion-item.notificacion-no-leida {
+    background: #382323;
+    border: 1px solid #783535;
+    border-left: 4px solid #ff9696;
+}
+
+.notificacion-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.notificacion-encabezado h3 {
+    margin: 0;
+    font-size: 19px;
+    color: #ffffff;
+}
+
+.estado-notificacion {
+    display: inline-block;
+    background: #444444;
+    color: #b8b8b8;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.estado-notificacion.sin-leer {
+    background: #542424;
+    color: #ff9696;
+}
+
+.notificacion-mensaje {
+    color: #e0e0e0;
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0 0 18px;
+    overflow-wrap: anywhere;
+}
+
+/* CRÉDITO ACREDITADO */
+
+.notificacion-credito {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #163b29;
+    border: 1px solid #285a40;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.notificacion-credito span {
+    color: #a4d9b8;
+    font-size: 14px;
+}
+
+.notificacion-credito strong {
+    color: #00dc78;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.notificacion-fecha {
+    color: #b8b8b8;
+    font-size: 13px;
+    margin: 15px 0 0;
+}
+
+/* ACCIONES */
+
+.acciones-notificacion {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.acciones-notificacion:not(:empty) {
+    margin-top: 18px;
+}
+
+.btn-marcar-leida {
+    background: transparent;
+    color: #ff9696;
+    border: 1px solid #ff9696;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-marcar-leida:hover:not(:disabled) {
+    background: #a12a2f;
+    color: #ffffff;
+    border-color: #a12a2f;
+}
+
+.btn-marcar-leida:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.carga-notificaciones {
+    text-align: center;
+    padding: 25px 0;
+}
+
+/* RESPONSIVE - NOTIFICACIONES */
+
+@media (max-width: 650px) {
+
+    .notificacion-item {
+        padding: 16px;
+    }
+
+    .notificacion-encabezado h3 {
+        font-size: 17px;
+    }
+
+    .notificacion-credito strong {
+        font-size: 24px;
+    }
+
+    .btn-marcar-leida {
+        width: 100%;
+    }
+}

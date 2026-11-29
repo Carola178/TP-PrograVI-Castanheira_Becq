@@ -105,4 +105,30 @@ async obtenerCantidadesListaEspera(): Promise<{
 
     return data ?? [];
 }
+
+async cancelarFuncion(
+    funcionId: number,
+    estado: 'CANCELADA' | 'SUSPENDIDA'
+) {
+    const { data, error } = await this.auth.supabase.rpc(
+        'cancelar_funcion',
+        {
+            p_funcion_id: funcionId,
+            p_estado: estado
+        }
+    );
+    if (error) {
+        console.error(
+            'Error al cancelar o suspender la función:',
+            error
+        );
+        throw error;
+    }
+    if (!data?.exito) {
+        throw new Error(
+            'No se pudo cancelar o suspender la función.'
+        );
+    }
+    return data;
+    }
 }
