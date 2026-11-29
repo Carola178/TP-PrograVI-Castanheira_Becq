@@ -21,6 +21,49 @@
     justify-content: center;
 }
 
+/* MOSTRAR Y OCULTAR CONTRASEÑA */
+
+.password-contenedor {
+    position: relative;
+    width: 100%;
+}
+
+.password-contenedor input {
+    width: 100%;
+    box-sizing: border-box;
+    padding-right: 45px;
+}
+
+.password-contenedor .btn-ver-password {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: #4a2020;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 4px;
+    margin: 0;
+    width: auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.password-contenedor .btn-ver-password:hover {
+    background: transparent;
+    color: #a12a2f;
+}
+
+.password-contenedor .btn-ver-password:focus-visible {
+    outline: 2px solid #4a2020;
+    border-radius: 4px;
+}
+
 /* SEPARADOR */
 
 .login-formulario .divisor {

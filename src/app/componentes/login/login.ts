@@ -22,6 +22,9 @@ export class Login {
   errorMessage = signal<string | null>(null);
   iniciandoSesion = signal(false);
 
+  // Mostrar u ocultar contraseña
+  mostrarPassword = signal(false);
+
   accesoAdministrador: boolean = false;
 
   loginModel = new FormGroup({
@@ -51,6 +54,12 @@ export class Login {
     private router: Router,
     private rolServicio: RolServicio
   ) {}
+
+  // Alternar visibilidad de la contraseña
+
+  alternarPassword(): void {
+    this.mostrarPassword.update(valor => !valor);
+  }
 
   async onSubmit(
     event: Event,
