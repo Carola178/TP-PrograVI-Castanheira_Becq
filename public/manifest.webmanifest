@@ -1,0 +1,24 @@
+{
+  "name": "Cine Americano",
+  "short_name": "Cine Americano",
+  "description": "Cartelera, compra de entradas y Candy Bar.",
+  "theme_color": "#b44141",
+  "background_color": "#1e1e1e",
+  "display": "standalone",
+  "scope": "./",
+  "start_url": "./",
+  "icons": [
+    {
+      "src": "icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
