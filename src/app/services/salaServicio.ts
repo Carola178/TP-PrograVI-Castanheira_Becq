@@ -1,19 +1,17 @@
 import { Injectable } from '@angular/core';
-import { createClient, SupabaseClient, RealtimeChannel } from '@supabase/supabase-js';
-import { environment } from '../enviroments/enviroments';
+import { RealtimeChannel } from '@supabase/supabase-js';
+import { Auth } from './auth';
 
 @Injectable({
     providedIn: 'root'
 })
 export class SalaServicio {
-    private supabase: SupabaseClient;
 
-    constructor() {
-    this.supabase = createClient(
-        environment.supabaseUrl,
-        environment.supabasePublishableKey
-    );
-}
+    constructor(private auth: Auth) {}
+
+    private get supabase() {
+        return this.auth.supabase;
+    }
 
     async getButacasOcupadas(funcionId: number) {
         const { data, error } = await this.supabase
@@ -24,10 +22,10 @@ export class SalaServicio {
 
         if (error) {
             console.error('Error al obtener reservas:', error);
-            return [];
+            throw error;
         }
 
-        return data;
+        return data ?? [];
     }
 
 suscribirAButacas(funcionId: number, callback: (payload: any) => void): RealtimeChannel {

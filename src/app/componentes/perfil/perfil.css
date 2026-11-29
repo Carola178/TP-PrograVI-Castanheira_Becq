@@ -252,3 +252,165 @@
         font-size: 26px;
     }
 }
+
+.acciones-compra {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.acciones-compra .btn-detalle,
+.acciones-compra .btn-cancelar-compra {
+    margin: 0;
+    padding: 10px 18px;
+    min-height: 38px;
+    font-size: 14px;
+    box-sizing: border-box;
+    width: auto;
+}
+
+.btn-cancelar-compra {
+    background-color: transparent;
+    border: 1px solid #dc3545;
+    color: #ff7777;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.2s;
+}
+
+.btn-cancelar-compra:hover {
+    background-color: #a12a2f;
+    color: white;
+}
+
+.btn-cancelar-compra:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+/* =========================================
+   LISTAS DE ESPERA - RF35
+========================================= */
+
+.lista-espera-item {
+    background: #261d1d;
+    border: 1px solid #783535;
+    border-radius: 12px;
+    padding: 22px;
+    margin-top: 20px;
+}
+
+.lista-espera-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.lista-espera-encabezado h3 {
+    margin: 0;
+    font-size: 21px;
+    color: #ffffff;
+}
+
+.estado-espera {
+    display: inline-block;
+    background: #444;
+    color: #ddd;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.estado-espera.en-espera {
+    background: #493b19;
+    color: #ffc107;
+}
+
+.lista-espera-contenido {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+}
+
+.lista-espera-datos {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.lista-espera-datos p {
+    margin: 0;
+    font-size: 15px;
+    color: #d0d0d0;
+}
+
+.lista-espera-datos strong {
+    color: #ff9696;
+    margin-right: 5px;
+}
+
+.posicion-espera {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 160px;
+    background: #202020;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.posicion-espera span {
+    font-size: 14px;
+    color: #b8b8b8;
+}
+
+.posicion-espera strong {
+    font-size: 38px;
+    font-weight: bold;
+    color: #00dc78;
+}
+
+.lista-espera-mensaje {
+    color: #b8b8b8;
+    font-size: 14px;
+    border-top: 1px solid #453333;
+    padding-top: 16px;
+    margin: 20px 0 0;
+}
+
+.carga-listas-espera {
+    text-align: center;
+    padding: 25px 0;
+}
+
+/* RESPONSIVE - LISTAS DE ESPERA */
+
+@media (max-width: 650px) {
+
+    .lista-espera-contenido {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .lista-espera-item {
+        padding: 16px;
+    }
+
+    .posicion-espera {
+        min-width: 0;
+    }
+
+    .lista-espera-encabezado h3 {
+        font-size: 18px;
+    }
+}

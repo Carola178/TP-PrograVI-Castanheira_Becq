@@ -6,16 +6,26 @@
         </a>
     </div>
 
+    <!-- CARGA DEL PERFIL -->
+
     <div *ngIf="cargando" class="contenedor-carga">
         <div class="spinner"></div>
         <p>Cargando tu perfil...</p>
     </div>
 
+    <!-- MENSAJES -->
+
     <p *ngIf="error" class="mensaje-error">
         {{ error }}
     </p>
 
+    <p *ngIf="mensajeExito" class="mensaje-exito">
+        {{ mensajeExito }}
+    </p>
+
     <ng-container *ngIf="!cargando && usuario">
+
+        <!-- ENCABEZADO DEL PERFIL -->
 
         <div class="encabezado-perfil">
 
@@ -72,6 +82,7 @@
         <div class="beneficios-grid">
 
             <section class="tarjeta-perfil">
+
                 <h2>⭐ Mis puntos</h2>
 
                 <div class="valor-puntos">
@@ -81,9 +92,11 @@
                 <p class="texto-secundario">
                     Puntos acumulados en tus compras.
                 </p>
+
             </section>
 
             <section class="tarjeta-perfil">
+
                 <h2>Mi crédito disponible</h2>
 
                 <div class="valor-credito">
@@ -91,12 +104,123 @@
                 </div>
 
                 <p class="texto-secundario">
-                    Próximamente disponible.
+                    Podés utilizar tu crédito disponible
+                    en próximas compras.
                 </p>
+
             </section>
 
         </div>
 
+        <!-- MIS LISTAS DE ESPERA - RF35 -->
+
+<section class="tarjeta-perfil">
+
+    <h2>Mis listas de espera</h2>
+
+    <p class="texto-secundario">
+        Consultá las funciones en las que estás esperando
+        una butaca disponible.
+    </p>
+
+    <!-- CARGANDO -->
+
+    <div *ngIf="cargandoListasEspera"
+         class="carga-listas-espera">
+
+        <div class="spinner"></div>
+        <p>Cargando listas de espera...</p>
+
+    </div>
+
+    <!-- ERROR -->
+
+    <p *ngIf="errorListasEspera"
+       class="mensaje-error">
+
+        {{ errorListasEspera }}
+
+    </p>
+
+    <!-- SIN INSCRIPCIONES -->
+
+    <p *ngIf="!cargandoListasEspera
+              && !errorListasEspera
+              && listasEspera.length === 0"
+       class="texto-secundario">
+
+        Actualmente no estás inscripto en ninguna
+        lista de espera.
+
+    </p>
+
+    <!-- LISTAS DE ESPERA -->
+
+    <ng-container *ngIf="!cargandoListasEspera
+                        && !errorListasEspera">
+
+        <div *ngFor="let lista of listasEspera"
+             class="lista-espera-item">
+
+            <div class="lista-espera-encabezado">
+
+                <h3>{{ lista.titulo }}</h3>
+
+                <span class="estado-espera"
+                      [class.en-espera]="lista.estado === 'EN_ESPERA'">
+
+                    {{ lista.estado === 'EN_ESPERA'
+                        ? 'En espera'
+                        : lista.estado }}
+
+                </span>
+
+            </div>
+
+            <div class="lista-espera-contenido">
+
+                <div class="lista-espera-datos">
+
+                    <p>
+                        <strong>Fecha:</strong>
+                        {{ lista.fecha | date:'dd/MM/yyyy':'UTC' }}
+                    </p>
+
+                    <p>
+                        <strong>Horario:</strong>
+                        {{ lista.horario }}
+                    </p>
+
+                    <p>
+                        <strong>Sala:</strong>
+                        {{ lista.sala }}
+                    </p>
+
+                </div>
+
+                <div class="posicion-espera"
+                     *ngIf="lista.estado === 'EN_ESPERA'">
+
+                    <span>Tu posición actual</span>
+
+                    <strong>#{{ lista.posicion }}</strong>
+
+                </div>
+
+            </div>
+
+            <p class="lista-espera-mensaje"
+               *ngIf="lista.estado === 'EN_ESPERA'">
+
+                Estás en la lista de espera de esta función.
+
+            </p>
+
+        </div>
+
+    </ng-container>
+
+</section>
         <!-- HISTORIAL DE COMPRAS -->
 
         <section class="tarjeta-perfil">
@@ -112,6 +236,8 @@
 
             <div *ngFor="let compra of compras"
                  class="compra-item">
+
+                <!-- ENCABEZADO DE LA COMPRA -->
 
                 <div class="compra-encabezado">
 
@@ -147,22 +273,46 @@
 
                         </p>
 
-                        <p class="puntos-compra">
+                        <p *ngIf="compra.estado === 'CONFIRMADA'"
+                           class="puntos-compra">
+
                             +{{ compra.puntosGanados || 0 }} pts
+
                         </p>
 
                     </div>
 
                 </div>
 
-                <button class="btn-detalle"
+                <!-- BOTONES DE ACCIONES -->
+
+                <div class="acciones-compra">
+
+                    <button
+                        type="button"
+                        class="btn-detalle"
                         (click)="verDetalleCompra(compra.id)">
 
-                    {{ compraSeleccionada === compra.id
-                        ? 'Ocultar detalle'
-                        : 'Ver detalle' }}
+                        {{ compraSeleccionada === compra.id
+                            ? 'Ocultar detalle'
+                            : 'Ver detalle' }}
 
-                </button>
+                    </button>
+
+                    <button
+                        type="button"
+                        *ngIf="puedeCancelarCompra(compra)"
+                        class="btn-cancelar-compra"
+                        [disabled]="cancelandoCompra !== null"
+                        (click)="cancelarCompra(compra)">
+
+                        {{ cancelandoCompra === compra.id
+                            ? 'Cancelando compra...'
+                            : 'Cancelar compra' }}
+
+                    </button>
+
+                </div>
 
                 <!-- DETALLE DE LA COMPRA -->
 
@@ -188,11 +338,17 @@
                                     : 'Candy - ' + (detalle.producto?.nombre || 'Producto') }}
                             </strong>
 
+                            <!-- DETALLE DE ENTRADA -->
+
                             <ng-container *ngIf="detalle.tipo === 'ENTRADA'">
 
-                                <p>Asiento: {{ detalle.asiento }}</p>
+                                <p>
+                                    Asiento: {{ detalle.asiento }}
+                                </p>
 
-                                <p>Sala: {{ detalle.sala }}</p>
+                                <p>
+                                    Sala: {{ detalle.sala }}
+                                </p>
 
                                 <p>
                                     Función:
@@ -201,9 +357,13 @@
 
                             </ng-container>
 
+                            <!-- DETALLE DE CANDY -->
+
                             <ng-container *ngIf="detalle.tipo === 'CANDY'">
 
-                                <p>Cantidad: {{ detalle.cantidad }}</p>
+                                <p>
+                                    Cantidad: {{ detalle.cantidad }}
+                                </p>
 
                             </ng-container>
 

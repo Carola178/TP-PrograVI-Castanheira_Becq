@@ -26,6 +26,15 @@ export class Perfil implements OnInit {
     detallesCompra: any[] = [];
     cargandoDetalle: boolean = false;
 
+    cancelandoCompra: number | null = null;
+    mensajeExito: string = '';
+
+    // LISTAS DE ESPERA - RF35
+
+    listasEspera: any[] = [];
+    cargandoListasEspera: boolean = false;
+    errorListasEspera: string = '';
+
     constructor(
         private perfilServicio: PerfilServicio,
         private auth: Auth,
@@ -57,6 +66,9 @@ export class Perfil implements OnInit {
 
             console.log('Perfil obtenido:', this.usuario);
 
+            this.creditoDisponible =
+                Number(this.usuario.creditoDisponible) || 0;
+
             this.compras =
                 await this.perfilServicio.obtenerCompras(
                     this.usuario.id
@@ -70,6 +82,9 @@ export class Perfil implements OnInit {
                 );
 
             console.log('Puntos disponibles:', this.puntosDisponibles);
+
+            // Cargar listas de espera del usuario
+            await this.cargarListasEspera();
 
         } catch (error) {
 
@@ -85,12 +100,143 @@ export class Perfil implements OnInit {
         }
     }
 
+    // LISTAS DE ESPERA - RF35
+
+    async cargarListasEspera(): Promise<void> {
+
+        this.cargandoListasEspera = true;
+        this.errorListasEspera = '';
+
+        try {
+
+            this.listasEspera =
+                await this.perfilServicio.obtenerMisListasEspera();
+
+            console.log(
+                'Listas de espera obtenidas:',
+                this.listasEspera
+            );
+
+        } catch (error) {
+
+            console.error(
+                'Error al cargar listas de espera:',
+                error
+            );
+
+            this.listasEspera = [];
+
+            this.errorListasEspera =
+                'No se pudieron cargar tus listas de espera.';
+
+        } finally {
+
+            this.cargandoListasEspera = false;
+            this.cdr.detectChanges();
+        }
+    }
+
+    puedeCancelarCompra(compra: any): boolean {
+
+        if (
+            compra.estado !== 'CONFIRMADA' ||
+            compra.qrEntradaValidado ||
+            compra.qrCandyValidado
+        ) {
+            return false;
+        }
+
+        if (
+            this.compraSeleccionada !== compra.id ||
+            this.cargandoDetalle
+        ) {
+            return false;
+        }
+
+        const entrada = this.detallesCompra.find(
+            detalle => detalle.tipo === 'ENTRADA'
+        );
+
+        if (!entrada?.fechaHoraFuncion) {
+            return false;
+        }
+
+        const fechaFuncion = new Date(
+            entrada.fechaHoraFuncion + '-03:00'
+        ).getTime();
+
+        const diferencia = fechaFuncion - Date.now();
+        const dosHoras = 2 * 60 * 60 * 1000;
+
+        return diferencia >= dosHoras;
+    }
+
+    async cancelarCompra(compra: any): Promise<void> {
+
+        if (
+            this.cancelandoCompra !== null ||
+            !this.puedeCancelarCompra(compra)
+        ) {
+            return;
+        }
+
+        const confirmar = window.confirm(
+            '¿Estás seguro de que querés cancelar esta compra? ' +
+            'El importe correspondiente se acreditará como saldo disponible.'
+        );
+
+        if (!confirmar) {
+            return;
+        }
+
+        this.cancelandoCompra = compra.id;
+        this.error = '';
+        this.mensajeExito = '';
+
+        try {
+
+            const resultado =
+                await this.perfilServicio.cancelarCompra(compra.id);
+
+            this.compraSeleccionada = null;
+            this.detallesCompra = [];
+
+            await this.cargarPerfil();
+
+            const credito = Number(
+                resultado.creditoDevuelto
+            ).toLocaleString('es-AR', {
+                style: 'currency',
+                currency: 'ARS'
+            });
+
+            this.mensajeExito =
+                `Compra cancelada correctamente. ` +
+                `Se acreditaron ${credito} a tu cuenta.`;
+
+        } catch (error: any) {
+
+            console.error('Error al cancelar compra:', error);
+
+            this.error =
+                error?.message ||
+                'No se pudo cancelar la compra.';
+
+        } finally {
+
+            this.cancelandoCompra = null;
+            this.cdr.detectChanges();
+        }
+    }
+
     async verDetalleCompra(compraId: number): Promise<void> {
 
         if (this.compraSeleccionada === compraId) {
+
             this.compraSeleccionada = null;
             this.detallesCompra = [];
             this.cargandoDetalle = false;
+
             return;
         }
 

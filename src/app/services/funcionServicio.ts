@@ -83,4 +83,26 @@ import { Auth } from './auth';
 
         return data;
     }
+
+    // Obtiene la cantidad de usuarios en espera por función - RF36
+async obtenerCantidadesListaEspera(): Promise<{
+    funcion_id: number;
+    cantidad_en_espera: number;
+}[]> {
+
+    const { data, error } = await this.auth.supabase.rpc(
+        'obtener_cantidades_lista_espera'
+    );
+
+    if (error) {
+        console.error(
+            'Error al obtener cantidades de lista de espera:',
+            error
+        );
+
+        throw error;
+    }
+
+    return data ?? [];
+}
 }

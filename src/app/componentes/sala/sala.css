@@ -228,3 +228,174 @@
         font-size: 14px;
     }
 }
+/* =========================================
+   DISPONIBILIDAD DE BUTACAS
+========================================= */
+
+.estado-disponibilidad {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    max-width: 650px;
+    padding: 20px;
+    background-color: #1e1e1e;
+    border: 1px solid #333;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+.dato-disponibilidad {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.dato-disponibilidad span {
+    color: #aaa;
+    font-size: 13px;
+}
+
+.dato-disponibilidad strong {
+    font-size: 26px;
+    color: #fff;
+}
+
+.dato-disponibilidad .cantidad-ocupadas {
+    color: #ff7777;
+}
+
+.dato-disponibilidad .cantidad-disponibles {
+    color: #2ecc71;
+}
+
+.error-disponibilidad {
+    flex-direction: column;
+    color: #ff7777;
+}
+
+/* =========================================
+   LISTA DE ESPERA
+========================================= */
+
+.lista-espera-container {
+    width: 100%;
+    max-width: 650px;
+    padding: 28px;
+    background-color: #241a1a;
+    border: 1px solid #a12a2f;
+    border-radius: 12px;
+    text-align: center;
+    box-sizing: border-box;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+.lista-espera-container h2 {
+    color: #ff8585;
+    font-size: 24px;
+    margin: 0 0 15px;
+}
+
+.lista-espera-container p {
+    color: #ddd;
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 8px 0;
+}
+
+.lista-espera-container .texto-lista-secundario {
+    color: #aaa;
+    font-size: 14px;
+}
+
+.btn-lista-espera {
+    background-color: #a12a2f;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 14px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 18px;
+    transition: all 0.2s ease;
+}
+
+.btn-lista-espera:hover:not(:disabled) {
+    background-color: #b80710;
+    transform: translateY(-2px);
+}
+
+.btn-lista-espera:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.lista-espera-container .titulo-inscripto {
+    color: #2ecc71;
+}
+
+.posicion-lista {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin: 20px auto;
+    padding: 16px;
+    background-color: #1e1e1e;
+    border: 1px solid #333;
+    border-radius: 10px;
+    max-width: 200px;
+}
+
+.posicion-lista span {
+    color: #aaa;
+    font-size: 14px;
+}
+
+.posicion-lista strong {
+    color: #2ecc71;
+    font-size: 36px;
+}
+
+.lista-espera-container .error-lista {
+    color: #ff7777;
+    margin-top: 15px;
+}
+
+/* Corregir fondo de butacas VIP ocupadas */
+
+.seat.ocupada {
+    background: #222222 !important;
+    color: #555555 !important;
+    border-color: #1a1a1a !important;
+    box-shadow: none !important;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .estado-disponibilidad {
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .dato-disponibilidad span {
+        font-size: 11px;
+    }
+
+    .dato-disponibilidad strong {
+        font-size: 22px;
+    }
+
+    .lista-espera-container {
+        padding: 20px;
+    }
+
+    .btn-lista-espera {
+        width: 100%;
+    }
+}

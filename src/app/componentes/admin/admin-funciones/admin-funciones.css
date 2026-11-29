@@ -18,3 +18,80 @@
     color: #555;
     cursor: default;
 }
+
+/* =========================================
+   LISTAS DE ESPERA - RF36
+========================================= */
+
+.encabezado-funciones {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.encabezado-funciones h4 {
+    margin: 0;
+}
+
+.celda-lista-espera {
+    text-align: center;
+}
+
+.cantidad-lista-espera {
+    display: inline-block;
+    min-width: 85px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.con-usuarios-espera {
+    background-color: #493b19;
+    color: #ffc107;
+    border: 1px solid #80651c;
+}
+
+.sin-usuarios-espera {
+    color: #b8b8b8;
+    font-size: 13px;
+}
+
+.cantidad-lista-espera.sin-usuarios-espera {
+    background-color: #333333;
+    border: 1px solid #444444;
+}
+
+.btn-actualizar-espera {
+    background-color: transparent;
+    color: #ff9696;
+    border: 1px solid #ff9696;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-actualizar-espera:hover:not(:disabled) {
+    background-color: #a12a2f;
+    color: #ffffff;
+}
+
+.btn-actualizar-espera:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.error-lista-espera {
+    background-color: #622a2a;
+    color: #ffd0d0;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+}

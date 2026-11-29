@@ -17,6 +17,9 @@ import { PeliculaData } from '../../../models/peliculaData';
 
     peliculas: PeliculaData[] = [];
     funciones: FuncionData[] = [];
+    cantidadesListaEspera: Record<number, number> = {};
+    cargandoListaEspera: boolean = false;
+    errorListaEspera: string = '';
     salas: string[] = ['Sala 1', 'Sala 2', 'Sala 3'];
     readonly MINUTOS_ENTRE_FUNCIONES = 30;
     readonly MILISEGUNDOS_POR_MINUTO = 60000;
@@ -47,24 +50,36 @@ import { PeliculaData } from '../../../models/peliculaData';
     }
 
     async cargarDatos(): Promise<void> {
+
         this.cargando = true;
 
         try {
-        const [peliculas, funciones] = await Promise.all([
-            this.peliculaServicio.getPeliculas(),
-            this.funcionServicio.obtenerTodasLasFunciones()
-        ]);
-        this.peliculas = peliculas;
-        this.funciones = funciones;
+
+            const [peliculas, funciones] = await Promise.all([
+                this.peliculaServicio.getPeliculas(),
+                this.funcionServicio.obtenerTodasLasFunciones()
+            ]);
+
+            this.peliculas = peliculas;
+            this.funciones = funciones;
+
+            // Cargar cantidades de lista de espera
+            await this.cargarCantidadesListaEspera();
+
         } catch (error) {
-        console.error('Error al cargar datos:', error);
-        this.mensajeRespuesta = {
-            exito: false,
-            texto: 'No se pudieron cargar las películas y funciones.'
-        };
+
+            console.error('Error al cargar datos:', error);
+
+            this.mensajeRespuesta = {
+                exito: false,
+                texto: 'No se pudieron cargar las películas y funciones.'
+            };
+
         } finally {
-        this.cargando = false;
-        this.cdr.detectChanges();
+
+            this.cargando = false;
+            this.cdr.detectChanges();
+
         }
     }
 
@@ -130,9 +145,12 @@ import { PeliculaData } from '../../../models/peliculaData';
         texto: `Función creada correctamente. Sala asignada: ${salaDisponible}.`
         };
 
-        this.limpiarFormulario();
-        this.funciones =
+    this.limpiarFormulario();
+
+    this.funciones =
         await this.funcionServicio.obtenerTodasLasFunciones();
+
+    await this.cargarCantidadesListaEspera();
     } catch (error) {
 
         console.error('Error al guardar función:', error);
@@ -226,4 +244,57 @@ import { PeliculaData } from '../../../models/peliculaData';
             estado: 'ACTIVA'
             };
         }
+
+        async cargarCantidadesListaEspera(): Promise<void> {
+
+    this.cargandoListaEspera = true;
+    this.errorListaEspera = '';
+
+    try {
+
+        const cantidades =
+            await this.funcionServicio.obtenerCantidadesListaEspera();
+
+        this.cantidadesListaEspera = {};
+
+        cantidades.forEach(item => {
+
+            this.cantidadesListaEspera[item.funcion_id] =
+                Number(item.cantidad_en_espera);
+
+        });
+
+        console.log(
+            'Cantidades de lista de espera:',
+            this.cantidadesListaEspera
+        );
+
+    } catch (error) {
+
+        console.error(
+            'Error al cargar cantidades de lista de espera:',
+            error
+        );
+
+        this.cantidadesListaEspera = {};
+
+        this.errorListaEspera =
+            'No se pudieron consultar las listas de espera.';
+
+    } finally {
+
+        this.cargandoListaEspera = false;
+        this.cdr.detectChanges();
+
+    }
+}
+
+    obtenerCantidadListaEspera(funcionId: number | undefined): number {
+
+        if (funcionId == null) {
+            return 0;
+        }
+
+        return this.cantidadesListaEspera[funcionId] ?? 0;
+    }
 }

@@ -137,71 +137,144 @@
 
     </div>
 
-    <!-- Listado de funciones -->
-    <div class="card-item">
+<!-- Listado de funciones -->
 
-        <div class="card-body">
+<div class="card-item">
 
-        <h4>Funciones Programadas</h4>
+    <div class="card-body">
+
+        <div class="encabezado-funciones">
+
+            <h4>Funciones Programadas</h4>
+
+            <button
+                type="button"
+                class="btn-actualizar-espera"
+                [disabled]="cargandoListaEspera || cargando"
+                (click)="cargarCantidadesListaEspera()">
+
+                {{ cargandoListaEspera
+                    ? 'Actualizando...'
+                    : 'Actualizar lista de espera' }}
+
+            </button>
+
+        </div>
+
+        <!-- Error de lista de espera -->
+
+        <p *ngIf="errorListaEspera"
+           class="error-lista-espera">
+
+            {{ errorListaEspera }}
+
+        </p>
 
         <div class="tabla-responsive">
 
             <table
-            class="data-table"
-            *ngIf="funciones.length > 0; else sinFunciones">
+                class="data-table"
+                *ngIf="funciones.length > 0; else sinFunciones">
 
-            <thead>
+                <thead>
 
-                <tr>
-                <th>ID</th>
-                <th>Película</th>
-                <th>Sala</th>
-                <th>Fecha</th>
-                <th>Horario</th>
-                <th>Estado</th>
-                </tr>
+                    <tr>
+                        <th>ID</th>
+                        <th>Película</th>
+                        <th>Sala</th>
+                        <th>Fecha</th>
+                        <th>Horario</th>
+                        <th>Estado</th>
+                        <th>Lista de espera</th>
+                    </tr>
 
-            </thead>
+                </thead>
 
-            <tbody>
+                <tbody>
 
-                <tr *ngFor="let funcion of funciones">
+                    <tr *ngFor="let funcion of funciones">
 
-                <td>{{ funcion.id }}</td>
+                        <td>{{ funcion.id }}</td>
 
-                <td>
-                    {{ obtenerTituloPelicula(funcion.pelicula_id) }}
-                </td>
+                        <td>
+                            {{ obtenerTituloPelicula(funcion.pelicula_id) }}
+                        </td>
 
-                <td>{{ funcion.sala }}</td>
+                        <td>{{ funcion.sala }}</td>
 
-                <td>
-                    {{ funcion.fecha.split('-').reverse().join('/') }}
-                </td>
+                        <td>
+                            {{ funcion.fecha.split('-').reverse().join('/') }}
+                        </td>
 
-                <td>
-                    {{ funcion.horario.slice(0, 5) }} hs
-                </td>
+                        <td>
+                            {{ funcion.horario.slice(0, 5) }} hs
+                        </td>
 
-                <td>
+                        <!-- ESTADO DE LA FUNCIÓN -->
 
-                    <span
-                    class="estado"
-                    [ngClass]="{
-                        'estado-activa': funcion.estado === 'ACTIVA',
-                        'estado-suspendida': funcion.estado === 'SUSPENDIDA',
-                        'estado-cancelada': funcion.estado === 'CANCELADA'
-                    }">
+                        <td>
 
-                    {{ funcion.estado }}
+                            <span
+                                class="estado"
+                                [ngClass]="{
+                                    'estado-activa': funcion.estado === 'ACTIVA',
+                                    'estado-suspendida': funcion.estado === 'SUSPENDIDA',
+                                    'estado-cancelada': funcion.estado === 'CANCELADA'
+                                }">
 
-                    </span>
+                                {{ funcion.estado }}
 
-                </td>
+                            </span>
 
-                </tr>
+                        </td>
 
-            </tbody>
+                        <!-- LISTA DE ESPERA - RF36 -->
+
+                        <td class="celda-lista-espera">
+
+                            <span *ngIf="cargandoListaEspera"
+                                  class="sin-usuarios-espera">
+
+                                Consultando...
+
+                            </span>
+
+                            <span *ngIf="!cargandoListaEspera
+                                        && errorListaEspera"
+                                  class="sin-usuarios-espera">
+
+                                No disponible
+
+                            </span>
+
+                            <ng-container
+                                *ngIf="!cargandoListaEspera
+                                       && !errorListaEspera">
+
+                                <span
+                                    class="cantidad-lista-espera"
+                                    [class.con-usuarios-espera]="
+                                        obtenerCantidadListaEspera(funcion.id) > 0
+                                    "
+                                    [class.sin-usuarios-espera]="
+                                        obtenerCantidadListaEspera(funcion.id) === 0
+                                    ">
+
+                                    {{ obtenerCantidadListaEspera(funcion.id) }}
+
+                                    {{ obtenerCantidadListaEspera(funcion.id) === 1
+                                        ? 'usuario'
+                                        : 'usuarios' }}
+
+                                </span>
+
+                            </ng-container>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
 
             </table>
 
@@ -213,8 +286,14 @@
 
         </ng-template>
 
-        </div>
-
     </div>
 
 </div>
+
+        <ng-template #sinFunciones>
+
+            <p>No hay funciones registradas.</p>
+
+        </ng-template>
+
+        </div>

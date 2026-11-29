@@ -8,8 +8,127 @@
     </button>
 </div>
 
-
 <div class="sala-container">
+
+    <!-- DISPONIBILIDAD DE BUTACAS -->
+
+    @if (cargandoButacas) {
+
+        <div class="estado-disponibilidad">
+            <p>Consultando disponibilidad de butacas...</p>
+        </div>
+
+    } @else if (errorButacas) {
+
+        <div class="estado-disponibilidad error-disponibilidad">
+
+            <p>{{ errorButacas }}</p>
+
+            <button
+                type="button"
+                class="btn-lista-espera"
+                (click)="cargarReservasExistentes()"
+            >
+                Reintentar
+            </button>
+
+        </div>
+
+    } @else {
+
+        <div class="estado-disponibilidad">
+
+            <div class="dato-disponibilidad">
+                <span>Total de butacas</span>
+                <strong>{{ totalButacas }}</strong>
+            </div>
+
+            <div class="dato-disponibilidad">
+                <span>Ocupadas</span>
+
+                <strong class="cantidad-ocupadas">
+                    {{ cantidadButacasOcupadas }}
+                </strong>
+            </div>
+
+            <div class="dato-disponibilidad">
+                <span>Disponibles</span>
+
+                <strong class="cantidad-disponibles">
+                    {{ cantidadButacasDisponibles }}
+                </strong>
+            </div>
+
+        </div>
+
+    }
+
+    <!-- LISTA DE ESPERA -->
+
+    @if (funcionAgotada || inscriptoLista) {
+
+        <div class="lista-espera-container">
+
+            @if (inscriptoLista) {
+
+                <h2 class="titulo-inscripto">
+                    ✓ Inscripción exitosa
+                </h2>
+
+                <p>{{ mensajeLista }}</p>
+
+                <div class="posicion-lista">
+
+                    <span>Tu posición al inscribirte</span>
+
+                    <strong>#{{ posicionLista }}</strong>
+
+                </div>
+
+                <p class="texto-lista-secundario">
+                    Ya formás parte de la lista de espera
+                    de esta función.
+                </p>
+
+            } @else {
+
+                <h2>🎟 Función agotada</h2>
+
+                <p>
+                    Todas las butacas de esta función
+                    se encuentran ocupadas.
+                </p>
+
+                <p class="texto-lista-secundario">
+                    Inscribite en la lista de espera para
+                    tener la oportunidad de comprar entradas
+                    cuando se liberen butacas.
+                </p>
+
+                <button
+                    type="button"
+                    class="btn-lista-espera"
+                    [disabled]="inscribiendoLista"
+                    (click)="inscribirseListaEspera()"
+                >
+                    {{ inscribiendoLista
+                        ? 'Inscribiendo...'
+                        : 'Inscribirme en lista de espera' }}
+                </button>
+
+                @if (errorLista) {
+
+                    <p class="error-lista">
+                        {{ errorLista }}
+                    </p>
+
+                }
+
+            }
+
+        </div>
+
+    }
 
     <!-- PANTALLA DEL CINE -->
 
@@ -80,7 +199,11 @@
                                 'ocupada': b?.ocupada,
                                 'seleccionada': b?.seleccionada
                             }"
-                            [disabled]="b?.ocupada"
+                            [disabled]="
+                                b?.ocupada ||
+                                cargandoButacas ||
+                                !!errorButacas
+                            "
                             (click)="toggleSeleccion(b)"
                             [title]="b?.esDiscapacidad
                                 ? 'Butaca Discapacidad'
@@ -114,7 +237,11 @@
                                 'ocupada': b?.ocupada,
                                 'seleccionada': b?.seleccionada
                             }"
-                            [disabled]="b?.ocupada"
+                            [disabled]="
+                                b?.ocupada ||
+                                cargandoButacas ||
+                                !!errorButacas
+                            "
                             (click)="toggleSeleccion(b)"
                             [title]="b?.esDiscapacidad
                                 ? 'Butaca Discapacidad'
@@ -148,7 +275,11 @@
                                 'ocupada': b?.ocupada,
                                 'seleccionada': b?.seleccionada
                             }"
-                            [disabled]="b?.ocupada"
+                            [disabled]="
+                                b?.ocupada ||
+                                cargandoButacas ||
+                                !!errorButacas
+                            "
                             (click)="toggleSeleccion(b)"
                             [title]="b?.esDiscapacidad
                                 ? 'Butaca Discapacidad'
@@ -173,7 +304,12 @@
 
     <!-- RESUMEN DE SELECCIÓN -->
 
-    @if (asientosSeleccionados.length > 0) {
+    @if (
+        asientosSeleccionados.length > 0 &&
+        !funcionAgotada &&
+        !cargandoButacas &&
+        !errorButacas
+    ) {
 
         <div class="resumen-seleccion">
 
@@ -183,18 +319,23 @@
                     <strong>Asientos seleccionados:</strong>
 
                     <span>
+
                         @for (item of asientosSeleccionados; track $index) {
 
                             {{ item.fila }}-{{ item.columna }}
                             ({{ item.tipo }}){{ $last ? '' : ', ' }}
 
                         }
+
                     </span>
                 </p>
 
                 <p class="monto-total">
+
                     <strong>Total Entradas:</strong>
+
                     ${{ totalPrecio | number:'1.0-2' }}
+
                 </p>
 
             </div>
@@ -203,7 +344,12 @@
                 type="button"
                 class="btn-confirmar"
                 (click)="confirmarReserva()"
-                [disabled]="asientosSeleccionados.length === 0"
+                [disabled]="
+                    asientosSeleccionados.length === 0 ||
+                    cargandoButacas ||
+                    !!errorButacas ||
+                    funcionAgotada
+                "
             >
                 Confirmar selección
                 (${{ totalPrecio | number:'1.0-2' }})

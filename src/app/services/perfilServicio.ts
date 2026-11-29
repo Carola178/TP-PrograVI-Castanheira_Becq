@@ -17,7 +17,7 @@ export class PerfilServicio {
         const { data: usuario, error } =
             await this.supabase
                 .from('Usuarios')
-                .select('id, nombre, apellido, email, fechaNacimiento')
+                .select('id, nombre, apellido, email, fechaNacimiento, creditoDisponible')
                 .eq('auth_id', authId)
                 .single();
 
@@ -84,5 +84,45 @@ export class PerfilServicio {
                 return total + ganados - usados;
 
             }, 0);
+    }
+
+    async cancelarCompra(compraId: number) {
+
+        const { data, error } = await this.supabase.rpc(
+            'cancelar_compra',
+            {
+                p_compra_id: compraId
+            }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data?.exito) {
+            throw new Error('No se pudo cancelar la compra.');
+        }
+
+        return data;
+    }
+
+    // LISTAS DE ESPERA - RF35
+
+    async obtenerMisListasEspera() {
+
+        const { data, error } = await this.supabase.rpc(
+            'obtener_mis_listas_espera'
+        );
+
+        if (error) {
+            console.error(
+                'Error al obtener las listas de espera:',
+                error
+            );
+
+            throw error;
+        }
+
+        return data ?? [];
     }
 }

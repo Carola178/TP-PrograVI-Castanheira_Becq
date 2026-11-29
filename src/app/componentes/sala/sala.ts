@@ -5,6 +5,8 @@ import { RealtimeChannel } from '@supabase/supabase-js';
 import { SalaServicio } from '../../services/salaServicio';
 import { Butaca } from '../../models/butacaData';
 import { CompraServicio } from '../../services/compraServicio';
+import { ListaEsperaServicio } from '../../services/listaEsperaServicio';
+import { Auth } from '../../services/auth';
 
 @Component({
   selector: 'app-sala',
@@ -23,6 +25,15 @@ export class Sala implements OnInit, OnDestroy {
 
   matrizButacas: { [key: string]: Butaca } = {};
   asientosSeleccionados: Butaca[] = [];
+  cargandoButacas: boolean = true;
+  errorButacas: string = '';
+  inscribiendoLista: boolean = false;
+  inscriptoLista: boolean = false;
+
+  posicionLista: number | null = null;
+
+  mensajeLista: string = '';
+  errorLista: string = '';
   private canalRealtime!: RealtimeChannel;
 
   readonly PRECIO_BASE = 25000;
@@ -30,11 +41,13 @@ export class Sala implements OnInit, OnDestroy {
   readonly PRECIO_DISCAPACIDAD = 20000;
 
   constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private compraServicio: CompraServicio,
-    private salaServicio: SalaServicio,
-    private cdr: ChangeDetectorRef
+      private route: ActivatedRoute,
+      private router: Router,
+      private compraServicio: CompraServicio,
+      private salaServicio: SalaServicio,
+      private cdr: ChangeDetectorRef,
+      private listaEsperaServicio: ListaEsperaServicio,
+      private auth: Auth
   ) {}
 
   async ngOnInit() {
@@ -96,32 +109,84 @@ inicializarMapa() {
     return this.asientosSeleccionados.reduce((total, b) => total + (b.precio || this.PRECIO_BASE), 0);
   }
 
+  get totalButacas(): number {
+    return Object.keys(this.matrizButacas).length;
+}
+
+  get cantidadButacasOcupadas(): number {
+      return Object.values(this.matrizButacas)
+          .filter(butaca => butaca.ocupada).length;
+  }
+
+  get cantidadButacasDisponibles(): number {
+      return this.totalButacas - this.cantidadButacasOcupadas;
+  }
+
+  get funcionAgotada(): boolean {
+      return !this.cargandoButacas
+          && !this.errorButacas
+          && this.totalButacas > 0
+          && this.cantidadButacasDisponibles === 0;
+  }
+
   async cargarReservasExistentes() {
-    const ocupadas = await this.salaServicio.getButacasOcupadas(this.funcionId);
-    ocupadas.forEach((reserva: any) => {
-      const key = `${reserva.fila}-${reserva.columna}`;
-      if (this.matrizButacas[key]) {
-        this.matrizButacas[key].ocupada = true;
+      this.cargandoButacas = true;
+      this.errorButacas = '';
+
+      try {
+          const ocupadas =
+              await this.salaServicio.getButacasOcupadas(
+                  this.funcionId
+              );
+
+          // Restablecer el estado de todas las butacas
+          Object.values(this.matrizButacas).forEach(butaca => {
+              butaca.ocupada = false;
+          });
+
+          // Marcar las butacas actualmente ocupadas
+          ocupadas.forEach((reserva: any) => {
+              const key = `${reserva.fila}-${reserva.columna}`;
+
+              if (this.matrizButacas[key]) {
+                  this.matrizButacas[key].ocupada = true;
+                  this.matrizButacas[key].seleccionada = false;
+              }
+          });
+
+          // Quitar de la selección las butacas ocupadas
+          this.asientosSeleccionados =
+              this.asientosSeleccionados.filter(
+                  butaca => !butaca.ocupada
+              );
+
+      } catch (error) {
+          console.error('Error al cargar butacas:', error);
+
+          this.errorButacas =
+              'No se pudieron consultar las butacas disponibles.';
+
+      } finally {
+          this.cargandoButacas = false;
+          this.cdr.detectChanges();
       }
-    });
-    this.cdr.detectChanges();
   }
 
   iniciarRealtime() {
-    this.canalRealtime = this.salaServicio.suscribirAButacas(this.funcionId, (payload) => {
-      if (payload.eventType === 'INSERT') {
-        const nueva = payload.new;
-        const key = `${nueva.fila}-${nueva.columna}`;
+      this.canalRealtime =
+          this.salaServicio.suscribirAButacas(
+              this.funcionId,
+              (payload) => {
 
-        if (this.matrizButacas[key]) {
-          this.matrizButacas[key].ocupada = true;
-          this.asientosSeleccionados = this.asientosSeleccionados.filter(
-            b => !(b.fila === nueva.fila && b.columna === nueva.columna)
+                  if (
+                      payload.eventType === 'INSERT' ||
+                      payload.eventType === 'UPDATE' ||
+                      payload.eventType === 'DELETE'
+                  ) {
+                      void this.cargarReservasExistentes();
+                  }
+              }
           );
-        }
-        this.cdr.detectChanges();
-      }
-    });
   }
 
   toggleSeleccion(butaca: Butaca) {
@@ -138,8 +203,14 @@ inicializarMapa() {
   }
 
   async confirmarReserva() {
-      if (this.asientosSeleccionados.length === 0) return;
-
+      if (
+        this.cargandoButacas ||
+        this.errorButacas ||
+        this.funcionAgotada ||
+        this.asientosSeleccionados.length === 0
+    ) {
+        return;
+    }
       try {
           if (typeof this.compraServicio.seleccionarAsientos === 'function') {
               this.compraServicio.seleccionarAsientos(
@@ -161,6 +232,65 @@ inicializarMapa() {
           alert('Ocurrió un error al continuar con la compra.');
       }
   }
+
+  
+  async inscribirseListaEspera(): Promise<void> {
+
+    if (
+        !this.funcionAgotada ||
+        this.inscribiendoLista ||
+        this.inscriptoLista
+    ) {
+        return;
+    }
+
+    this.inscribiendoLista = true;
+    this.errorLista = '';
+    this.mensajeLista = '';
+
+    try {
+
+        const { data: { user }, error } =
+            await this.auth.supabase.auth.getUser();
+
+        if (error || !user) {
+
+            alert(
+                'Debés iniciar sesión para inscribirte en la lista de espera.'
+            );
+
+            await this.router.navigate(['/login']);
+            return;
+        }
+
+        const resultado =
+            await this.listaEsperaServicio.inscribirse(
+                this.funcionId
+            );
+
+        this.inscriptoLista = true;
+        this.posicionLista = resultado.posicion;
+
+        this.mensajeLista =
+            'Te inscribiste correctamente en la lista de espera.';
+
+    } catch (error: any) {
+
+        console.error(
+            'Error al inscribirse en lista de espera:',
+            error
+        );
+
+        this.errorLista =
+            error?.message ||
+            'No se pudo realizar la inscripción.';
+
+    } finally {
+
+        this.inscribiendoLista = false;
+        this.cdr.detectChanges();
+    }
+}
 
   volverAPelicula(): void {
     const pelicula = this.compraServicio.peliculaSeleccionada;
