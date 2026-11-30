@@ -12,7 +12,6 @@
 
   } @else if (pelicula) {
 
-    <!-- Información de la película -->
     <div class="detalle-card">
 
       <img
@@ -33,7 +32,6 @@
           {{ pelicula.duracionMinutos }} min
         </p>
 
-        <!-- Promedio de calificaciones -->
         <p class="puntuacion">
           <strong>Puntuación del público:</strong>
           ⭐ {{ promedioCalificaciones }} / 5
@@ -56,7 +54,6 @@
           </div>
         }
 
-    <!-- Selector de funciones -->
 
     <div class="horarios-seccion">
       @if (errorFunciones) {
@@ -77,36 +74,24 @@
         </div>
 
         <h3>Selecciona un horario:</h3>
-
         <div class="horarios-grid">
-
           @for (funcion of funcionesPorFecha; track funcion.id) {
-
             <button
               type="button"
               class="btn-horario"
               [class.activo]="funcionSeleccionada?.id === funcion.id"
               (click)="seleccionarFuncion(funcion)">
-
               {{ funcion.horario.slice(0, 5) }} hs
 
               - {{ funcion.sala }}
-
             </button>
-
           }
-
         </div>
 
       } @else {
-
         <p>No hay funciones disponibles para esta película.</p>
-
       }
-
     </div>
-
-    <!-- Botón de compra -->
 
     <button
       type="button"
@@ -116,19 +101,13 @@
       </div> 
     </div> 
 
-    <!-- SECCIÓN DE RESEÑAS -->
     <div class="seccion-resenias">
-
       <h3>Opiniones y Reseñas</h3>
 
-      <!-- Formulario de reseña -->
       <div class="formulario-resenia">
-
         <h5>Deja tu reseña</h5>
 
-        <!-- Selector de estrellas -->
         <div class="calificacion-estrellas">
-
           <span
             *ngFor="let estrella of [1, 2, 3, 4, 5]"
             (click)="seleccionarCalificacion(estrella)"
@@ -138,7 +117,6 @@
 
         </div>
 
-        <!-- Campo de comentario -->
         <textarea
           class="campo-comentario"
           rows="3"
@@ -147,12 +125,10 @@
           placeholder="Escribe un comentario corto (máx. 280 caracteres)...">
         </textarea>
 
-        <!-- Mensaje de error -->
         <p *ngIf="mensajeError" class="mensaje-error">
           {{ mensajeError }}
         </p>
 
-        <!-- Botón para publicar -->
         <button
           type="button"
           class="btn-publicar-resenia"
@@ -165,29 +141,24 @@
 
       </div>
 
-      <!-- Listado de reseñas publicadas -->
       <div class="resenias-list">
 
-        <!-- Mensaje cuando no hay reseñas -->
         <div *ngIf="resenias.length === 0">
           Aún no hay opiniones sobre esta película.
           ¡Sé el primero en dejar una!
         </div>
 
-        <!-- Recorrido de reseñas -->
         <div
           *ngFor="let resenia of resenias"
           class="card">
 
           <div class="encabezado-resenia">
 
-            <!-- Nombre del usuario -->
             <strong>
               {{ resenia.Usuarios?.nombre || 'Usuario' }}
               {{ resenia.Usuarios?.apellido || '' }}
             </strong>
 
-            <!-- Calificación publicada -->
             <span class="estrellas-resenia">
               {{ '★'.repeat(resenia.rating) }}
               {{ '☆'.repeat(5 - resenia.rating) }}
@@ -195,18 +166,14 @@
 
           </div>
 
-          <!-- Comentario publicado -->
           <p>{{ resenia.comentario }}</p>
 
           <!-- Fecha de publicación -->
           <small>
             {{ resenia.created_at | tiempoTranscurrido }}
           </small>
-
         </div>
-
       </div>
-
     </div>
 
   } @else {
@@ -215,5 +182,4 @@
       <p>No se encontró la película seleccionada.</p>
     </div>
   }
-
 </div>

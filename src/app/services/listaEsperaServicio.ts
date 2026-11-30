@@ -21,11 +21,9 @@ export class ListaEsperaServicio {
                     p_funcion_id: funcionId
                 }
             );
-
         if (error) {
             throw error;
         }
-
         return data;
     }
 }

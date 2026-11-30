@@ -26,7 +26,6 @@ export class PeliculaServicio {
     this.supabase = this.auth.supabase;
   }
 
-  // Formatear los datos recuperados desde Supabase
   private formatearPelicula(p: any): PeliculaData {
 
     return {
@@ -43,10 +42,7 @@ export class PeliculaServicio {
       precioPreventa: p.precioPreventa,
       sala: p.sala,
       esMayor18: p.esMayor18 ?? p.es_mayor_18 ?? false,
-
-      // RF22 - Puntos necesarios para canjear una entrada
       puntos_canje: Number(p.puntos_canje) || 0,
-
       horarios: p.horarios && p.horarios.length > 0
         ? p.horarios
         : this.horariosPorDefecto
@@ -54,7 +50,6 @@ export class PeliculaServicio {
   }
 
   async getPeliculas(): Promise<PeliculaData[]> {
-
     const { data, error } = await this.supabase
       .from('Peliculas')
       .select('*');
@@ -93,7 +88,6 @@ export class PeliculaServicio {
       );
       return null;
     }
-
     return this.formatearPelicula(data);
   }
 
@@ -108,17 +102,13 @@ export class PeliculaServicio {
       imagenUrl: pelicula.imagenUrl || '',
       generos: pelicula.generos || '',
       EsteProximamente: Boolean(pelicula.EsteProximamente),
-
       fechaEstreno: pelicula.fechaEstreno ||
         new Date().toISOString().split('T')[0],
-
       enPreventa: Boolean(pelicula.enPreventa),
       precio: Number(pelicula.precio) || 35000,
       precioPreventa: Number(pelicula.precioPreventa) || 0,
       sala: pelicula.sala || 'sala 1',
       esMayor18: Boolean(pelicula.esMayor18),
-
-      // RF22 - Guardar puntos solamente si fueron informados
       ...(pelicula.puntos_canje !== undefined
         ? {
             puntos_canje: Math.max(

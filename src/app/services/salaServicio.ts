@@ -24,7 +24,6 @@ export class SalaServicio {
             console.error('Error al obtener reservas:', error);
             throw error;
         }
-
         return data ?? [];
     }
 

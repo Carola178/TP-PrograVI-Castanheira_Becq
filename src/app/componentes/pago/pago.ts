@@ -33,7 +33,6 @@ export class Pago implements OnInit {
   descuentoCandy = 0;
   subtotalCompraOriginal = 0;
 
-  // RF22 - Sistema de puntos
   puntosDisponibles = 0;
   puntosUsados = 0;
   puntosRestantes = 0;
@@ -55,11 +54,9 @@ export class Pago implements OnInit {
   ) {}
 
   get compraValida(): boolean {
-
     const funcionId = Number(
       this.compraServicio.funcionId
     );
-
     return Number.isInteger(funcionId) &&
       funcionId > 0 &&
       this.compraServicio.asientosSeleccionados.length > 0 &&
@@ -67,34 +64,25 @@ export class Pago implements OnInit {
   }
 
   get esUsuarioRegistrado(): boolean {
-
     return this.compraServicio.usuarioInfo.esRegistrado;
 
   }
 
   async ngOnInit(): Promise<void> {
-
     if (!this.compraValida) {
-
       this.router.navigate(['/cartelera']);
       return;
-
     }
 
     try {
-
       await this.compraServicio.cargarUsuarioCompra();
-
       this.resumen =
         this.compraServicio.getResumenCompra();
-
       this.puntosDisponibles =
         this.compraServicio.usuarioInfo.puntosDisponibles ?? 0;
 
-      // Obtener descuento general una sola vez
       const descuento =
         await this.compraServicio.calcularPorcentajeDescuento();
-
       this.porcentajeDescuento =
         Number(descuento) || 0;
 
@@ -103,13 +91,9 @@ export class Pago implements OnInit {
         this.porcentajeDescuento < 0 ||
         this.porcentajeDescuento > 100
       ) {
-
         this.porcentajeDescuento = 0;
-
       }
-
       this.calcularTotales();
-
     } catch (error) {
 
       console.error(
@@ -124,93 +108,67 @@ export class Pago implements OnInit {
       });
 
     } finally {
-
       this.calculandoTotales = false;
       this.cdr.detectChanges();
-
     }
   }
-
-  // ==========================================
   // ENTRADAS Y PRODUCTOS
-  // ==========================================
 
   esVip(asiento: any): boolean {
-
     const fila = asiento?.fila?.toUpperCase();
-
     return asiento?.esVip ||
       ['R', 'S', 'T'].includes(fila);
-
   }
 
   getPrecioEntrada(asiento: any): number {
-
     const fila =
       String(asiento?.fila ?? '').toUpperCase();
-
     const columna =
       Number(asiento?.columna);
 
-    // Mismos precios que utiliza Supabase
     if (
       fila === 'J' &&
       columna >= 10 &&
       columna <= 20
     ) {
-
       return this.precioEntradaDiscapacidad;
-
     }
 
     if (['R', 'S', 'T'].includes(fila)) {
-
       return this.precioEntradaVip;
-
     }
-
     return this.precioEntradaBase;
   }
 
   getNombreCandy(item: any): string {
-
     return item?.producto?.nombre ||
       item?.nombre ||
       'Producto Candy';
-
   }
 
   getPrecioCandy(item: any): number {
-
     const producto = item?.producto || item;
 
     return this.compraServicio
       .obtenerPrecioFinalProducto(producto);
-
   }
 
-  // ==========================================
   // RF22 - CANJE DE PUNTOS
-  // ==========================================
+ 
 
   getPuntosCanjeEntrada(): number {
-
     return this.compraServicio
       .obtenerPuntosCanjeEntrada();
-
   }
 
   getPuntosCanjeCandy(item: any): number {
-
     const producto = item?.producto || item;
-
     return this.compraServicio
       .obtenerPuntosCanjeProducto(producto);
 
   }
 
   puedeCanjearEntrada(asiento: Butaca): boolean {
-
     if (
       !this.esUsuarioRegistrado ||
       this.cargando ||
@@ -219,16 +177,11 @@ export class Pago implements OnInit {
     ) {
 
       return false;
-
     }
 
-    // Permitir deshacer un canje seleccionado
     if (asiento.canjear) {
-
       return true;
-
     }
-
     return this.compraServicio.puedeCanjear(
       this.getPuntosCanjeEntrada()
     );
@@ -244,33 +197,24 @@ export class Pago implements OnInit {
       this.calculandoTotales ||
       this.mostrarModalQR
     ) return;
-
     this.mensajeCanje = '';
-
     const resultado =
       this.compraServicio.cambiarCanjeAsiento(
-        asiento,
-        canjear
-      );
+        asiento, canjear);
 
     if (!resultado) {
-
       this.mensajeCanje =
         'No tenés puntos suficientes o la entrada no admite canje.';
-
     }
-
     this.calcularTotales();
   }
 
   getCantidadCanjeCandy(item: any): number {
-
     return Number(item?.cantidadCanje) || 0;
 
   }
 
   getCantidadAbonadaCandy(item: any): number {
-
     return Math.max(
       0,
       Number(item.cantidad) -
@@ -280,63 +224,49 @@ export class Pago implements OnInit {
   }
 
   puedeAumentarCanjeCandy(item: any): boolean {
-
     if (
       !this.esUsuarioRegistrado ||
       this.cargando ||
       this.calculandoTotales ||
       this.mostrarModalQR
     ) {
-
       return false;
-
     }
-
     if (
       this.getCantidadCanjeCandy(item) >=
       Number(item.cantidad)
     ) {
-
       return false;
-
     }
-
     return this.compraServicio.puedeCanjear(
       this.getPuntosCanjeCandy(item)
     );
   }
 
   aumentarCanjeCandy(item: any): void {
-
     if (
       this.cargando ||
       this.calculandoTotales ||
       this.mostrarModalQR
     ) return;
-
     this.mensajeCanje = '';
 
     const nuevaCantidad =
       this.getCantidadCanjeCandy(item) + 1;
-
     const resultado =
       this.compraServicio.cambiarCantidadCanjeProducto(
         item.producto.id,
         nuevaCantidad
       );
-
     if (!resultado) {
-
       this.mensajeCanje =
         'No tenés puntos suficientes para canjear este producto.';
-
     }
 
     this.calcularTotales();
   }
 
   reducirCanjeCandy(item: any): void {
-
     if (
       this.cargando ||
       this.calculandoTotales ||
@@ -359,23 +289,18 @@ export class Pago implements OnInit {
   }
 
   quitarTodosLosCanjes(): void {
-
     if (
       this.cargando ||
       this.calculandoTotales ||
       this.mostrarModalQR
     ) return;
-
     this.compraServicio.asientosSeleccionados
       .forEach(asiento => {
-
         asiento.canjear = false;
-
       });
 
     this.compraServicio.productosCandy
       .forEach(item => {
-
         item.cantidadCanje = 0;
 
       });
@@ -385,40 +310,30 @@ export class Pago implements OnInit {
     this.calcularTotales();
   }
 
-  // ==========================================
   // CÁLCULO DE TOTALES
-  // ==========================================
 
   calcularTotales(): void {
-
     this.resumen =
       this.compraServicio.getResumenCompra();
 
-    // Entradas abonadas con dinero
-    this.subtotalEntradas =
+      this.subtotalEntradas =
       (this.resumen?.asientos || []).reduce(
         (acc: number, asiento: any) => {
 
           if (asiento.canjear) {
-
             return acc;
-
           }
-
           return acc +
             this.getPrecioEntrada(asiento);
 
         }, 0
       );
 
-    // Candy sin descuento semanal
-    // Excluir unidades canjeadas
     this.subtotalCandyOriginal =
       (this.resumen?.candy || []).reduce(
         (acc: number, item: any) => {
 
           const producto = item?.producto || item;
-
           const precio =
             Number(producto.precio) || 0;
 
@@ -431,21 +346,16 @@ export class Pago implements OnInit {
         }, 0
       );
 
-    // Candy con descuentos semanales
     this.subtotalCandy =
       (this.resumen?.candy || []).reduce(
         (acc: number, item: any) => {
 
           const precio =
             this.getPrecioCandy(item);
-
           const cantidadAbonada =
             this.getCantidadAbonadaCandy(item);
-
           return acc +
-            (precio * cantidadAbonada);
-
-        }, 0
+            (precio * cantidadAbonada);}, 0
       );
 
     this.subtotalCandyOriginal =
@@ -472,16 +382,13 @@ export class Pago implements OnInit {
         this.subtotalCandy
       );
 
-    // Descuento general del usuario
     if (this.porcentajeDescuento > 0) {
-
       this.mensajeDescuento =
         `Descuento aplicado (${this.porcentajeDescuento}%)`;
 
     } else {
 
       this.mensajeDescuento = '';
-
     }
 
     this.montoDescuento =
@@ -512,7 +419,6 @@ export class Pago implements OnInit {
         )
       );
 
-    // Importe monetario final
     this.totalPagar = Math.max(
       0,
       this.redondear(
@@ -521,7 +427,6 @@ export class Pago implements OnInit {
       )
     );
 
-    // RF22 - Actualizar puntos
     this.puntosDisponibles =
       this.compraServicio.usuarioInfo.puntosDisponibles ?? 0;
 
@@ -547,58 +452,45 @@ export class Pago implements OnInit {
 
   }
 
-  // ==========================================
   // NAVEGACIÓN
-  // ==========================================
+
 
   volverAlCandy(): void {
-
     if (
       this.cargando ||
       this.mostrarModalQR
     ) return;
-
     this.router.navigate(['/candy'], {
       queryParams: { modo: 'compra' }
     });
   }
 
-  // ==========================================
   // CONFIRMAR COMPRA
-  // ==========================================
 
   async procesarPago(): Promise<void> {
-
     if (
       this.cargando ||
       this.calculandoTotales ||
       this.mostrarModalQR ||
       !this.compraValida
     ) {
-
       return;
-
     }
-
     this.mensajeCanje = '';
 
     if (
       this.puntosUsados >
       this.puntosDisponibles
     ) {
-
       this.mensajeCanje =
         'No tenés puntos suficientes para confirmar la compra.';
-
       return;
-
     }
 
     this.cargando = true;
     this.cdr.detectChanges();
 
     try {
-
       const resultado =
         await this.compraServicio.confirmarYGuardarCompra(
           this.subtotalCompra,
@@ -607,14 +499,11 @@ export class Pago implements OnInit {
         );
 
       if (resultado.exito) {
-
         this.codigoQRTexto =
           resultado.codigoQR || '';
 
-        // Utilizar valores definitivos de Supabase
         this.totalPagar =
           resultado.total ?? this.totalPagar;
-
         this.puntosGanados =
           resultado.puntosGanados ?? this.puntosGanados;
 
@@ -629,13 +518,10 @@ export class Pago implements OnInit {
             this.puntosGanados
           );
 
-        // Bloquear una nueva confirmación
         this.mostrarModalQR = true;
 
         try {
-
           if (this.codigoQRTexto) {
-
             this.qrImageUrl =
               await QRCode.toDataURL(
                 this.codigoQRTexto,
@@ -693,21 +579,16 @@ export class Pago implements OnInit {
     }
   }
 
-  // ==========================================
   // COMPROBANTE PDF
-  // ==========================================
 
   descargarPDF(): void {
 
     const doc = new jsPDF();
-
     doc.setFontSize(22);
     doc.setTextColor(40, 40, 40);
     doc.text('Cine Americano', 20, 20);
-
     doc.setFontSize(14);
     doc.setTextColor(100, 100, 100);
-
     doc.text(
       'Comprobante de Compra y Acceso',
       20,
@@ -716,12 +597,10 @@ export class Pago implements OnInit {
 
     doc.setLineWidth(0.5);
     doc.line(20, 35, 190, 35);
-
     doc.setFontSize(12);
     doc.setTextColor(0, 0, 0);
 
     let yPos = 45;
-
     const agregarLinea = (
       texto: string,
       x: number = 20
